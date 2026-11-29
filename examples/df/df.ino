@@ -228,7 +228,6 @@ static void runMotorMixer()
 
 static void armedStatus() {
 
-    //if ((channel_5_pwm > 1500) && (channel_1_pwm < 1050)) {
     if (arming_button_down && receiver_setpoint_.thrust < -0.92) {
         isArmed = true;
     }
@@ -447,24 +446,6 @@ static void Madgwick6DOF(
 
 static void getDesState()
 {
-    /*
-    thro_des = (channel_1_pwm - 1000.0)/1000.0; 
-    roll_des = (channel_2_pwm - 1500.0)/500.0; 
-    pitch_des = (channel_3_pwm - 1500.0)/500.0; 
-    yaw_des = -(channel_4_pwm - 1500.0)/500.0;  // Negate for gyro Z
-    roll_passthru = roll_des/2.0; 
-    pitch_passthru = pitch_des/2.0; 
-    yaw_passthru = yaw_des/2.0; 
-
-    thro_des = constrain(thro_des, 0.0, 1.0); 
-    roll_des = constrain(roll_des, -1.0, 1.0)*maxRoll; 
-    pitch_des = constrain(pitch_des, -1.0, 1.0)*maxPitch; 
-    yaw_des = constrain(yaw_des, -1.0, 1.0)*maxYaw; 
-    roll_passthru = constrain(roll_passthru, -0.5, 0.5);
-    pitch_passthru = constrain(pitch_passthru, -0.5, 0.5);
-    yaw_passthru = constrain(yaw_passthru, -0.5, 0.5);
-    */
-
     thro_des = (receiver_setpoint_.thrust + 1) / 2;
     roll_des = receiver_setpoint_.roll * 2 * maxRoll;
     pitch_des = receiver_setpoint_.pitch * maxPitch;
