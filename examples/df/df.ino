@@ -154,7 +154,9 @@ static float q2 = 0.0f;
 static float q3 = 0.0f;
 
 static float thro_des, roll_des, pitch_des, yaw_des;
-static float roll_passthru, pitch_passthru, yaw_passthru;
+//static float roll_passthru, pitch_passthru, yaw_passthru;
+
+static bool arming_button_down;
 
 static float error_roll, integral_roll, integral_roll_prev, derivative_roll,
              roll_PID;
@@ -183,10 +185,7 @@ static hf::Setpoint receiver_setpoint_;
 
 static auto GetReceiverAxisValue(const uint8_t index) -> float
 {
-    const float val =
-        hf::MspParser::GetShort(receiver_parser_, index) / 2048.f;
-
-    return val;
+    return hf::MspParser::GetShort(receiver_parser_, index) / 2048.f;
 }
 
 static void ParseReceiverByte(
@@ -207,6 +206,8 @@ static void ParseReceiverByte(
                 GetReceiverAxisValue(3)) :
 
         receiver_setpoint_;
+
+    arming_button_down = hf::MspParser::GetShort(receiver_parser_, 4) > 0;
 }
 
 
@@ -227,7 +228,8 @@ static void runMotorMixer()
 
 static void armedStatus() {
 
-    if ((channel_5_pwm > 1500) && (channel_1_pwm < 1050)) {
+    //if ((channel_5_pwm > 1500) && (channel_1_pwm < 1050)) {
+    if (arming_button_down && receiver_setpoint_.thrust < -0.92) {
         isArmed = true;
     }
 }
@@ -445,6 +447,7 @@ static void Madgwick6DOF(
 
 static void getDesState()
 {
+    /*
     thro_des = (channel_1_pwm - 1000.0)/1000.0; 
     roll_des = (channel_2_pwm - 1500.0)/500.0; 
     pitch_des = (channel_3_pwm - 1500.0)/500.0; 
@@ -460,6 +463,12 @@ static void getDesState()
     roll_passthru = constrain(roll_passthru, -0.5, 0.5);
     pitch_passthru = constrain(pitch_passthru, -0.5, 0.5);
     yaw_passthru = constrain(yaw_passthru, -0.5, 0.5);
+    */
+
+    thro_des = (receiver_setpoint_.thrust + 1) / 2;
+    roll_des = receiver_setpoint_.roll * 2 * maxRoll;
+    pitch_des = receiver_setpoint_.pitch * maxPitch;
+    yaw_des = -receiver_setpoint_.yaw * 1.2 * maxYaw; // Negate for gyro Z
 }
 
 static void runPidControl() {
@@ -570,7 +579,8 @@ static void failSafe() {
 
 static void throttleCut()
 {
-    if ((channel_5_pwm < 1500) || (isArmed == false)) {
+    // if ((channel_5_pwm < 1500) || (isArmed == false)) {
+    if (!arming_button_down  || !isArmed) {
         isArmed = false;
         m1_command_PWM = 120;
         m2_command_PWM = 120;
@@ -716,5 +726,5 @@ void loop()
 
     loopRate(2000); 
 
-    reportLoopRate();
+    //reportLoopRate();
 }
