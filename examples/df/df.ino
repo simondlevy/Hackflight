@@ -630,14 +630,7 @@ static void setupBlink(int numBlinks,int upTime, int downTime) {
 void serialEvent3(void)
 {
     while (Serial3.available()) {
-        DSM.handleSerialEvent(Serial3.read(), micros());
-    }
-}
-
-void serialEvent5(void)
-{
-    while (Serial5.available()) {
-        ParseReceiverByte(Serial5.read(), millis());
+        ParseReceiverByte(Serial3.read(), millis());
     }
 }
 
@@ -674,7 +667,6 @@ void setup()
     delay(5);
 
     Serial3.begin(115000);
-    Serial5.begin(115000);
 
     channel_1_pwm = channel_1_fs;
     channel_2_pwm = channel_2_fs;
