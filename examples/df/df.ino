@@ -119,7 +119,7 @@ static float AccX, AccY, AccZ;
 static float AccX_prev, AccY_prev, AccZ_prev;
 static float GyroX, GyroY, GyroZ;
 static float GyroX_prev, GyroY_prev, GyroZ_prev;
-static float state_phi, state_theta;
+static float state_phi, state_theta, state_dpsi;
 static float q0 = 1.0f; 
 static float q1 = 0.0f;
 static float q2 = 0.0f;
@@ -411,6 +411,7 @@ static void EstimateState(
 
     state_phi = atan2(q0*q1 + q2*q3, 0.5f - q1*q1 - q2*q2)*57.29577951; 
     state_theta = -asin(constrain(-2.0f * (q1*q3 - q0*q2),-0.999999,0.999999))*57.29577951; 
+    state_dpsi = -GyroZ; // Negate for nose-right positive
 }
 
 static void RunPidControl(const float dt)
@@ -440,15 +441,15 @@ static void RunPidControl(const float dt)
             - Kd_pitch_angle*derivative_pitch); 
 
     static float error_yaw_prev, integral_yaw, integral_yaw_prev;
-    const auto yaw_des = -receiver_setpoint_.yaw * 1.2 * kMaxYawAngle; // Negate for gyro Z
-    const auto error_yaw = yaw_des - GyroZ;
+    const auto yaw_des = receiver_setpoint_.yaw * 1.2 * kMaxYawAngle;
+    const auto error_yaw = yaw_des - state_dpsi;
     integral_yaw = integral_yaw_prev + error_yaw*dt;
     if (IsThrottleDown()) {   
         integral_yaw = 0;
     }
     integral_yaw = constrain(integral_yaw, -i_limit, i_limit); 
     const auto derivative_yaw = (error_yaw - error_yaw_prev)/dt; 
-    yaw_PID = -.01*(Kp_yaw*error_yaw + Ki_yaw*integral_yaw + // note negation!
+    yaw_PID = .01*(Kp_yaw*error_yaw + Ki_yaw*integral_yaw +
             Kd_yaw*derivative_yaw); 
 
     integral_roll_prev = integral_roll;
@@ -595,9 +596,6 @@ void loop()
     RunMotors();
 
     RunLoopDelay(current_time); 
-
-    //static hf::Debugger debugger_;
-    //debugger_.ReportFloat("psi", state_psi);
 
     //ReportLoopRate(dt);
 }
