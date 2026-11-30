@@ -37,6 +37,7 @@
 
 // Local libraries
 #include "src/MPU6050/MPU6050.h"
+#include "estimator.hpp"
 
 #define GYRO_250DPS 
 #define ACCEL_2G 
@@ -80,10 +81,6 @@
 
 static MPU6050 mpu6050;
 
-static constexpr float B_madgwick = 0.04;  
-static constexpr float B_accel = 0.14;     
-static constexpr float B_gyro = 0.1;       
-
 static constexpr float i_limit = 25.0;     
 static constexpr float kMaxRollPitchAngle = 30.0;     
 static constexpr float kMaxYawAngle = 160.0;     
@@ -107,23 +104,6 @@ static constexpr float Ki_yaw = 0.05;
 static constexpr float Kd_yaw = 0.00015;       
 
 static constexpr int kLoopFreq = 2000;
-
-static float AccErrorX = 0.0;
-static float AccErrorY = 0.0;
-static float AccErrorZ = 0.0;
-static float GyroErrorX = 0.0;
-static float GyroErrorY= 0.0;
-static float GyroErrorZ = 0.0;
-
-static float AccX, AccY, AccZ;
-static float AccX_prev, AccY_prev, AccZ_prev;
-static float GyroX, GyroY, GyroZ;
-static float GyroX_prev, GyroY_prev, GyroZ_prev;
-static float state_phi, state_theta, state_dpsi;
-static float q0 = 1.0f; 
-static float q1 = 0.0f;
-static float q2 = 0.0f;
-static float q3 = 0.0f;
 
 static float thro_des;
 
