@@ -1,5 +1,5 @@
 /*
-   Hackflight quadcopter sketch using MPU6050 IMU
+   Hackflight quadcopter sketch using BMI088 IMU
 
    Adapted from https://github.com/nickrehm/dRehmFlight
 
@@ -37,18 +37,10 @@
 #include <mixers/quadx.hpp>
 
 // Local libraries
-#include "src/MPU6050/MPU6050.h"
 #include "estimator.hpp"
 
-#define GYRO_SCALE MPU6050_GYRO_FS_250
-#define GYRO_SCALE_FACTOR 131.0
-
-#define ACCEL_SCALE MPU6050_ACCEL_FS_2
-#define MPU_ACCEL_SCALE_FACTOR 16384.0f
-
-#define BMI_ACCEL_SCALE_FACTOR (16384.0f * 2 / 3)
-
-static MPU6050 mpu6050;
+static constexpr float kGyroScale = 131;
+static constexpr float kAccelScale = 10923;
 
 static constexpr Bmi088Gyro::Range kGyroRange = Bmi088Gyro::RANGE_250DPS;
 static constexpr Bmi088Accel::Range kAccelRange = Bmi088Accel::RANGE_3G;
@@ -59,9 +51,7 @@ static Bmi088Accel accel_ = Bmi088Accel(Wire1, 0x18);
 static Bmi088Gyro gyro_ = Bmi088Gyro(Wire1, 0x68);
 
 
-static Estimator estimator_mpu;
-static Estimator estimator_bmi;
-static auto estimator = &estimator_bmi;
+static Estimator estimator;
 
 static constexpr float i_limit = 25.0;     
 static constexpr float kMaxRollPitchAngle = 30.0;     
@@ -92,7 +82,7 @@ static float thro_des;
 static float roll_PID, pitch_PID, yaw_PID;
 
 static float m1_command_scaled, m2_command_scaled, m3_command_scaled,
-      m4_command_scaled; 
+             m4_command_scaled; 
 
 static int m1_command_PWM, m2_command_PWM, m3_command_PWM, m4_command_PWM;
 
@@ -129,7 +119,7 @@ static void ParseReceiverByte(
                 GetReceiverAxisValue(2),
                 GetReceiverAxisValue(3)) :
 
-        receiver_setpoint_;
+            receiver_setpoint_;
 
     is_arming_button_down = hf::MspParser::GetShort(receiver_parser_, 4) > 0;
 
@@ -172,35 +162,23 @@ static auto ImuOkay(const int status) -> bool
 
 static void InitImu()
 {
-    Wire.begin();
-    Wire.setClock(1000000); 
-
-    mpu6050.initialize();
-
-    if (!mpu6050.testConnection()) {
-        hf::Debugger::ReportForever("MPU6050 initialization failed");
-    }
-
-    mpu6050.setFullScaleGyroRange(GYRO_SCALE);
-    mpu6050.setFullScaleAccelRange(ACCEL_SCALE);
-
     if (!(ImuOkay(gyro_.begin()) &&
 
-        ImuOkay(accel_.begin()) &&
+                ImuOkay(accel_.begin()) &&
 
-        ImuOkay(gyro_.setOdr(Bmi088Gyro::ODR_1000HZ_BW_116HZ)) &&
+                ImuOkay(gyro_.setOdr(Bmi088Gyro::ODR_1000HZ_BW_116HZ)) &&
 
-        ImuOkay(gyro_.setRange(kGyroRange)) &&
+                ImuOkay(gyro_.setRange(kGyroRange)) &&
 
-        ImuOkay(gyro_.pinModeInt3(
-                    Bmi088Gyro::PIN_MODE_PUSH_PULL,
-                    Bmi088Gyro::PIN_LEVEL_ACTIVE_HIGH)) &&
+                ImuOkay(gyro_.pinModeInt3(
+                        Bmi088Gyro::PIN_MODE_PUSH_PULL,
+                        Bmi088Gyro::PIN_LEVEL_ACTIVE_HIGH)) &&
 
-        ImuOkay(gyro_.mapDrdyInt3(true)) &&
+                ImuOkay(gyro_.mapDrdyInt3(true)) &&
 
-        ImuOkay(accel_.setOdr(Bmi088Accel::ODR_1600HZ_BW_145HZ)) &&
+                ImuOkay(accel_.setOdr(Bmi088Accel::ODR_1600HZ_BW_145HZ)) &&
 
-        ImuOkay(accel_.setRange(kAccelRange)))) {
+                ImuOkay(accel_.setRange(kAccelRange)))) {
 
         hf::Debugger::ReportForever("BMI088 initialization failed");
     }
@@ -210,31 +188,31 @@ static void RunPidControl(const float dt)
 {
     static float integral_roll, integral_roll_prev;
     const auto roll_des = receiver_setpoint_.roll * 2 * kMaxRollPitchAngle;
-    const auto error_roll = roll_des - estimator->state.phi;
+    const auto error_roll = roll_des - estimator.state.phi;
     integral_roll = integral_roll_prev + error_roll*dt;
     if (IsThrottleDown()) {   
         integral_roll = 0;
     }
     integral_roll = constrain(integral_roll, -i_limit, i_limit); 
-    const auto derivative_roll = estimator->state.dphi;
+    const auto derivative_roll = estimator.state.dphi;
     roll_PID = 0.01*(Kp_roll_angle*error_roll + Ki_roll_angle*integral_roll -
             Kd_roll_angle*derivative_roll); 
 
     static float integral_pitch, integral_pitch_prev;
     const auto pitch_des = receiver_setpoint_.pitch * kMaxRollPitchAngle;
-    const auto error_pitch = pitch_des - estimator->state.theta;
+    const auto error_pitch = pitch_des - estimator.state.theta;
     integral_pitch = integral_pitch_prev + error_pitch*dt;
     if (IsThrottleDown()) {   
         integral_pitch = 0;
     }
     integral_pitch = constrain(integral_pitch, -i_limit, i_limit); 
-    const auto derivative_pitch = estimator->state.dtheta;
+    const auto derivative_pitch = estimator.state.dtheta;
     pitch_PID = .01*(Kp_pitch_angle*error_pitch + Ki_pitch_angle*integral_pitch
             - Kd_pitch_angle*derivative_pitch); 
 
     static float error_yaw_prev, integral_yaw, integral_yaw_prev;
     const auto yaw_des = receiver_setpoint_.yaw * 1.2 * kMaxYawAngle;
-    const auto error_yaw = yaw_des - estimator->state.dpsi;
+    const auto error_yaw = yaw_des - estimator.state.dpsi;
     integral_yaw = integral_yaw_prev + error_yaw*dt;
     if (IsThrottleDown()) {   
         integral_yaw = 0;
@@ -326,8 +304,23 @@ static void RunMotors()
 void ReportLoopRate(const float dt)
 {
     static hf::Debugger debugger_;
-    //debugger_.ReportFloat("Loop rate", 1e6*dt);
-    debugger_.ReportFloat("Loop rate", 1/dt, "%6.0f");
+    debugger_.ReportFloat("Loop rate", 1/dt, "%4.0f");
+}
+
+static void EstimateState(const float dt)
+{
+    gyro_.readSensor();
+    const auto GyX = gyro_.getGyroX_raw();
+    const auto GyY = gyro_.getGyroY_raw();
+    const auto GyZ = gyro_.getGyroZ_raw();
+    accel_.readSensor();
+    const auto AcX = accel_.getAccelX_raw();
+    const auto AcY = accel_.getAccelY_raw();
+    const auto AcZ = accel_.getAccelZ_raw();
+    estimator.FilterImuData(
+            AcX, AcY, AcZ, kAccelScale,
+            GyX, GyY, GyZ, kGyroScale);; 
+    estimator.EstimateState(dt);
 }
 
 //////////////////////////////////////////////////////////////////////////////
@@ -374,29 +367,7 @@ void loop()
 
     UpdateArmingStatus(); 
 
-    if (estimator == &estimator_mpu) {
-        int16_t AcX,AcY,AcZ,GyX,GyY,GyZ;
-        mpu6050.getMotion6(&AcX, &AcY, &AcZ, &GyX, &GyY, &GyZ);
-        estimator_mpu.FilterImuData(
-                AcX, AcY, AcZ, MPU_ACCEL_SCALE_FACTOR,
-                GyX, GyY, GyZ, GYRO_SCALE_FACTOR);; 
-        estimator_mpu.EstimateState(dt);
-    }
-
-    else {
-        gyro_.readSensor();
-        const auto GyX = gyro_.getGyroX_raw();
-        const auto GyY = gyro_.getGyroY_raw();
-        const auto GyZ = gyro_.getGyroZ_raw();
-        accel_.readSensor();
-        const auto AcX = accel_.getAccelX_raw();
-        const auto AcY = accel_.getAccelY_raw();
-        const auto AcZ = accel_.getAccelZ_raw();
-        estimator_bmi.FilterImuData(
-                AcX, AcY, AcZ, BMI_ACCEL_SCALE_FACTOR,
-                GyX, GyY, GyZ, GYRO_SCALE_FACTOR);; 
-        estimator_bmi.EstimateState(dt);
-    }
+    EstimateState(dt);
 
     RunPidControl(dt); 
 
