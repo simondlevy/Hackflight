@@ -85,18 +85,15 @@ static constexpr float B_accel = 0.14;
 static constexpr float B_gyro = 0.1;       
 
 static constexpr float i_limit = 25.0;     
-static constexpr float maxRoll = 30.0;     
-static constexpr float maxPitch = 30.0;    
-static constexpr float maxYaw = 160.0;     
+static constexpr float kMaxRollPitchAngle = 30.0;     
+static constexpr float kMaxYawAngle = 160.0;     
 
 static constexpr float Kp_roll_angle = 0.2;    
 static constexpr float Ki_roll_angle = 0.3;    
 static constexpr float Kd_roll_angle = 0.05;   
-static constexpr float B_loop_roll = 0.9;      
 static constexpr float Kp_pitch_angle = 0.2;   
 static constexpr float Ki_pitch_angle = 0.3;   
 static constexpr float Kd_pitch_angle = 0.05;  
-static constexpr float B_loop_pitch = 0.9;     
 
 static constexpr float Kp_roll_rate = 0.15;    
 static constexpr float Ki_roll_rate = 0.2;     
@@ -109,22 +106,14 @@ static constexpr float Kp_yaw = 0.3;
 static constexpr float Ki_yaw = 0.05;          
 static constexpr float Kd_yaw = 0.00015;       
 
+static constexpr int kLoopFreq = 2000;
+
 static float AccErrorX = 0.0;
 static float AccErrorY = 0.0;
 static float AccErrorZ = 0.0;
 static float GyroErrorX = 0.0;
 static float GyroErrorY= 0.0;
 static float GyroErrorZ = 0.0;
-
-static const int m1Pin = 23;
-static const int m2Pin = 0;  
-static const int m3Pin = 8;
-static const int m4Pin = 7;
-
-static float dt;
-static unsigned long current_time, prev_time;
-static unsigned long blink_counter, blink_delay;
-static bool blinkAlternate;
 
 static float AccX, AccY, AccZ;
 static float AccX_prev, AccY_prev, AccZ_prev;
@@ -136,26 +125,17 @@ static float q1 = 0.0f;
 static float q2 = 0.0f;
 static float q3 = 0.0f;
 
-static float thro_des, roll_des, pitch_des, yaw_des;
+static float thro_des;
 
-static bool arming_button_down;
-
-static float error_roll, integral_roll, integral_roll_prev, derivative_roll,
-             roll_PID;
-
-static float error_pitch, integral_pitch, integral_pitch_prev,
-             derivative_pitch, pitch_PID;
-
-static float error_yaw, error_yaw_prev, integral_yaw, integral_yaw_prev,
-             derivative_yaw, yaw_PID;
+static float roll_PID, pitch_PID, yaw_PID;
 
 static float m1_command_scaled, m2_command_scaled, m3_command_scaled,
       m4_command_scaled; 
 
 static int m1_command_PWM, m2_command_PWM, m3_command_PWM, m4_command_PWM;
-    
 
-static bool isArmed;
+static bool is_armed;
+static bool is_arming_button_down;
 
 static std::vector<uint8_t> kMotorPins = {23, 0, 8, 7};
 static DshotTeensy4 motors_ = DshotTeensy4(kMotorPins);
@@ -164,6 +144,13 @@ static hf::MspParser receiver_parser_;
 static hf::Setpoint receiver_setpoint_;
 
 //////////////////////////////////////////////////////////////////////////////
+
+void serialEvent3(void)
+{
+    while (Serial3.available()) {
+        ParseReceiverByte(Serial3.read(), millis());
+    }
+}
 
 static auto GetReceiverAxisValue(const uint8_t index) -> float
 {
@@ -189,11 +176,11 @@ static void ParseReceiverByte(
 
         receiver_setpoint_;
 
-    arming_button_down = hf::MspParser::GetShort(receiver_parser_, 4) > 0;
+    is_arming_button_down = hf::MspParser::GetShort(receiver_parser_, 4) > 0;
 }
 
 
-static void runMotorMixer()
+static void RunMotorMixer()
 {
     static hf::QuadXMixer mixer_;
 
@@ -213,14 +200,15 @@ static auto IsThrottleDown() -> bool
     return receiver_setpoint_.thrust < -0.92;
 }
 
-static void armedStatus() {
-
-    if (arming_button_down && IsThrottleDown()) {
-        isArmed = true;
+static void UpdateArmingStatus()
+{
+    if (is_arming_button_down && IsThrottleDown()) {
+        is_armed = true;
     }
 }
 
-static void IMUinit() {
+static void InitImu()
+{
 
     Wire.begin();
     Wire.setClock(1000000); 
@@ -237,8 +225,8 @@ static void IMUinit() {
     mpu6050.setFullScaleAccelRange(ACCEL_SCALE);
 }
 
-static void getIMUdata() {
-
+static void GetImuData()
+{
     int16_t AcX,AcY,AcZ,GyX,GyY,GyZ;
 
     mpu6050.getMotion6(&AcX, &AcY, &AcZ, &GyX, &GyY, &GyZ);
@@ -342,22 +330,22 @@ static void calibrateAttitude() {
         prev_time = current_time;      
         current_time = micros();      
         dt = (current_time - prev_time)/1000000.0; 
-        getIMUdata();
-        Madgwick6DOF(GyroX, -GyroY, -GyroZ, -AccX, AccY, AccZ, dt);
-        loopRate(2000); 
+        GetImuData();
+        EstimateState(GyroX, -GyroY, -GyroZ, -AccX, AccY, AccZ, dt);
+        RunLoopDelay(2000); 
     }
 }
 */
 
-static float invSqrt(float x) {
-
+static float InvSqrt(float x)
+{
     return 1.0/sqrtf(x); 
 }
 
-static void Madgwick6DOF(
+static void EstimateState(
         float gx, float gy, float gz, float ax, float ay, float az,
-        float invSampleFreq) {
-
+        float invSampleFreq)
+{
     float recipNorm;
     float s0, s1, s2, s3;
     float qDot1, qDot2, qDot3, qDot4;
@@ -374,7 +362,7 @@ static void Madgwick6DOF(
 
     if(!((ax == 0.0f) && (ay == 0.0f) && (az == 0.0f))) {
 
-        recipNorm = invSqrt(ax * ax + ay * ay + az * az);
+        recipNorm = InvSqrt(ax * ax + ay * ay + az * az);
         ax *= recipNorm;
         ay *= recipNorm;
         az *= recipNorm;
@@ -403,7 +391,7 @@ static void Madgwick6DOF(
 
         s3 = 4.0f * q1q1 * q3 - _2q1 * ax + 4.0f * q2q2 * q3 - _2q2 * ay;
 
-        recipNorm = invSqrt(s0 * s0 + s1 * s1 + s2 * s2 + s3 * s3); 
+        recipNorm = InvSqrt(s0 * s0 + s1 * s1 + s2 * s2 + s3 * s3); 
         s0 *= recipNorm;
         s1 *= recipNorm;
         s2 *= recipNorm;
@@ -420,7 +408,7 @@ static void Madgwick6DOF(
     q2 += qDot3 * invSampleFreq;
     q3 += qDot4 * invSampleFreq;
 
-    recipNorm = invSqrt(q0 * q0 + q1 * q1 + q2 * q2 + q3 * q3);
+    recipNorm = InvSqrt(q0 * q0 + q1 * q1 + q2 * q2 + q3 * q3);
     q0 *= recipNorm;
     q1 *= recipNorm;
     q2 *= recipNorm;
@@ -431,43 +419,46 @@ static void Madgwick6DOF(
     yaw_IMU = -atan2(q1*q2 + q0*q3, 0.5f - q2*q2 - q3*q3)*57.29577951; 
 }
 
-static void getDesState()
+static void GetDesiredState()
 {
     thro_des = (receiver_setpoint_.thrust + 1) / 2;
-    roll_des = receiver_setpoint_.roll * 2 * maxRoll;
-    pitch_des = receiver_setpoint_.pitch * maxPitch;
-    yaw_des = -receiver_setpoint_.yaw * 1.2 * maxYaw; // Negate for gyro Z
 }
 
-static void runPidControl() {
-
-    error_roll = roll_des - roll_IMU;
+static void RunPidControl(const float dt)
+{
+    static float integral_roll, integral_roll_prev;
+    const auto roll_des = receiver_setpoint_.roll * 2 * kMaxRollPitchAngle;
+    const auto error_roll = roll_des - roll_IMU;
     integral_roll = integral_roll_prev + error_roll*dt;
     if (IsThrottleDown()) {   
         integral_roll = 0;
     }
     integral_roll = constrain(integral_roll, -i_limit, i_limit); 
-    derivative_roll = GyroX;
+    const auto derivative_roll = GyroX;
     roll_PID = 0.01*(Kp_roll_angle*error_roll + Ki_roll_angle*integral_roll -
             Kd_roll_angle*derivative_roll); 
 
-    error_pitch = pitch_des - pitch_IMU;
+    static float integral_pitch, integral_pitch_prev;
+    const auto pitch_des = receiver_setpoint_.pitch * kMaxRollPitchAngle;
+    const auto error_pitch = pitch_des - pitch_IMU;
     integral_pitch = integral_pitch_prev + error_pitch*dt;
     if (IsThrottleDown()) {   
         integral_pitch = 0;
     }
     integral_pitch = constrain(integral_pitch, -i_limit, i_limit); 
-    derivative_pitch = GyroY;
+    const auto derivative_pitch = GyroY;
     pitch_PID = .01*(Kp_pitch_angle*error_pitch + Ki_pitch_angle*integral_pitch
             - Kd_pitch_angle*derivative_pitch); 
 
-    error_yaw = yaw_des - GyroZ;
+    static float error_yaw_prev, integral_yaw, integral_yaw_prev;
+    const auto yaw_des = -receiver_setpoint_.yaw * 1.2 * kMaxYawAngle; // Negate for gyro Z
+    const auto error_yaw = yaw_des - GyroZ;
     integral_yaw = integral_yaw_prev + error_yaw*dt;
     if (IsThrottleDown()) {   
         integral_yaw = 0;
     }
     integral_yaw = constrain(integral_yaw, -i_limit, i_limit); 
-    derivative_yaw = (error_yaw - error_yaw_prev)/dt; 
+    const auto derivative_yaw = (error_yaw - error_yaw_prev)/dt; 
     yaw_PID = -.01*(Kp_yaw*error_yaw + Ki_yaw*integral_yaw + // note negation!
             Kd_yaw*derivative_yaw); 
 
@@ -479,7 +470,7 @@ static void runPidControl() {
     integral_yaw_prev = integral_yaw;
 }
 
-static void scaleCommands() 
+static void ScaleCommands() 
 {
     m1_command_PWM = m1_command_scaled*125 + 125;
     m2_command_PWM = m2_command_scaled*125 + 125;
@@ -492,11 +483,10 @@ static void scaleCommands()
     m4_command_PWM = constrain(m4_command_PWM, 125, 250);
 }
 
-static void throttleCut()
+static void CutThrottleOnDisarm()
 {
-    // if ((channel_5_pwm < 1500) || (isArmed == false)) {
-    if (!arming_button_down  || !isArmed) {
-        isArmed = false;
+    if (!is_arming_button_down  || !is_armed) {
+        is_armed = false;
         m1_command_PWM = 120;
         m2_command_PWM = 120;
         m3_command_PWM = 120;
@@ -504,9 +494,10 @@ static void throttleCut()
     }
 }
 
-static void loopRate(int freq)
+static void RunLoopDelay(const unsigned long current_time)
 {
-    float invFreq = 1.0/freq*1000000.0;
+    const float invFreq = 1.0/kLoopFreq*1000000.0;
+
     unsigned long checker = micros();
 
     while (invFreq > (checker - current_time)) {
@@ -514,7 +505,10 @@ static void loopRate(int freq)
     }
 }
 
-static void loopBlink() {
+static void BlinkLed(const unsigned long current_time)
+{
+    static unsigned long blink_counter, blink_delay;
+    static bool blinkAlternate;
 
     if (current_time - blink_counter > blink_delay) {
         blink_counter = micros();
@@ -531,30 +525,12 @@ static void loopBlink() {
     }
 }
 
-static void setupBlink(int numBlinks,int upTime, int downTime) {
-
-    for (int j = 1; j<= numBlinks; j++) {
-        digitalWrite(13, LOW);
-        delay(downTime);
-        digitalWrite(13, HIGH);
-        delay(upTime);
-    }
-}
-
-
-void serialEvent3(void)
-{
-    while (Serial3.available()) {
-        ParseReceiverByte(Serial3.read(), millis());
-    }
-}
-
 static float scaleMotor(const int pwm)
 {
     return (pwm - 125.) / 125;
 }
 
-static void runMotors()
+static void RunMotors()
 {
     const std::vector<float> motorvals = {
         scaleMotor(m1_command_PWM),
@@ -562,10 +538,10 @@ static void runMotors()
         scaleMotor(m3_command_PWM),
         scaleMotor(m4_command_PWM)
     };
-    motors_.run(isArmed, motorvals);
+    motors_.run(is_armed, motorvals);
 }
 
-void reportLoopRate()
+void ReportLoopRate(const float dt)
 {
     static hf::Debugger debugger_;
     debugger_.ReportFloat("Loop rate", 1e6*dt);
@@ -583,7 +559,7 @@ void setup()
 
     Serial3.begin(115000);
 
-    IMUinit();
+    InitImu();
 
     delay(10);
 
@@ -591,37 +567,38 @@ void setup()
     m2_command_PWM = 125;
     m3_command_PWM = 125;
     m4_command_PWM = 125;
-
-    setupBlink(3,160,70); 
 }
 
 void loop()
 {
+    static unsigned long prev_time;
+    static unsigned long current_time;
+
     prev_time = current_time;      
     current_time = micros();      
-    dt = (current_time - prev_time)/1000000.0;
+    const float dt = (current_time - prev_time)/1000000.0;
 
-    loopBlink(); 
+    BlinkLed(current_time); 
 
-    armedStatus(); 
+    UpdateArmingStatus(); 
 
-    getIMUdata(); 
+    GetImuData(); 
 
-    Madgwick6DOF(GyroX, -GyroY, -GyroZ, -AccX, AccY, AccZ, dt); 
+    EstimateState(GyroX, -GyroY, -GyroZ, -AccX, AccY, AccZ, dt); 
 
-    getDesState(); 
+    GetDesiredState(); 
 
-    runPidControl(); 
+    RunPidControl(dt); 
 
-    runMotorMixer(); 
+    RunMotorMixer(); 
 
-    scaleCommands(); 
+    ScaleCommands(); 
 
-    throttleCut(); 
+    CutThrottleOnDisarm(); 
 
-    runMotors();
+    RunMotors();
 
-    loopRate(2000); 
+    RunLoopDelay(current_time); 
 
-    //reportLoopRate();
+    //ReportLoopRate(dt);
 }
