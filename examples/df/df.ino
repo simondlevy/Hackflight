@@ -119,7 +119,7 @@ static float AccX, AccY, AccZ;
 static float AccX_prev, AccY_prev, AccZ_prev;
 static float GyroX, GyroY, GyroZ;
 static float GyroX_prev, GyroY_prev, GyroZ_prev;
-static float roll_IMU, pitch_IMU, yaw_IMU;
+static float state_phi, state_theta;
 static float q0 = 1.0f; 
 static float q1 = 0.0f;
 static float q2 = 0.0f;
@@ -409,16 +409,15 @@ static void EstimateState(
     q2 *= recipNorm;
     q3 *= recipNorm;
 
-    roll_IMU = atan2(q0*q1 + q2*q3, 0.5f - q1*q1 - q2*q2)*57.29577951; 
-    pitch_IMU = -asin(constrain(-2.0f * (q1*q3 - q0*q2),-0.999999,0.999999))*57.29577951; 
-    yaw_IMU = -atan2(q1*q2 + q0*q3, 0.5f - q2*q2 - q3*q3)*57.29577951; 
+    state_phi = atan2(q0*q1 + q2*q3, 0.5f - q1*q1 - q2*q2)*57.29577951; 
+    state_theta = -asin(constrain(-2.0f * (q1*q3 - q0*q2),-0.999999,0.999999))*57.29577951; 
 }
 
 static void RunPidControl(const float dt)
 {
     static float integral_roll, integral_roll_prev;
     const auto roll_des = receiver_setpoint_.roll * 2 * kMaxRollPitchAngle;
-    const auto error_roll = roll_des - roll_IMU;
+    const auto error_roll = roll_des - state_phi;
     integral_roll = integral_roll_prev + error_roll*dt;
     if (IsThrottleDown()) {   
         integral_roll = 0;
@@ -430,7 +429,7 @@ static void RunPidControl(const float dt)
 
     static float integral_pitch, integral_pitch_prev;
     const auto pitch_des = receiver_setpoint_.pitch * kMaxRollPitchAngle;
-    const auto error_pitch = pitch_des - pitch_IMU;
+    const auto error_pitch = pitch_des - state_theta;
     integral_pitch = integral_pitch_prev + error_pitch*dt;
     if (IsThrottleDown()) {   
         integral_pitch = 0;
@@ -596,6 +595,9 @@ void loop()
     RunMotors();
 
     RunLoopDelay(current_time); 
+
+    //static hf::Debugger debugger_;
+    //debugger_.ReportFloat("psi", state_psi);
 
     //ReportLoopRate(dt);
 }
