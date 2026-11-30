@@ -20,10 +20,6 @@ class Estimator {
         float AccX, AccY, AccZ;
         float GyroX, GyroY, GyroZ;
         float state_phi, state_theta, state_dpsi;
-        float q0 = 1.0f; 
-        float q1 = 0.0f;
-        float q2 = 0.0f;
-        float q3 = 0.0f;
 
         void FilterImuData(
                 const int16_t AcX, 
@@ -160,5 +156,8 @@ class Estimator {
         float AccX_prev, AccY_prev, AccZ_prev;
         float GyroX_prev, GyroY_prev, GyroZ_prev;
 
-
+        float q0 = 1.0f; 
+        float q1 = 0.0f;
+        float q2 = 0.0f;
+        float q3 = 0.0f;
 };
