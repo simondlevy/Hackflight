@@ -4,12 +4,12 @@ static constexpr float B_madgwick = 0.04;
 static constexpr float B_accel = 0.14;     
 static constexpr float B_gyro = 0.1;       
 
-static float AccErrorX = 0.0;
-static float AccErrorY = 0.0;
-static float AccErrorZ = 0.0;
-static float GyroErrorX = 0.0;
-static float GyroErrorY= 0.0;
-static float GyroErrorZ = 0.0;
+static constexpr float AccErrorX = 0.0;
+static constexpr float AccErrorY = 0.0;
+static constexpr float AccErrorZ = 0.0;
+static constexpr float GyroErrorX = 0.0;
+static constexpr float GyroErrorY= 0.0;
+static constexpr float GyroErrorZ = 0.0;
 
 static float AccX, AccY, AccZ;
 static float AccX_prev, AccY_prev, AccZ_prev;
