@@ -17,8 +17,7 @@ class Estimator {
 
     public:
 
-        float GyroX, GyroY, GyroZ;
-        float state_phi, state_theta, state_dpsi;
+        float state_phi, state_dphi, state_theta, state_dtheta, state_dpsi;
 
         void FilterImuData(
                 const int16_t AcX, 
@@ -145,8 +144,12 @@ class Estimator {
             state_phi = atan2(
                     q0*q1 + q2*q3, 0.5f - q1*q1 - q2*q2)*57.29577951; 
 
+            state_dphi = GyroX;
+
             state_theta = -asin(constrain(-2.0f * (q1*q3 - q0*q2),
                         -0.999999,0.999999))*57.29577951; 
+
+            state_dtheta = GyroY;
 
             state_dpsi = -GyroZ; // Negate for nose-right positive
         }
@@ -160,6 +163,7 @@ class Estimator {
 
         float AccX, AccY, AccZ;
         float AccX_prev, AccY_prev, AccZ_prev;
+        float GyroX, GyroY, GyroZ;
         float GyroX_prev, GyroY_prev, GyroZ_prev;
 
         float q0 = 1.0f; 

@@ -212,7 +212,7 @@ static void RunPidControl(const float dt)
         integral_roll = 0;
     }
     integral_roll = constrain(integral_roll, -i_limit, i_limit); 
-    const auto derivative_roll = estimator.GyroX;
+    const auto derivative_roll = estimator.state_dphi;
     roll_PID = 0.01*(Kp_roll_angle*error_roll + Ki_roll_angle*integral_roll -
             Kd_roll_angle*derivative_roll); 
 
@@ -224,7 +224,7 @@ static void RunPidControl(const float dt)
         integral_pitch = 0;
     }
     integral_pitch = constrain(integral_pitch, -i_limit, i_limit); 
-    const auto derivative_pitch = estimator.GyroY;
+    const auto derivative_pitch = estimator.state_dtheta;
     pitch_PID = .01*(Kp_pitch_angle*error_pitch + Ki_pitch_angle*integral_pitch
             - Kd_pitch_angle*derivative_pitch); 
 
