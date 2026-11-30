@@ -86,6 +86,21 @@ namespace hf {
                 }
             }
 
+            void CsvReport(const std::vector<float> values)
+            {
+
+                static Helper helper_;
+
+                if (helper_.Ready()) {
+
+                    const auto n = values.size();
+
+                    for (size_t k=0; k<n; ++k) {
+                        printf("%f%c", values[k], k== n-1 ? '\n' : ',');
+                    }
+                }
+            }
+
             void ReportFloat(const char * label, const float value, 
                     const char * fmt="%f")
             {
