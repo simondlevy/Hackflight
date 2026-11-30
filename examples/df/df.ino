@@ -145,13 +145,6 @@ static hf::Setpoint receiver_setpoint_;
 
 //////////////////////////////////////////////////////////////////////////////
 
-void serialEvent3(void)
-{
-    while (Serial3.available()) {
-        ParseReceiverByte(Serial3.read(), millis());
-    }
-}
-
 static auto GetReceiverAxisValue(const uint8_t index) -> float
 {
     return hf::MspParser::GetShort(receiver_parser_, index) / 2048.f;
@@ -177,6 +170,8 @@ static void ParseReceiverByte(
         receiver_setpoint_;
 
     is_arming_button_down = hf::MspParser::GetShort(receiver_parser_, 4) > 0;
+
+    thro_des = (receiver_setpoint_.thrust + 1) / 2;
 }
 
 
@@ -419,11 +414,6 @@ static void EstimateState(
     yaw_IMU = -atan2(q1*q2 + q0*q3, 0.5f - q2*q2 - q3*q3)*57.29577951; 
 }
 
-static void GetDesiredState()
-{
-    thro_des = (receiver_setpoint_.thrust + 1) / 2;
-}
-
 static void RunPidControl(const float dt)
 {
     static float integral_roll, integral_roll_prev;
@@ -549,6 +539,15 @@ void ReportLoopRate(const float dt)
 
 //////////////////////////////////////////////////////////////////////////////
 
+void serialEvent3(void)
+{
+    while (Serial3.available()) {
+        ParseReceiverByte(Serial3.read(), millis());
+    }
+}
+
+//////////////////////////////////////////////////////////////////////////////
+
 void setup()
 {
     pinMode(13, OUTPUT); 
@@ -585,8 +584,6 @@ void loop()
     GetImuData(); 
 
     EstimateState(GyroX, -GyroY, -GyroZ, -AccX, AccY, AccZ, dt); 
-
-    GetDesiredState(); 
 
     RunPidControl(dt); 
 
