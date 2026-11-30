@@ -200,12 +200,15 @@ static void InitImu()
     mpu6050.setFullScaleAccelRange(ACCEL_SCALE);
 }
 
-static void GetImuData()
+static void FilterImuData(
+        const int16_t AcX, 
+        const int16_t AcY, 
+        const int16_t AcZ, 
+        const int16_t GyX, 
+        const int16_t GyY, 
+        const int16_t GyZ
+        )
 {
-    int16_t AcX,AcY,AcZ,GyX,GyY,GyZ;
-
-    mpu6050.getMotion6(&AcX, &AcY, &AcZ, &GyX, &GyY, &GyZ);
-
     AccX = AcX / ACCEL_SCALE_FACTOR; 
     AccY = AcY / ACCEL_SCALE_FACTOR;
     AccZ = AcZ / ACCEL_SCALE_FACTOR;
@@ -486,7 +489,9 @@ void loop()
 
     UpdateArmingStatus(); 
 
-    GetImuData(); 
+    int16_t AcX,AcY,AcZ,GyX,GyY,GyZ;
+    mpu6050.getMotion6(&AcX, &AcY, &AcZ, &GyX, &GyY, &GyZ);
+    FilterImuData(AcX, AcY, AcZ, GyX, GyY, GyZ);; 
 
     EstimateState(GyroX, -GyroY, -GyroZ, -AccX, AccY, AccZ, dt); 
 
