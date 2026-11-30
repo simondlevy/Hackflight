@@ -37,7 +37,6 @@
 
 // Local libraries
 #include "src/MPU6050/MPU6050.h"
-#include "src/DSMRX/DSMRX.h"  
 
 #define GYRO_250DPS 
 #define ACCEL_2G 
@@ -80,8 +79,6 @@
 #endif
 
 static MPU6050 mpu6050;
-
-static const uint8_t num_DSM_channels = 6; 
 
 static unsigned long channel_1_fs = 1000; 
 static unsigned long channel_2_fs = 1500; 
@@ -137,11 +134,6 @@ static bool blinkAlternate;
 
 static unsigned long channel_1_pwm, channel_2_pwm, channel_3_pwm, channel_4_pwm,
               channel_5_pwm;
-
-static unsigned long channel_1_pwm_prev, channel_2_pwm_prev, channel_3_pwm_prev,
-              channel_4_pwm_prev;
-
-static DSM2048 DSM;
 
 static float AccX, AccY, AccZ;
 static float AccX_prev, AccY_prev, AccZ_prev;
@@ -226,9 +218,14 @@ static void runMotorMixer()
     m4_command_scaled = mixer_.lf_cw;
 }
 
+static auto IsThrottleDown() -> bool
+{
+    return receiver_setpoint_.thrust < -0.92;
+}
+
 static void armedStatus() {
 
-    if (arming_button_down && receiver_setpoint_.thrust < -0.92) {
+    if (arming_button_down && IsThrottleDown()) {
         isArmed = true;
     }
 }
@@ -456,7 +453,7 @@ static void runPidControl() {
 
     error_roll = roll_des - roll_IMU;
     integral_roll = integral_roll_prev + error_roll*dt;
-    if (channel_1_pwm < 1060) {   
+    if (IsThrottleDown()) {   
         integral_roll = 0;
     }
     integral_roll = constrain(integral_roll, -i_limit, i_limit); 
@@ -466,7 +463,7 @@ static void runPidControl() {
 
     error_pitch = pitch_des - pitch_IMU;
     integral_pitch = integral_pitch_prev + error_pitch*dt;
-    if (channel_1_pwm < 1060) {   
+    if (IsThrottleDown()) {   
         integral_pitch = 0;
     }
     integral_pitch = constrain(integral_pitch, -i_limit, i_limit); 
@@ -476,7 +473,7 @@ static void runPidControl() {
 
     error_yaw = yaw_des - GyroZ;
     integral_yaw = integral_yaw_prev + error_yaw*dt;
-    if (channel_1_pwm < 1060) {   
+    if (IsThrottleDown()) {   
         integral_yaw = 0;
     }
     integral_yaw = constrain(integral_yaw, -i_limit, i_limit); 
@@ -503,33 +500,6 @@ static void scaleCommands()
     m2_command_PWM = constrain(m2_command_PWM, 125, 250);
     m3_command_PWM = constrain(m3_command_PWM, 125, 250);
     m4_command_PWM = constrain(m4_command_PWM, 125, 250);
-}
-
-static void getCommands() {
-
-    if (DSM.timedOut(micros())) {
-
-    }
-    else if (DSM.gotNewFrame()) {
-        uint16_t values[num_DSM_channels];
-        DSM.getChannelValues(values, num_DSM_channels);
-
-        channel_1_pwm = values[0];
-        channel_2_pwm = values[1];
-        channel_3_pwm = values[2];
-        channel_4_pwm = values[3];
-        channel_5_pwm = values[4];
-    }
-
-    float b = 0.7; 
-    channel_1_pwm = (1.0 - b)*channel_1_pwm_prev + b*channel_1_pwm;
-    channel_2_pwm = (1.0 - b)*channel_2_pwm_prev + b*channel_2_pwm;
-    channel_3_pwm = (1.0 - b)*channel_3_pwm_prev + b*channel_3_pwm;
-    channel_4_pwm = (1.0 - b)*channel_4_pwm_prev + b*channel_4_pwm;
-    channel_1_pwm_prev = channel_1_pwm;
-    channel_2_pwm_prev = channel_2_pwm;
-    channel_3_pwm_prev = channel_3_pwm;
-    channel_4_pwm_prev = channel_4_pwm;
 }
 
 static void failSafe() {
@@ -692,8 +662,6 @@ void loop()
     throttleCut(); 
 
     runMotors();
-
-    getCommands(); 
 
     failSafe(); 
 
