@@ -375,9 +375,7 @@ void loop()
             AcX, AcY, AcZ, ACCEL_SCALE_FACTOR,
             GyX, GyY, GyZ, GYRO_SCALE_FACTOR);; 
 
-    estimator.EstimateState(
-            estimator.GyroX, -estimator.GyroY, -estimator.GyroZ,
-            -estimator.AccX, estimator.AccY, estimator.AccZ, dt); 
+    estimator.EstimateState(dt);
 
     RunPidControl(dt); 
 

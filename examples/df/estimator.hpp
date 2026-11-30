@@ -17,7 +17,6 @@ class Estimator {
 
     public:
 
-        float AccX, AccY, AccZ;
         float GyroX, GyroY, GyroZ;
         float state_phi, state_theta, state_dpsi;
 
@@ -63,15 +62,21 @@ class Estimator {
             GyroZ_prev = GyroZ;
         }
 
-        void EstimateState(
-                float gx, float gy, float gz, float ax, float ay, float az,
-                float invSampleFreq)
+        void EstimateState(const float dt)
         {
+            auto ax = -AccX;
+            auto ay = AccY;
+            auto az = AccZ;
+
+            auto gx = GyroX;
+            auto gy = -GyroY;
+            auto gz = GyroZ;
+
             float recipNorm;
             float s0, s1, s2, s3;
             float qDot1, qDot2, qDot3, qDot4;
-            float _2q0, _2q1, _2q2, _2q3, _4q0, _4q1, _4q2 ,_8q1, _8q2, q0q0,
-                  q1q1, q2q2, q3q3;
+            float _2q0, _2q1, _2q2, _2q3, _4q0, _4q1, _4q2 ,_8q1, _8q2,
+                  q0q0, q1q1, q2q2, q3q3;
 
             gx *= 0.0174533f;
             gy *= 0.0174533f;
@@ -105,14 +110,14 @@ class Estimator {
 
                 s0 = _4q0 * q2q2 + _2q2 * ax + _4q0 * q1q1 - _2q1 * ay;
 
-                s1 = _4q1 * q3q3 - _2q3 * ax + 4.0f * q0q0 * q1 - _2q0 * ay -
-                    _4q1 + _8q1 * q1q1 + _8q1 * q2q2 + _4q1 * az;
+                s1 = _4q1 * q3q3 - _2q3 * ax + 4.0f * q0q0 * q1 - _2q0 * ay
+                    - _4q1 + _8q1 * q1q1 + _8q1 * q2q2 + _4q1 * az;
 
-                s2 = 4.0f * q0q0 * q2 + _2q0 * ax + _4q2 * q3q3 - _2q3 * ay -
-                    _4q2 + _8q2 * q1q1 + _8q2 * q2q2 + _4q2 * az;
+                s2 = 4.0f * q0q0 * q2 + _2q0 * ax + _4q2 * q3q3 - _2q3 * ay
+                    - _4q2 + _8q2 * q1q1 + _8q2 * q2q2 + _4q2 * az;
 
-                s3 = 4.0f * q1q1 * q3 - _2q1 * ax + 4.0f * q2q2 * q3 - _2q2 *
-                    ay;
+                s3 = 4.0f * q1q1 * q3 - _2q1 * ax + 4.0f * q2q2 * q3 - _2q2
+                    * ay;
 
                 recipNorm = InvSqrt(s0 * s0 + s1 * s1 + s2 * s2 + s3 * s3); 
                 s0 *= recipNorm;
@@ -126,10 +131,10 @@ class Estimator {
                 qDot4 -= B_madgwick * s3;
             }
 
-            q0 += qDot1 * invSampleFreq;
-            q1 += qDot2 * invSampleFreq;
-            q2 += qDot3 * invSampleFreq;
-            q3 += qDot4 * invSampleFreq;
+            q0 += qDot1 * dt;
+            q1 += qDot2 * dt;
+            q2 += qDot3 * dt;
+            q3 += qDot4 * dt;
 
             recipNorm = InvSqrt(q0 * q0 + q1 * q1 + q2 * q2 + q3 * q3);
             q0 *= recipNorm;
@@ -153,6 +158,7 @@ class Estimator {
             return 1.0/sqrtf(x); 
         }
 
+        float AccX, AccY, AccZ;
         float AccX_prev, AccY_prev, AccZ_prev;
         float GyroX_prev, GyroY_prev, GyroZ_prev;
 
