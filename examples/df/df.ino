@@ -61,6 +61,7 @@ static Bmi088Gyro gyro_ = Bmi088Gyro(Wire1, 0x68);
 
 static Estimator estimator_mpu;
 static Estimator estimator_bmi;
+static auto estimator = &estimator_bmi;
 
 static constexpr float i_limit = 25.0;     
 static constexpr float kMaxRollPitchAngle = 30.0;     
@@ -84,7 +85,7 @@ static constexpr float Kp_yaw = 0.3;
 static constexpr float Ki_yaw = 0.05;          
 static constexpr float Kd_yaw = 0.00015;       
 
-static constexpr int kLoopFreq = 2000;
+static constexpr int kLoopFreq = 1000;
 
 static float thro_des;
 
@@ -209,31 +210,31 @@ static void RunPidControl(const float dt)
 {
     static float integral_roll, integral_roll_prev;
     const auto roll_des = receiver_setpoint_.roll * 2 * kMaxRollPitchAngle;
-    const auto error_roll = roll_des - estimator_mpu.state.phi;
+    const auto error_roll = roll_des - estimator->state.phi;
     integral_roll = integral_roll_prev + error_roll*dt;
     if (IsThrottleDown()) {   
         integral_roll = 0;
     }
     integral_roll = constrain(integral_roll, -i_limit, i_limit); 
-    const auto derivative_roll = estimator_mpu.state.dphi;
+    const auto derivative_roll = estimator->state.dphi;
     roll_PID = 0.01*(Kp_roll_angle*error_roll + Ki_roll_angle*integral_roll -
             Kd_roll_angle*derivative_roll); 
 
     static float integral_pitch, integral_pitch_prev;
     const auto pitch_des = receiver_setpoint_.pitch * kMaxRollPitchAngle;
-    const auto error_pitch = pitch_des - estimator_mpu.state.theta;
+    const auto error_pitch = pitch_des - estimator->state.theta;
     integral_pitch = integral_pitch_prev + error_pitch*dt;
     if (IsThrottleDown()) {   
         integral_pitch = 0;
     }
     integral_pitch = constrain(integral_pitch, -i_limit, i_limit); 
-    const auto derivative_pitch = estimator_mpu.state.dtheta;
+    const auto derivative_pitch = estimator->state.dtheta;
     pitch_PID = .01*(Kp_pitch_angle*error_pitch + Ki_pitch_angle*integral_pitch
             - Kd_pitch_angle*derivative_pitch); 
 
     static float error_yaw_prev, integral_yaw, integral_yaw_prev;
     const auto yaw_des = receiver_setpoint_.yaw * 1.2 * kMaxYawAngle;
-    const auto error_yaw = yaw_des - estimator_mpu.state.dpsi;
+    const auto error_yaw = yaw_des - estimator->state.dpsi;
     integral_yaw = integral_yaw_prev + error_yaw*dt;
     if (IsThrottleDown()) {   
         integral_yaw = 0;
@@ -325,7 +326,8 @@ static void RunMotors()
 void ReportLoopRate(const float dt)
 {
     static hf::Debugger debugger_;
-    debugger_.ReportFloat("Loop rate", 1e6*dt);
+    //debugger_.ReportFloat("Loop rate", 1e6*dt);
+    debugger_.ReportFloat("Loop rate", 1/dt, "%6.0f");
 }
 
 //////////////////////////////////////////////////////////////////////////////
@@ -372,41 +374,29 @@ void loop()
 
     UpdateArmingStatus(); 
 
-    int16_t AcX,AcY,AcZ,GyX,GyY,GyZ;
-    mpu6050.getMotion6(&AcX, &AcY, &AcZ, &GyX, &GyY, &GyZ);
-    estimator_mpu.FilterImuData(
-            AcX, AcY, AcZ, MPU_ACCEL_SCALE_FACTOR,
-            GyX, GyY, GyZ, GYRO_SCALE_FACTOR);; 
-    estimator_mpu.EstimateState(dt);
+    if (estimator == &estimator_mpu) {
+        int16_t AcX,AcY,AcZ,GyX,GyY,GyZ;
+        mpu6050.getMotion6(&AcX, &AcY, &AcZ, &GyX, &GyY, &GyZ);
+        estimator_mpu.FilterImuData(
+                AcX, AcY, AcZ, MPU_ACCEL_SCALE_FACTOR,
+                GyX, GyY, GyZ, GYRO_SCALE_FACTOR);; 
+        estimator_mpu.EstimateState(dt);
+    }
 
-    gyro_.readSensor();
-    GyX = gyro_.getGyroX_raw();
-    GyY = gyro_.getGyroY_raw();
-    GyZ = gyro_.getGyroZ_raw();
-    accel_.readSensor();
-    AcX = accel_.getAccelX_raw();
-    AcY = accel_.getAccelY_raw();
-    AcZ = accel_.getAccelZ_raw();
-    estimator_bmi.FilterImuData(
-            AcX, AcY, AcZ, BMI_ACCEL_SCALE_FACTOR,
-            GyX, GyY, GyZ, GYRO_SCALE_FACTOR);; 
-    estimator_bmi.EstimateState(dt);
-
-    const std::vector<float> state = {
-        estimator_mpu.state.phi,
-        estimator_mpu.state.dphi,
-        estimator_mpu.state.theta,
-        estimator_mpu.state.dtheta,
-        estimator_mpu.state.dpsi,
-        estimator_bmi.state.phi,
-        estimator_bmi.state.dphi,
-        estimator_bmi.state.theta,
-        estimator_bmi.state.dtheta,
-        estimator_bmi.state.dpsi
-    };
-
-    static hf::Debugger debugger_;
-    debugger_.CsvReport(state);
+    else {
+        gyro_.readSensor();
+        const auto GyX = gyro_.getGyroX_raw();
+        const auto GyY = gyro_.getGyroY_raw();
+        const auto GyZ = gyro_.getGyroZ_raw();
+        accel_.readSensor();
+        const auto AcX = accel_.getAccelX_raw();
+        const auto AcY = accel_.getAccelY_raw();
+        const auto AcZ = accel_.getAccelZ_raw();
+        estimator_bmi.FilterImuData(
+                AcX, AcY, AcZ, BMI_ACCEL_SCALE_FACTOR,
+                GyX, GyY, GyZ, GYRO_SCALE_FACTOR);; 
+        estimator_bmi.EstimateState(dt);
+    }
 
     RunPidControl(dt); 
 
@@ -420,5 +410,5 @@ void loop()
 
     RunLoopDelay(current_time); 
 
-    //ReportLoopRate(dt);
+    ReportLoopRate(dt);
 }
