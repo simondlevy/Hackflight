@@ -200,48 +200,6 @@ static void InitImu()
     mpu6050.setFullScaleAccelRange(ACCEL_SCALE);
 }
 
-static void FilterImuData(
-        const int16_t AcX, 
-        const int16_t AcY, 
-        const int16_t AcZ, 
-        const float accel_scale_factor,
-        const int16_t GyX, 
-        const int16_t GyY, 
-        const int16_t GyZ,
-        const float gyro_scale_factor
-        )
-{
-    AccX = AcX / accel_scale_factor; 
-    AccY = AcY / accel_scale_factor;
-    AccZ = AcZ / accel_scale_factor;
-
-    AccX = AccX - AccErrorX;
-    AccY = AccY - AccErrorY;
-    AccZ = AccZ - AccErrorZ;
-
-    AccX = (1.0 - B_accel)*AccX_prev + B_accel*AccX;
-    AccY = (1.0 - B_accel)*AccY_prev + B_accel*AccY;
-    AccZ = (1.0 - B_accel)*AccZ_prev + B_accel*AccZ;
-    AccX_prev = AccX;
-    AccY_prev = AccY;
-    AccZ_prev = AccZ;
-
-    GyroX = GyX / gyro_scale_factor; 
-    GyroY = GyY / gyro_scale_factor;
-    GyroZ = GyZ / gyro_scale_factor;
-
-    GyroX = GyroX - GyroErrorX;
-    GyroY = GyroY - GyroErrorY;
-    GyroZ = GyroZ - GyroErrorZ;
-
-    GyroX = (1.0 - B_gyro)*GyroX_prev + B_gyro*GyroX;
-    GyroY = (1.0 - B_gyro)*GyroY_prev + B_gyro*GyroY;
-    GyroZ = (1.0 - B_gyro)*GyroZ_prev + B_gyro*GyroZ;
-    GyroX_prev = GyroX;
-    GyroY_prev = GyroY;
-    GyroZ_prev = GyroZ;
-}
-
 static float InvSqrt(float x)
 {
     return 1.0/sqrtf(x); 
