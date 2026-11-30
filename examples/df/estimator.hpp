@@ -1,4 +1,27 @@
+/*
+   Madgwick filter for estate estimation
+
+   Adapted from https://github.com/nickrehm/dRehmFlight
+
+   Copyright (C) 2026 Simon D. Levy
+
+   This program is free software: you can redistribute it and/or modify it
+   under the terms of the GNU General Public License as published by the Free
+   Software Foundation, in version 3.
+
+   This program is distributed in the hope that it will be useful, but WITHOUT
+   ANY WARRANTY without even the implied warranty of MERCHANTABILITY or FITNESS
+   FOR A PARTICULAR PURPOSE. See the GNU General Public License for more
+   details.
+
+   You should have received a copy of the GNU General Public License along with
+   this program. If not, see <http:--www.gnu.org/licenses/>.
+ */
+
 #pragma once
+
+#include <hackflight.h>
+#include <datatypes.hpp>
 
 class Estimator {
 
@@ -17,7 +40,7 @@ class Estimator {
 
     public:
 
-        float state_phi, state_dphi, state_theta, state_dtheta, state_dpsi;
+        hf::VehicleState state;
 
         void FilterImuData(
                 const int16_t AcX, 
@@ -141,17 +164,17 @@ class Estimator {
             q2 *= recipNorm;
             q3 *= recipNorm;
 
-            state_phi = atan2(
+            state.phi = atan2(
                     q0*q1 + q2*q3, 0.5f - q1*q1 - q2*q2)*57.29577951; 
 
-            state_dphi = GyroX;
+            state.dphi = GyroX;
 
-            state_theta = -asin(constrain(-2.0f * (q1*q3 - q0*q2),
+            state.theta = -asin(constrain(-2.0f * (q1*q3 - q0*q2),
                         -0.999999,0.999999))*57.29577951; 
 
-            state_dtheta = GyroY;
+            state.dtheta = GyroY;
 
-            state_dpsi = -GyroZ; // Negate for nose-right positive
+            state.dpsi = -GyroZ; // Negate for nose-right positive
         }
 
     private:
