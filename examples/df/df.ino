@@ -81,6 +81,8 @@
 
 static MPU6050 mpu6050;
 
+static Estimator estimator;
+
 static constexpr float i_limit = 25.0;     
 static constexpr float kMaxRollPitchAngle = 30.0;     
 static constexpr float kMaxYawAngle = 160.0;     
@@ -204,31 +206,31 @@ static void RunPidControl(const float dt)
 {
     static float integral_roll, integral_roll_prev;
     const auto roll_des = receiver_setpoint_.roll * 2 * kMaxRollPitchAngle;
-    const auto error_roll = roll_des - state_phi;
+    const auto error_roll = roll_des - estimator.state_phi;
     integral_roll = integral_roll_prev + error_roll*dt;
     if (IsThrottleDown()) {   
         integral_roll = 0;
     }
     integral_roll = constrain(integral_roll, -i_limit, i_limit); 
-    const auto derivative_roll = GyroX;
+    const auto derivative_roll = estimator.GyroX;
     roll_PID = 0.01*(Kp_roll_angle*error_roll + Ki_roll_angle*integral_roll -
             Kd_roll_angle*derivative_roll); 
 
     static float integral_pitch, integral_pitch_prev;
     const auto pitch_des = receiver_setpoint_.pitch * kMaxRollPitchAngle;
-    const auto error_pitch = pitch_des - state_theta;
+    const auto error_pitch = pitch_des - estimator.state_theta;
     integral_pitch = integral_pitch_prev + error_pitch*dt;
     if (IsThrottleDown()) {   
         integral_pitch = 0;
     }
     integral_pitch = constrain(integral_pitch, -i_limit, i_limit); 
-    const auto derivative_pitch = GyroY;
+    const auto derivative_pitch = estimator.GyroY;
     pitch_PID = .01*(Kp_pitch_angle*error_pitch + Ki_pitch_angle*integral_pitch
             - Kd_pitch_angle*derivative_pitch); 
 
     static float error_yaw_prev, integral_yaw, integral_yaw_prev;
     const auto yaw_des = receiver_setpoint_.yaw * 1.2 * kMaxYawAngle;
-    const auto error_yaw = yaw_des - state_dpsi;
+    const auto error_yaw = yaw_des - estimator.state_dpsi;
     integral_yaw = integral_yaw_prev + error_yaw*dt;
     if (IsThrottleDown()) {   
         integral_yaw = 0;
@@ -369,11 +371,13 @@ void loop()
 
     int16_t AcX,AcY,AcZ,GyX,GyY,GyZ;
     mpu6050.getMotion6(&AcX, &AcY, &AcZ, &GyX, &GyY, &GyZ);
-    FilterImuData(
+    estimator.FilterImuData(
             AcX, AcY, AcZ, ACCEL_SCALE_FACTOR,
             GyX, GyY, GyZ, GYRO_SCALE_FACTOR);; 
 
-    EstimateState(GyroX, -GyroY, -GyroZ, -AccX, AccY, AccZ, dt); 
+    estimator.EstimateState(
+            estimator.GyroX, -estimator.GyroY, -estimator.GyroZ,
+            -estimator.AccX, estimator.AccY, estimator.AccZ, dt); 
 
     RunPidControl(dt); 
 

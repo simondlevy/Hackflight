@@ -1,150 +1,164 @@
 #pragma once
 
-static constexpr float B_madgwick = 0.04;  
-static constexpr float B_accel = 0.14;     
-static constexpr float B_gyro = 0.1;       
+class Estimator {
 
-static constexpr float AccErrorX = 0.0;
-static constexpr float AccErrorY = 0.0;
-static constexpr float AccErrorZ = 0.0;
-static constexpr float GyroErrorX = 0.0;
-static constexpr float GyroErrorY= 0.0;
-static constexpr float GyroErrorZ = 0.0;
+    private:
 
-static float AccX, AccY, AccZ;
-static float AccX_prev, AccY_prev, AccZ_prev;
-static float GyroX, GyroY, GyroZ;
-static float GyroX_prev, GyroY_prev, GyroZ_prev;
-static float state_phi, state_theta, state_dpsi;
-static float q0 = 1.0f; 
-static float q1 = 0.0f;
-static float q2 = 0.0f;
-static float q3 = 0.0f;
+        static constexpr float B_madgwick = 0.04;  
+        static constexpr float B_accel = 0.14;     
+        static constexpr float B_gyro = 0.1;       
 
-static void FilterImuData(
-        const int16_t AcX, 
-        const int16_t AcY, 
-        const int16_t AcZ, 
-        const float accel_scale_factor,
-        const int16_t GyX, 
-        const int16_t GyY, 
-        const int16_t GyZ,
-        const float gyro_scale_factor
-        )
-{
-    AccX = AcX / accel_scale_factor; 
-    AccY = AcY / accel_scale_factor;
-    AccZ = AcZ / accel_scale_factor;
+        static constexpr float AccErrorX = 0.0;
+        static constexpr float AccErrorY = 0.0;
+        static constexpr float AccErrorZ = 0.0;
+        static constexpr float GyroErrorX = 0.0;
+        static constexpr float GyroErrorY= 0.0;
+        static constexpr float GyroErrorZ = 0.0;
 
-    AccX = AccX - AccErrorX;
-    AccY = AccY - AccErrorY;
-    AccZ = AccZ - AccErrorZ;
+    public:
 
-    AccX = (1.0 - B_accel)*AccX_prev + B_accel*AccX;
-    AccY = (1.0 - B_accel)*AccY_prev + B_accel*AccY;
-    AccZ = (1.0 - B_accel)*AccZ_prev + B_accel*AccZ;
-    AccX_prev = AccX;
-    AccY_prev = AccY;
-    AccZ_prev = AccZ;
+        float AccX, AccY, AccZ;
+        float GyroX, GyroY, GyroZ;
+        float state_phi, state_theta, state_dpsi;
+        float q0 = 1.0f; 
+        float q1 = 0.0f;
+        float q2 = 0.0f;
+        float q3 = 0.0f;
 
-    GyroX = GyX / gyro_scale_factor; 
-    GyroY = GyY / gyro_scale_factor;
-    GyroZ = GyZ / gyro_scale_factor;
+        void FilterImuData(
+                const int16_t AcX, 
+                const int16_t AcY, 
+                const int16_t AcZ, 
+                const float accel_scale_factor,
+                const int16_t GyX, 
+                const int16_t GyY, 
+                const int16_t GyZ,
+                const float gyro_scale_factor
+                )
+        {
+            AccX = AcX / accel_scale_factor; 
+            AccY = AcY / accel_scale_factor;
+            AccZ = AcZ / accel_scale_factor;
 
-    GyroX = GyroX - GyroErrorX;
-    GyroY = GyroY - GyroErrorY;
-    GyroZ = GyroZ - GyroErrorZ;
+            AccX = AccX - AccErrorX;
+            AccY = AccY - AccErrorY;
+            AccZ = AccZ - AccErrorZ;
 
-    GyroX = (1.0 - B_gyro)*GyroX_prev + B_gyro*GyroX;
-    GyroY = (1.0 - B_gyro)*GyroY_prev + B_gyro*GyroY;
-    GyroZ = (1.0 - B_gyro)*GyroZ_prev + B_gyro*GyroZ;
-    GyroX_prev = GyroX;
-    GyroY_prev = GyroY;
-    GyroZ_prev = GyroZ;
-}
+            AccX = (1.0 - B_accel)*AccX_prev + B_accel*AccX;
+            AccY = (1.0 - B_accel)*AccY_prev + B_accel*AccY;
+            AccZ = (1.0 - B_accel)*AccZ_prev + B_accel*AccZ;
+            AccX_prev = AccX;
+            AccY_prev = AccY;
+            AccZ_prev = AccZ;
 
-static float InvSqrt(float x)
-{
-    return 1.0/sqrtf(x); 
-}
+            GyroX = GyX / gyro_scale_factor; 
+            GyroY = GyY / gyro_scale_factor;
+            GyroZ = GyZ / gyro_scale_factor;
 
-static void EstimateState(
-        float gx, float gy, float gz, float ax, float ay, float az,
-        float invSampleFreq)
-{
-    float recipNorm;
-    float s0, s1, s2, s3;
-    float qDot1, qDot2, qDot3, qDot4;
-    float _2q0, _2q1, _2q2, _2q3, _4q0, _4q1, _4q2 ,_8q1, _8q2, q0q0, q1q1, q2q2, q3q3;
+            GyroX = GyroX - GyroErrorX;
+            GyroY = GyroY - GyroErrorY;
+            GyroZ = GyroZ - GyroErrorZ;
 
-    gx *= 0.0174533f;
-    gy *= 0.0174533f;
-    gz *= 0.0174533f;
+            GyroX = (1.0 - B_gyro)*GyroX_prev + B_gyro*GyroX;
+            GyroY = (1.0 - B_gyro)*GyroY_prev + B_gyro*GyroY;
+            GyroZ = (1.0 - B_gyro)*GyroZ_prev + B_gyro*GyroZ;
+            GyroX_prev = GyroX;
+            GyroY_prev = GyroY;
+            GyroZ_prev = GyroZ;
+        }
 
-    qDot1 = 0.5f * (-q1 * gx - q2 * gy - q3 * gz);
-    qDot2 = 0.5f * (q0 * gx + q2 * gz - q3 * gy);
-    qDot3 = 0.5f * (q0 * gy - q1 * gz + q3 * gx);
-    qDot4 = 0.5f * (q0 * gz + q1 * gy - q2 * gx);
+        void EstimateState(
+                float gx, float gy, float gz, float ax, float ay, float az,
+                float invSampleFreq)
+        {
+            float recipNorm;
+            float s0, s1, s2, s3;
+            float qDot1, qDot2, qDot3, qDot4;
+            float _2q0, _2q1, _2q2, _2q3, _4q0, _4q1, _4q2 ,_8q1, _8q2, q0q0,
+                  q1q1, q2q2, q3q3;
 
-    if(!((ax == 0.0f) && (ay == 0.0f) && (az == 0.0f))) {
+            gx *= 0.0174533f;
+            gy *= 0.0174533f;
+            gz *= 0.0174533f;
 
-        recipNorm = InvSqrt(ax * ax + ay * ay + az * az);
-        ax *= recipNorm;
-        ay *= recipNorm;
-        az *= recipNorm;
+            qDot1 = 0.5f * (-q1 * gx - q2 * gy - q3 * gz);
+            qDot2 = 0.5f * (q0 * gx + q2 * gz - q3 * gy);
+            qDot3 = 0.5f * (q0 * gy - q1 * gz + q3 * gx);
+            qDot4 = 0.5f * (q0 * gz + q1 * gy - q2 * gx);
 
-        _2q0 = 2.0f * q0;
-        _2q1 = 2.0f * q1;
-        _2q2 = 2.0f * q2;
-        _2q3 = 2.0f * q3;
-        _4q0 = 4.0f * q0;
-        _4q1 = 4.0f * q1;
-        _4q2 = 4.0f * q2;
-        _8q1 = 8.0f * q1;
-        _8q2 = 8.0f * q2;
-        q0q0 = q0 * q0;
-        q1q1 = q1 * q1;
-        q2q2 = q2 * q2;
-        q3q3 = q3 * q3;
+            if(!((ax == 0.0f) && (ay == 0.0f) && (az == 0.0f))) {
 
-        s0 = _4q0 * q2q2 + _2q2 * ax + _4q0 * q1q1 - _2q1 * ay;
+                recipNorm = InvSqrt(ax * ax + ay * ay + az * az);
+                ax *= recipNorm;
+                ay *= recipNorm;
+                az *= recipNorm;
 
-        s1 = _4q1 * q3q3 - _2q3 * ax + 4.0f * q0q0 * q1 - _2q0 * ay - _4q1 +
-            _8q1 * q1q1 + _8q1 * q2q2 + _4q1 * az;
+                _2q0 = 2.0f * q0;
+                _2q1 = 2.0f * q1;
+                _2q2 = 2.0f * q2;
+                _2q3 = 2.0f * q3;
+                _4q0 = 4.0f * q0;
+                _4q1 = 4.0f * q1;
+                _4q2 = 4.0f * q2;
+                _8q1 = 8.0f * q1;
+                _8q2 = 8.0f * q2;
+                q0q0 = q0 * q0;
+                q1q1 = q1 * q1;
+                q2q2 = q2 * q2;
+                q3q3 = q3 * q3;
 
-        s2 = 4.0f * q0q0 * q2 + _2q0 * ax + _4q2 * q3q3 - _2q3 * ay - _4q2 +
-            _8q2 * q1q1 + _8q2 * q2q2 + _4q2 * az;
+                s0 = _4q0 * q2q2 + _2q2 * ax + _4q0 * q1q1 - _2q1 * ay;
 
-        s3 = 4.0f * q1q1 * q3 - _2q1 * ax + 4.0f * q2q2 * q3 - _2q2 * ay;
+                s1 = _4q1 * q3q3 - _2q3 * ax + 4.0f * q0q0 * q1 - _2q0 * ay -
+                    _4q1 + _8q1 * q1q1 + _8q1 * q2q2 + _4q1 * az;
 
-        recipNorm = InvSqrt(s0 * s0 + s1 * s1 + s2 * s2 + s3 * s3); 
-        s0 *= recipNorm;
-        s1 *= recipNorm;
-        s2 *= recipNorm;
-        s3 *= recipNorm;
+                s2 = 4.0f * q0q0 * q2 + _2q0 * ax + _4q2 * q3q3 - _2q3 * ay -
+                    _4q2 + _8q2 * q1q1 + _8q2 * q2q2 + _4q2 * az;
 
-        qDot1 -= B_madgwick * s0;
-        qDot2 -= B_madgwick * s1;
-        qDot3 -= B_madgwick * s2;
-        qDot4 -= B_madgwick * s3;
-    }
+                s3 = 4.0f * q1q1 * q3 - _2q1 * ax + 4.0f * q2q2 * q3 - _2q2 *
+                    ay;
 
-    q0 += qDot1 * invSampleFreq;
-    q1 += qDot2 * invSampleFreq;
-    q2 += qDot3 * invSampleFreq;
-    q3 += qDot4 * invSampleFreq;
+                recipNorm = InvSqrt(s0 * s0 + s1 * s1 + s2 * s2 + s3 * s3); 
+                s0 *= recipNorm;
+                s1 *= recipNorm;
+                s2 *= recipNorm;
+                s3 *= recipNorm;
 
-    recipNorm = InvSqrt(q0 * q0 + q1 * q1 + q2 * q2 + q3 * q3);
-    q0 *= recipNorm;
-    q1 *= recipNorm;
-    q2 *= recipNorm;
-    q3 *= recipNorm;
+                qDot1 -= B_madgwick * s0;
+                qDot2 -= B_madgwick * s1;
+                qDot3 -= B_madgwick * s2;
+                qDot4 -= B_madgwick * s3;
+            }
 
-    state_phi = atan2(q0*q1 + q2*q3, 0.5f - q1*q1 - q2*q2)*57.29577951; 
-    state_theta = -asin(constrain(-2.0f * (q1*q3 - q0*q2),-0.999999,0.999999))*57.29577951; 
-    state_dpsi = -GyroZ; // Negate for nose-right positive
-}
+            q0 += qDot1 * invSampleFreq;
+            q1 += qDot2 * invSampleFreq;
+            q2 += qDot3 * invSampleFreq;
+            q3 += qDot4 * invSampleFreq;
+
+            recipNorm = InvSqrt(q0 * q0 + q1 * q1 + q2 * q2 + q3 * q3);
+            q0 *= recipNorm;
+            q1 *= recipNorm;
+            q2 *= recipNorm;
+            q3 *= recipNorm;
+
+            state_phi = atan2(
+                    q0*q1 + q2*q3, 0.5f - q1*q1 - q2*q2)*57.29577951; 
+
+            state_theta = -asin(constrain(-2.0f * (q1*q3 - q0*q2),
+                        -0.999999,0.999999))*57.29577951; 
+
+            state_dpsi = -GyroZ; // Negate for nose-right positive
+        }
+
+    private:
+
+        static float InvSqrt(float x)
+        {
+            return 1.0/sqrtf(x); 
+        }
+
+        float AccX_prev, AccY_prev, AccZ_prev;
+        float GyroX_prev, GyroY_prev, GyroZ_prev;
 
 
-
-
+};
