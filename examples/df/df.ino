@@ -80,12 +80,6 @@
 
 static MPU6050 mpu6050;
 
-static unsigned long channel_1_fs = 1000; 
-static unsigned long channel_2_fs = 1500; 
-static unsigned long channel_3_fs = 1500; 
-static unsigned long channel_4_fs = 1500; 
-static unsigned long channel_5_fs = 2000; 
-
 static constexpr float B_madgwick = 0.04;  
 static constexpr float B_accel = 0.14;     
 static constexpr float B_gyro = 0.1;       
@@ -132,9 +126,6 @@ static unsigned long current_time, prev_time;
 static unsigned long blink_counter, blink_delay;
 static bool blinkAlternate;
 
-static unsigned long channel_1_pwm, channel_2_pwm, channel_3_pwm, channel_4_pwm,
-              channel_5_pwm;
-
 static float AccX, AccY, AccZ;
 static float AccX_prev, AccY_prev, AccZ_prev;
 static float GyroX, GyroY, GyroZ;
@@ -146,7 +137,6 @@ static float q2 = 0.0f;
 static float q3 = 0.0f;
 
 static float thro_des, roll_des, pitch_des, yaw_des;
-//static float roll_passthru, pitch_passthru, yaw_passthru;
 
 static bool arming_button_down;
 
@@ -502,32 +492,6 @@ static void scaleCommands()
     m4_command_PWM = constrain(m4_command_PWM, 125, 250);
 }
 
-static void failSafe() {
-
-    unsigned minVal = 800;
-    unsigned maxVal = 2200;
-    int check1 = 0;
-    int check2 = 0;
-    int check3 = 0;
-    int check4 = 0;
-    int check5 = 0;
-    int check6 = 0;
-
-    if (channel_1_pwm > maxVal || channel_1_pwm < minVal) check1 = 1;
-    if (channel_2_pwm > maxVal || channel_2_pwm < minVal) check2 = 1;
-    if (channel_3_pwm > maxVal || channel_3_pwm < minVal) check3 = 1;
-    if (channel_4_pwm > maxVal || channel_4_pwm < minVal) check4 = 1;
-    if (channel_5_pwm > maxVal || channel_5_pwm < minVal) check5 = 1;
-
-    if ((check1 + check2 + check3 + check4 + check5 + check6) > 0) {
-        channel_1_pwm = channel_1_fs;
-        channel_2_pwm = channel_2_fs;
-        channel_3_pwm = channel_3_fs;
-        channel_4_pwm = channel_4_fs;
-        channel_5_pwm = channel_5_fs;
-    }
-}
-
 static void throttleCut()
 {
     // if ((channel_5_pwm < 1500) || (isArmed == false)) {
@@ -619,12 +583,6 @@ void setup()
 
     Serial3.begin(115000);
 
-    channel_1_pwm = channel_1_fs;
-    channel_2_pwm = channel_2_fs;
-    channel_3_pwm = channel_3_fs;
-    channel_4_pwm = channel_4_fs;
-    channel_5_pwm = channel_5_fs;
-
     IMUinit();
 
     delay(10);
@@ -662,8 +620,6 @@ void loop()
     throttleCut(); 
 
     runMotors();
-
-    failSafe(); 
 
     loopRate(2000); 
 
