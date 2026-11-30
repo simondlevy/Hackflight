@@ -204,14 +204,16 @@ static void FilterImuData(
         const int16_t AcX, 
         const int16_t AcY, 
         const int16_t AcZ, 
+        const float accel_scale_factor,
         const int16_t GyX, 
         const int16_t GyY, 
-        const int16_t GyZ
+        const int16_t GyZ,
+        const float gyro_scale_factor
         )
 {
-    AccX = AcX / ACCEL_SCALE_FACTOR; 
-    AccY = AcY / ACCEL_SCALE_FACTOR;
-    AccZ = AcZ / ACCEL_SCALE_FACTOR;
+    AccX = AcX / accel_scale_factor; 
+    AccY = AcY / accel_scale_factor;
+    AccZ = AcZ / accel_scale_factor;
 
     AccX = AccX - AccErrorX;
     AccY = AccY - AccErrorY;
@@ -224,9 +226,9 @@ static void FilterImuData(
     AccY_prev = AccY;
     AccZ_prev = AccZ;
 
-    GyroX = GyX / GYRO_SCALE_FACTOR; 
-    GyroY = GyY / GYRO_SCALE_FACTOR;
-    GyroZ = GyZ / GYRO_SCALE_FACTOR;
+    GyroX = GyX / gyro_scale_factor; 
+    GyroY = GyY / gyro_scale_factor;
+    GyroZ = GyZ / gyro_scale_factor;
 
     GyroX = GyroX - GyroErrorX;
     GyroY = GyroY - GyroErrorY;
@@ -491,7 +493,9 @@ void loop()
 
     int16_t AcX,AcY,AcZ,GyX,GyY,GyZ;
     mpu6050.getMotion6(&AcX, &AcY, &AcZ, &GyX, &GyY, &GyZ);
-    FilterImuData(AcX, AcY, AcZ, GyX, GyY, GyZ);; 
+    FilterImuData(
+            AcX, AcY, AcZ, ACCEL_SCALE_FACTOR,
+            GyX, GyY, GyZ, GYRO_SCALE_FACTOR);; 
 
     EstimateState(GyroX, -GyroY, -GyroZ, -AccX, AccY, AccZ, dt); 
 
