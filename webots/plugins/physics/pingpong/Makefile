@@ -16,13 +16,21 @@
 
 NAME = $(shell basename "`pwd`")
 
+OPENCV_DIR = /usr/include/opencv4/
+
+SIMSENSORS_DIR = $(HOME)/Desktop/
+
 CFLAGS = -O3 -std=c++17 -Wall -Wextra
 
-SRC = ../../../../../src/
+SRC_DIR = ../../../../src/
 
-INCLUDE = -I../../../../ -I$(SRC) -I$(SRC)/control/
+INCLUDE = -I../../.. -I$(SRC_DIR) -I$(SRC_DIR)/control \
+		  -I$(SIMSENSORS_DIR) -I$(OPENCV_DIR)
 
 CXX_SOURCES = $(NAME).cpp
+
+LIBRARIES = -L/usr/lib/x86_64-linux-gnu/ \
+			-lopencv_highgui -lopencv_core -lopencv_imgproc
 
 all: lib$(NAME).so
 

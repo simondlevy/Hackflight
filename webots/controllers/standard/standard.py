@@ -20,33 +20,22 @@
 from pathlib import Path
 import sys
 
-sys.path.append(str(Path(__file__).resolve().parent.parent.parent.parent))
+sys.path.append(str(Path(__file__).resolve().parent.parent.parent))
 
 from controller_helper import Helper
-
-RUDDER_NEUTRAL_RADIANS = -0.5
-
 
 def main():
 
     helper = Helper()
 
-    helper.startMotor('prop_front_left_cw', Helper.PROP_CW)
-    helper.startMotor('prop_front_right_ccw', Helper.PROP_CCW)
-    helper.startMotor('prop_rear_cw', Helper.PROP_CW)
-
-    left_rudder = helper.makeMotor('left_rudder')
-    right_rudder = helper.makeMotor('right_rudder')
+    helper.startMotor('motor_right_rear_cw', Helper.PROP_CW)
+    helper.startMotor('motor_right_front_ccw', Helper.PROP_CCW)
+    helper.startMotor('motor_left_rear_ccw', Helper.PROP_CCW)
+    helper.startMotor('motor_left_front_cw', Helper.PROP_CW)
 
     while True:
-
         if not helper.step():
             break
-
-        pos = -helper.cmdinfo[4] + RUDDER_NEUTRAL_RADIANS
-
-        left_rudder.setPosition(pos)
-        right_rudder.setPosition(pos)
 
 
 main()

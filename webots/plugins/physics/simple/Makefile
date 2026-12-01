@@ -16,41 +16,15 @@
 
 NAME = $(shell basename "`pwd`")
 
-OPENCV_DIR = /usr/include/opencv4
-SIMSENSORS_DIR = $(HOME)/Desktop
-
-EMBEDDER_DIR = $(HOME)/Desktop/embedded-framework
-EMBEDDER = $(EMBEDDER_DIR)/bin/framework_embedder
-
-FPGA_DIR = $(HOME)//Desktop/fpga
-FPGA_TL_DIR = $(FPGA_DIR)/tennlab_fpga
-
-NET = $(fr)/cpp-apps/applications/dronepong/networks/dronepong_risp_train.txt 
-
 CFLAGS = -O3 -std=c++17 -Wall -Wextra
 
-SRC_DIR = ../../../../../src
+SRC = ../../../../src/
 
-INCLUDE = -I../../../../ -I$(SRC_DIR) -I$(SRC_DIR)/control \
-		  -I$(SIMSENSORS_DIR) -I$(OPENCV_DIR) -I$(FPGA_TL_DIR)/src 
+INCLUDE = -I../../../ -I$(SRC) -I$(SRC)/control/
 
-CXX_SOURCES = fpga.cpp  $(FPGA_TL_DIR)/extras/posix/uart.cpp embedded_dronepong.cpp
-
-LIBRARIES = -L/usr/lib/x86_64-linux-gnu/ \
-			-lopencv_highgui -lopencv_core -lopencv_imgproc
+CXX_SOURCES = $(NAME).cpp
 
 all: lib$(NAME).so
-
-load: $(NET)
-	$(FPGA_DIR)/utils/load.py -t cmoda7_35t $(NET)
-	$(FPGA_TL_DIR)/utils/compile.py $(NET)
-	$(EMBEDDER_DIR)/bin/framework_embedder < $(NET) > embedded_dronepong.cpp
-
-unload:
-	rm -rf ~/.cache/neuro_fpga/ embedded_dronepong.cpp network_config.h
-
-fclean:
-	rm -rf $(HOME)/.cache/neuro_fpga/
 
 edit:
 	vim $(NAME).cpp
