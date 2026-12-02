@@ -18,9 +18,9 @@ NAME = $(shell basename "`pwd`")
 
 CFLAGS = -O3 -std=c++17 -Wall -Wextra
 
-SRC = ../../../../src/
+SRC_DIR = ../../../../src/
 
-INCLUDE = -I../../../ -I$(SRC) -I$(SRC)/control/
+INCLUDE = -I.. -I$(SRC_DIR) -I$(SRC_DIR)/control/
 
 CXX_SOURCES = $(NAME).cpp
 

@@ -20,9 +20,9 @@
 from pathlib import Path
 import sys
 
-sys.path.append(str(Path(__file__).resolve().parent.parent.parent))
+sys.path.append(str(Path(__file__).resolve().parent.parent))
 
-from controller_helper import Helper
+from helper import Helper
 
 def main():
 
