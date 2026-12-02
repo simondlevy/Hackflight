@@ -105,7 +105,7 @@ static constexpr float Kp_yaw = 0.3;
 static constexpr float Ki_yaw = 0.05;          
 static constexpr float Kd_yaw = 0.00015;       
 
-static constexpr int kLoopFreq = 2000;
+static constexpr int kLoopFreq = 1000;
 
 static float thro_des;
 
@@ -319,10 +319,11 @@ static void RunMotors()
     motors_.run(is_armed, motorvals);
 }
 
-void ReportLoopRate(const float dt)
+void Report(const float dt)
 {
     static hf::Debugger debugger_;
-    debugger_.ReportFloat("Loop rate", 1/dt, "%5.0f");
+    debugger_.ReportFloat("dtheta", estimator.state.dtheta);
+    //debugger_.ReportFloat("Loop rate", 1/dt, "%5.0f");
 }
 
 //////////////////////////////////////////////////////////////////////////////
@@ -389,5 +390,5 @@ void loop()
 
     RunLoopDelay(current_time); 
 
-    ReportLoopRate(dt);
+    Report(dt);
 }
