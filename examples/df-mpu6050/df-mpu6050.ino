@@ -1,5 +1,5 @@
 /*
-   Hackflight quadcopter sketch using BMI088 IMU
+   Hackflight quadcopter sketch using MPU6050 IMU
 
    Adapted from https://github.com/nickrehm/dRehmFlight
 
@@ -26,7 +26,6 @@
 
 // Third-party libraries
 #include <dshot-teensy4.hpp>  
-#include <BMI088.h>
 
 // Hackflight library
 #include <hackflight.h>
@@ -37,19 +36,50 @@
 #include <mixers/quadx.hpp>
 
 // Local libraries
+#include "src/MPU6050/MPU6050.h"
 #include "estimator.hpp"
 
-static constexpr float kGyroScale = 131;
-static constexpr float kAccelScale = 10923;
+#define GYRO_250DPS 
+#define ACCEL_2G 
 
-static constexpr Bmi088Gyro::Range kGyroRange = Bmi088Gyro::RANGE_250DPS;
-static constexpr Bmi088Accel::Range kAccelRange = Bmi088Accel::RANGE_3G;
+#define GYRO_FS_SEL_250    MPU6050_GYRO_FS_250
+#define GYRO_FS_SEL_500    MPU6050_GYRO_FS_500
+#define GYRO_FS_SEL_1000   MPU6050_GYRO_FS_1000
+#define GYRO_FS_SEL_2000   MPU6050_GYRO_FS_2000
+#define ACCEL_FS_SEL_2     MPU6050_ACCEL_FS_2
+#define ACCEL_FS_SEL_4     MPU6050_ACCEL_FS_4
+#define ACCEL_FS_SEL_8     MPU6050_ACCEL_FS_8
+#define ACCEL_FS_SEL_16    MPU6050_ACCEL_FS_16
 
-// The SDO pin should either be pulled low for the 0x18/0x68
-// addresses, high for 0x19/0x69
-static Bmi088Accel accel_ = Bmi088Accel(Wire1, 0x18);
-static Bmi088Gyro gyro_ = Bmi088Gyro(Wire1, 0x68);
+#if defined GYRO_250DPS
+#define GYRO_SCALE GYRO_FS_SEL_250
+#define GYRO_SCALE_FACTOR 131.0
+#elif defined GYRO_500DPS
+#define GYRO_SCALE GYRO_FS_SEL_500
+#define GYRO_SCALE_FACTOR 65.5
+#elif defined GYRO_1000DPS
+#define GYRO_SCALE GYRO_FS_SEL_1000
+#define GYRO_SCALE_FACTOR 32.8
+#elif defined GYRO_2000DPS
+#define GYRO_SCALE GYRO_FS_SEL_2000
+#define GYRO_SCALE_FACTOR 16.4
+#endif
 
+#if defined ACCEL_2G
+#define ACCEL_SCALE ACCEL_FS_SEL_2
+#define ACCEL_SCALE_FACTOR 16384.0
+#elif defined ACCEL_4G
+#define ACCEL_SCALE ACCEL_FS_SEL_4
+#define ACCEL_SCALE_FACTOR 8192.0
+#elif defined ACCEL_8G
+#define ACCEL_SCALE ACCEL_FS_SEL_8
+#define ACCEL_SCALE_FACTOR 4096.0
+#elif defined ACCEL_16G
+#define ACCEL_SCALE ACCEL_FS_SEL_16
+#define ACCEL_SCALE_FACTOR 2048.0
+#endif
+
+static MPU6050 mpu6050;
 
 static Estimator estimator;
 
@@ -75,14 +105,14 @@ static constexpr float Kp_yaw = 0.3;
 static constexpr float Ki_yaw = 0.05;          
 static constexpr float Kd_yaw = 0.00015;       
 
-static constexpr int kLoopFreq = 1000;
+static constexpr int kLoopFreq = 2000;
 
 static float thro_des;
 
 static float roll_PID, pitch_PID, yaw_PID;
 
 static float m1_command_scaled, m2_command_scaled, m3_command_scaled,
-             m4_command_scaled; 
+      m4_command_scaled; 
 
 static int m1_command_PWM, m2_command_PWM, m3_command_PWM, m4_command_PWM;
 
@@ -119,7 +149,7 @@ static void ParseReceiverByte(
                 GetReceiverAxisValue(2),
                 GetReceiverAxisValue(3)) :
 
-            receiver_setpoint_;
+        receiver_setpoint_;
 
     is_arming_button_down = hf::MspParser::GetShort(receiver_parser_, 4) > 0;
 
@@ -154,34 +184,22 @@ static void UpdateArmingStatus()
     }
 }
 
-static auto ImuOkay(const int status) -> bool
-{
-    return status >= 0;
-}
-
-
 static void InitImu()
 {
-    if (!(ImuOkay(gyro_.begin()) &&
 
-                ImuOkay(accel_.begin()) &&
+    Wire.begin();
+    Wire.setClock(1000000); 
 
-                ImuOkay(gyro_.setOdr(Bmi088Gyro::ODR_1000HZ_BW_116HZ)) &&
+    mpu6050.initialize();
 
-                ImuOkay(gyro_.setRange(kGyroRange)) &&
-
-                ImuOkay(gyro_.pinModeInt3(
-                        Bmi088Gyro::PIN_MODE_PUSH_PULL,
-                        Bmi088Gyro::PIN_LEVEL_ACTIVE_HIGH)) &&
-
-                ImuOkay(gyro_.mapDrdyInt3(true)) &&
-
-                ImuOkay(accel_.setOdr(Bmi088Accel::ODR_1600HZ_BW_145HZ)) &&
-
-                ImuOkay(accel_.setRange(kAccelRange)))) {
-
-        hf::Debugger::ReportForever("BMI088 initialization failed");
+    if (mpu6050.testConnection() == false) {
+        Serial.println("MPU6050 initialization unsuccessful");
+        Serial.println("Check MPU6050 wiring or try cycling power");
+        while(1) {}
     }
+
+    mpu6050.setFullScaleGyroRange(GYRO_SCALE);
+    mpu6050.setFullScaleAccelRange(ACCEL_SCALE);
 }
 
 static void RunPidControl(const float dt)
@@ -304,23 +322,7 @@ static void RunMotors()
 void ReportLoopRate(const float dt)
 {
     static hf::Debugger debugger_;
-    debugger_.ReportFloat("Loop rate", 1/dt, "%4.0f");
-}
-
-static void EstimateState(const float dt)
-{
-    gyro_.readSensor();
-    const auto GyX = gyro_.getGyroX_raw();
-    const auto GyY = gyro_.getGyroY_raw();
-    const auto GyZ = gyro_.getGyroZ_raw();
-    accel_.readSensor();
-    const auto AcX = accel_.getAccelX_raw();
-    const auto AcY = accel_.getAccelY_raw();
-    const auto AcZ = accel_.getAccelZ_raw();
-    estimator.FilterImuData(
-            AcX, AcY, AcZ, kAccelScale,
-            GyX, GyY, GyZ, kGyroScale);; 
-    estimator.EstimateState(dt);
+    debugger_.ReportFloat("Loop rate", 1/dt, "%5.0f");
 }
 
 //////////////////////////////////////////////////////////////////////////////
@@ -367,7 +369,13 @@ void loop()
 
     UpdateArmingStatus(); 
 
-    EstimateState(dt);
+    int16_t AcX,AcY,AcZ,GyX,GyY,GyZ;
+    mpu6050.getMotion6(&AcX, &AcY, &AcZ, &GyX, &GyY, &GyZ);
+    estimator.FilterImuData(
+            AcX, AcY, AcZ, ACCEL_SCALE_FACTOR,
+            GyX, GyY, GyZ, GYRO_SCALE_FACTOR);; 
+
+    estimator.EstimateState(dt);
 
     RunPidControl(dt); 
 
