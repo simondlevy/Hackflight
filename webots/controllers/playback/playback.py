@@ -103,6 +103,8 @@ def main():
 
     for line in logfile.readlines()[1:]:  # First line is world name
 
+        print(line)
+
         if robot.step(int(timestep)) == -1:
             break
 
