@@ -13,7 +13,7 @@
 #  along with this program. If not, see <http:--www.gnu.org/licenses/>.
 
 # Command-line variable; e.g. make run world=twoexit
-world = simple
+world = hover
 
 WORLDS_DIR = ../../worlds/
 
