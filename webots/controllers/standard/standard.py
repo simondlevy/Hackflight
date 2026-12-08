@@ -27,7 +27,7 @@ def main():
 
     helper = InteractiveHelper()
 
-    start_propellers(helper.robot)
+    start_propellers(helper.helper.robot)
 
     while True:
         if not helper.step():
