@@ -69,12 +69,6 @@ class InteractiveHelper:
 
         self.cmdinfo = 'armed', 0, 0, 0, 0
 
-    def startMotorClockwise(self, name):
-        self._startMotor(name, +1)
-
-    def startMotorCounterClockwise(self, name):
-        self._startMotor(name, -1)
-
     def step(self):
 
         if self.robot.step(self.timestep) == -1:
@@ -94,16 +88,6 @@ class InteractiveHelper:
 
         return True
 
-    def _startMotor(self, name, direction):
-
-        motor = self.makeMotor(name)
-        motor.setVelocity(direction * self.PROP_SPEED_SCALE)
-
-    def makeMotor(self, name):
-
-        motor = self.robot.getDevice(name)
-        motor.setPosition(float('inf'))
-        return motor
 
     def printKeyboardInstructions(self):
         print('Using keyboard instead:\n')

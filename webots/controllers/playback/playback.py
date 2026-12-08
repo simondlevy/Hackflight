@@ -18,11 +18,15 @@
 '''
 
 from math import cos, sin, acos
-from sys import argv
+import sys
 
 from controller import Supervisor
 
 import numpy as np
+
+sys.path.append('..')
+from quadmotors import start_motors
+
 
 try:
     import cv2
@@ -47,13 +51,6 @@ def euler_to_rotation(phi, theta, psi):
             s1*c2*c3 + c1*s2*s3,
             1 if phi == 0 and theta == 0 and psi == 0 else c1*s2*c3 - s1*c2*s3,
             2 * acos(c1*c2*c3 - s1*s2*s3)]
-
-
-def start_motor(robot, motor_name, direction):
-
-    motor = robot.getDevice(motor_name)
-    motor.setPosition(float('inf'))
-    motor.setVelocity(direction * 60)
 
 
 def show_rangefinder_distances(distances_mm, width, height,
@@ -86,10 +83,7 @@ def main():
 
     robot = Supervisor()
 
-    start_motor(robot, "motor_right_rear_cw", -1)
-    start_motor(robot, "motor_right_front_ccw", +1)
-    start_motor(robot, "motor_left_rear_ccw", +1)
-    start_motor(robot, "motor_left_front_cw", -1)
+    start_motors(robot)
 
     timestep = robot.getBasicTimeStep()
 
@@ -99,7 +93,7 @@ def main():
 
     rotation_field = robot_node.getField("frame_rotation")
 
-    logfile = open(argv[1])
+    logfile = open(sys.argv[1])
 
     for line in logfile.readlines()[1:]:  # First line is world name
 

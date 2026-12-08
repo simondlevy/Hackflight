@@ -1,6 +1,4 @@
 '''
-   Python flight simulator main for Hackflight with C++ custom physics plugin
-
    Copyright (C) 2026 Simon D. Levy
 
    This program is free software: you can redistribute it and/or modify
@@ -16,10 +14,12 @@
    along with this program. If not, see <http:--www.gnu.org/licenses/>.
 '''
 
-class Motors:
+from motor import start_motor_clockwise, start_motor_counter_clockwise
 
-    def __init__(self):
+def start_motors(robot):
 
-        pass
-
+    start_motor_clockwise(robot, 'motor_right_rear_cw')
+    start_motor_counter_clockwise(robot, 'motor_right_front_ccw')
+    start_motor_counter_clockwise(robot, 'motor_left_rear_ccw')
+    start_motor_clockwise(robot, 'motor_left_front_cw')
 

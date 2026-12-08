@@ -20,18 +20,14 @@
 import sys
 
 sys.path.append('..')
-
 from interactive_helper import InteractiveHelper
-from motors import Motors
+from quadmotors import start_motors
 
 def main():
 
     helper = InteractiveHelper()
 
-    helper.startMotorClockwise('motor_right_rear_cw')
-    helper.startMotorCounterClockwise('motor_right_front_ccw')
-    helper.startMotorCounterClockwise('motor_left_rear_ccw')
-    helper.startMotorClockwise('motor_left_front_cw')
+    start_motors(helper.robot)
 
     while True:
         if not helper.step():
