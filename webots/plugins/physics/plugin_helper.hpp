@@ -107,10 +107,12 @@ class PluginHelper {
                 hf::EffectorFun effector_fun,
                 const hf::VehicleParams & vehicle_params,
                 const hf::Mode mode,
-                const hf::Setpoint & setpoint) -> hf::SimState
+                const hf::Setpoint & setpoint,
+                const hf::PidController::ControlLevel control_level =
+                hf::PidController::kControlPosHold) -> hf::SimState
         {
             simulator_ = hf::Simulator::Step(simulator_, mode, setpoint,
-                    effector_fun, vehicle_params);
+                    effector_fun, vehicle_params, control_level);
 
             const auto state = hf::Simulator::GetSimState(simulator_);
 
