@@ -27,10 +27,10 @@ def main():
 
     helper = InteractiveHelper()
 
-    helper.startMotor('motor_right_rear_cw', InteractiveHelper.PROP_CW)
-    helper.startMotor('motor_right_front_ccw', InteractiveHelper.PROP_CCW)
-    helper.startMotor('motor_left_rear_ccw', InteractiveHelper.PROP_CCW)
-    helper.startMotor('motor_left_front_cw', InteractiveHelper.PROP_CW)
+    helper.startMotorClockwise('motor_right_rear_cw')
+    helper.startMotorCounterClockwise('motor_right_front_ccw')
+    helper.startMotorCounterClockwise('motor_left_rear_ccw')
+    helper.startMotorClockwise('motor_left_front_cw')
 
     while True:
         if not helper.step():

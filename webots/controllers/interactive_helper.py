@@ -26,9 +26,6 @@ class InteractiveHelper:
     # These should agree with modes in hackflight/src/datatypes.hpp
     MODES = {'armed': 1, 'hovering': 2, 'autonomous': 3}
 
-    PROP_CW = -1
-    PROP_CCW = +1
-
     PROP_SPEED_SCALE = 60
 
     def __init__(self):
@@ -72,10 +69,11 @@ class InteractiveHelper:
 
         self.cmdinfo = 'armed', 0, 0, 0, 0
 
-    def startMotor(self, name, direction):
+    def startMotorClockwise(self, name):
+        self._startMotor(name, +1)
 
-        motor = self.makeMotor(name)
-        motor.setVelocity(direction * self.PROP_SPEED_SCALE)
+    def startMotorCounterClockwise(self, name):
+        self._startMotor(name, -1)
 
     def step(self):
 
@@ -95,6 +93,11 @@ class InteractiveHelper:
                           *self.cmdinfo[1:]))
 
         return True
+
+    def _startMotor(self, name, direction):
+
+        motor = self.makeMotor(name)
+        motor.setVelocity(direction * self.PROP_SPEED_SCALE)
 
     def makeMotor(self, name):
 
