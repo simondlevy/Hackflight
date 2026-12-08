@@ -14,12 +14,12 @@
    along with this program. If not, see <http:--www.gnu.org/licenses/>.
 '''
 
-from motor import start_motor_clockwise, start_motor_counter_clockwise
+from motor import start_propeller_clockwise, start_propeller_counter_clockwise
 
-def start_motors(robot):
+def start_propellers(robot):
 
-    start_motor_clockwise(robot, 'motor_right_rear_cw')
-    start_motor_counter_clockwise(robot, 'motor_right_front_ccw')
-    start_motor_counter_clockwise(robot, 'motor_left_rear_ccw')
-    start_motor_clockwise(robot, 'motor_left_front_cw')
+    start_propeller_clockwise(robot, 'motor_right_rear_cw')
+    start_propeller_counter_clockwise(robot, 'motor_right_front_ccw')
+    start_propeller_counter_clockwise(robot, 'motor_left_rear_ccw')
+    start_propeller_clockwise(robot, 'motor_left_front_cw')
 

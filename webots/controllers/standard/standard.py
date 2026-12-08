@@ -21,13 +21,13 @@ import sys
 
 sys.path.append('..')
 from interactive_helper import InteractiveHelper
-from quadmotors import start_motors
+from quadprops import start_propellers
 
 def main():
 
     helper = InteractiveHelper()
 
-    start_motors(helper.robot)
+    start_propellers(helper.robot)
 
     while True:
         if not helper.step():

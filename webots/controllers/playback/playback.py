@@ -25,7 +25,7 @@ from controller import Supervisor
 import numpy as np
 
 sys.path.append('..')
-from quadmotors import start_motors
+from quadprops import start_propellers
 
 
 try:
@@ -83,7 +83,7 @@ def main():
 
     robot = Supervisor()
 
-    start_motors(robot)
+    start_propellers(robot)
 
     timestep = robot.getBasicTimeStep()
 

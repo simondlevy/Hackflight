@@ -16,17 +16,17 @@
 
 PROP_SPEED_SCALE = 60
 
-def _make_motor(robot, name):
+def make_motor(robot, name):
     motor = robot.getDevice(name)
     motor.setPosition(float('inf'))
     return motor
 
-def _start_motor(robot, name, direction):
-    motor = _make_motor(robot, name)
+def _start_propeller(robot, name, direction):
+    motor = make_motor(robot, name)
     motor.setVelocity(direction * PROP_SPEED_SCALE)
 
-def start_motor_clockwise(robot, name):
-    _start_motor(robot, name, +1)
+def start_propeller_clockwise(robot, name):
+    _start_propeller(robot, name, +1)
 
-def start_motor_counter_clockwise(robot, name):
-    _start_motor(robot, name, -1)
+def start_propeller_counter_clockwise(robot, name):
+    _start_propeller(robot, name, -1)
