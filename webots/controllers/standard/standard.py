@@ -17,21 +17,20 @@
    along with this program. If not, see <http:--www.gnu.org/licenses/>.
 '''
 
-from pathlib import Path
 import sys
 
-sys.path.append(str(Path(__file__).resolve().parent.parent))
+sys.path.append('..')
 
-from helper import Helper
+from interactive_helper import InteractiveHelper
 
 def main():
 
-    helper = Helper()
+    helper = InteractiveHelper()
 
-    helper.startMotor('motor_right_rear_cw', Helper.PROP_CW)
-    helper.startMotor('motor_right_front_ccw', Helper.PROP_CCW)
-    helper.startMotor('motor_left_rear_ccw', Helper.PROP_CCW)
-    helper.startMotor('motor_left_front_cw', Helper.PROP_CW)
+    helper.startMotor('motor_right_rear_cw', InteractiveHelper.PROP_CW)
+    helper.startMotor('motor_right_front_ccw', InteractiveHelper.PROP_CCW)
+    helper.startMotor('motor_left_rear_ccw', InteractiveHelper.PROP_CCW)
+    helper.startMotor('motor_left_front_cw', InteractiveHelper.PROP_CW)
 
     while True:
         if not helper.step():
