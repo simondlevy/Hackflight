@@ -102,7 +102,7 @@ namespace hf {
         double l;          // arm length [m]
 
         // These should be estimated to get realistic behavior
-        double b;  // thrust coefficient [F=b*w^2]
+        double b;  // thrust coefficient [F=b*w^2] for hover at 50% throttle
         double I;  // body inertia [kg*m^2]  for roll, pitch
         double d;  // drag coefficient [T=d*w^2] for yaw
 

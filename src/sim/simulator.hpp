@@ -19,6 +19,8 @@
 
 #pragma once
 
+#include <string>
+
 #include <stdio.h>
 #include <time.h>
 
@@ -56,8 +58,11 @@ namespace hf {
                     const Setpoint & setpoint,
                     EffectorFun effector_fun,
                     const VehicleParams & vehicle_params,
+                    const PidController::ControlLevel
+                    control_level=PidController::kControlPosHold,
                     const float framerate=32) -> Simulator 
             {
+                
                 const auto dt = 1/(float)kPidFastFreq;
 
                 auto pid_controller = sim.pid_controller_;
@@ -79,18 +84,20 @@ namespace hf {
                         // Run PID control to get new setpoint
                         pid_controller = PidController::Run(
                                 pid_controller,
-                                true, // always airborne
+                                mode>kModeArmed, // airborne?
                                 dt,
                                 mode,
                                 state,
                                 setpoint,
-                                PidController::kControlPosHold);
+                                control_level);
+
+                        const auto pid_setpoint =
+                            PidController::GetSetpoint(pid_controller);
+
+                        Report(mode, control_level, pid_setpoint);
 
                         // Run PID-control output through vehicle effector
                         // dynamics to get thrust, roll, pitch, yaw forces
-
-                        const auto pid_setpoint = PidController::GetSetpoint(pid_controller);
-
                         const auto forces = effector_fun(pid_setpoint);
 
                         // Run dynamics in inner loop -------------------------
@@ -119,6 +126,31 @@ namespace hf {
             Dynamics dynamics_;
 
             PidController pid_controller_;
+
+            static void Report(
+                    const Mode mode,
+                    const PidController::ControlLevel control_level,
+                    const Setpoint & setpoint)
+            {
+                std::string mode_names[5] = {
+                    "IDLE",
+                    "ARMED",
+                    "HOVER",
+                    "AUTONOMOUS",
+                    "PANIC"
+                };
+
+                std::string control_names[3] = {
+                    "STABILIZE",
+                    "ALT-HOLD",
+                    "POS-HOLD"
+                };
+
+                printf("mode=%s control=%s thrust=%3.3f\n",
+                        mode_names[mode].c_str(),
+                        control_names[control_level].c_str(),
+                        setpoint.thrust);
+            }
 
             static auto SimStateToVehicleState(
                     const SimState state) -> VehicleState 
