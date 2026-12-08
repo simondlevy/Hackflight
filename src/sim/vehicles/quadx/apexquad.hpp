@@ -37,10 +37,10 @@ namespace hf {
                 9.0e-2,  // mass [kg]
                 5.0e-2,  // arm length L [m]
 
-                // Reverse-engineered for hover at 50% throttle
-                1.76e-8, // thrust coefficient B [F=b*w^2]
-                4.1e-7,  // I [kg*m^2] for pitch, roll, yaw
-                3.9e-11  // drag coefficient D [T=d*w^2] for yaw
+                // Reverse-engineered 
+                2.4e-8, // thrust coefficient B [F=b*w^2]; should hover at 50% throttle
+                4.1e-7, // I [kg*m^2] for pitch, roll, yaw
+                3.9e-11 // drag coefficient D [T=d*w^2] for yaw
             };
 
             static auto Run(const Setpoint & setpoint) -> Setpoint
