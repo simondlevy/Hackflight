@@ -22,6 +22,7 @@ import sys
 sys.path.append('..')
 
 from interactive_helper import InteractiveHelper
+from motors import Motors
 
 def main():
 
