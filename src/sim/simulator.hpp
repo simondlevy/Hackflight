@@ -91,8 +91,6 @@ namespace hf {
 
                         const auto pid_setpoint = PidController::GetSetpoint(pid_controller);
 
-                        printf("thr=%f\n", pid_setpoint.thrust);
-
                         const auto forces = effector_fun(pid_setpoint);
 
                         // Run dynamics in inner loop -------------------------
