@@ -131,8 +131,6 @@ class PluginHelper {
             // Add leg height to altitude to avoid sinking below floor
             const auto z = std::max(0., state.z) + vparams.leg_height;
 
-            printf("z=%+3.3f\n", z);
-
             // Negate Y to make leftward positive
             dBodySetPosition(robot_body, state.x, -state.y, z);
 
