@@ -26,6 +26,7 @@
 
 // Hackflight
 #define _MAIN
+#include <num.hpp>
 #include <sim/dynamics.hpp>
 #include <sim/simulator.hpp>
 
@@ -124,10 +125,13 @@ class PluginHelper {
             return hf::Simulator::GetSetpoint(simulator_);
         }
 
-        void SetDbodyFromState(const hf::VehicleParams vparams, const hf::SimState & state)
+        void SetDbodyFromState(
+                const hf::VehicleParams vparams, const hf::SimState & state)
         {
             // Add leg height to altitude to avoid sinking below floor
-            const auto z = state.z + vparams.leg_height;
+            const auto z = std::max(0., state.z) + vparams.leg_height;
+
+            printf("z=%+3.3f\n", z);
 
             // Negate Y to make leftward positive
             dBodySetPosition(robot_body, state.x, -state.y, z);
@@ -160,4 +164,5 @@ class PluginHelper {
     private:
 
         FILE * logfile_;
+
 };

@@ -94,7 +94,7 @@ namespace hf {
                         const auto pid_setpoint =
                             PidController::GetSetpoint(pid_controller);
 
-                        Report(mode, control_level, pid_setpoint);
+                        //Report(mode, control_level, pid_setpoint);
 
                         // Run PID-control output through vehicle effector
                         // dynamics to get thrust, roll, pitch, yaw forces
