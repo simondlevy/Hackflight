@@ -17,10 +17,10 @@
 #
 
 log=../standard/log.csv
+world=hover
 
 WORLDS_DIR = ../../worlds/
-WORLD = $(shell head -1 $(log))
-WORLD_FILE = $(WORLDS_DIR)/$(WORLD).wbt
+WORLD_FILE = $(WORLDS_DIR)/$(world).wbt
 PLAYBACK_FILE = $(WORLDS_DIR)/.playback_$(world).wbt
 
 run:

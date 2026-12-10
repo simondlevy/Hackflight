@@ -95,7 +95,7 @@ def main():
 
     logfile = open(sys.argv[1])
 
-    for line in logfile.readlines()[1:]:  # First line is world name
+    for line in logfile.readlines()[1:]:  # Skip header
 
         print(line)
 
