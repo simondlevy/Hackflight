@@ -31,7 +31,6 @@ class Helper:
         self.robot = Robot()
         self.timestep = int(self.robot.getBasicTimeStep())
         self.emitter = self.robot.getDevice('emitter')
-        self.robot.step(self.timestep)
         self.cmdinfo = 'armed', 0, 0, 0, 0
 
     def step(self):
