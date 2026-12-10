@@ -39,6 +39,10 @@ class InteractiveHelper:
 
         self.joystick_method = None
 
+        self.helper.robot.step(self.helper.timestep)
+
+        print('>>>>>>>>>>>>>> ', self.joystick.is_connected)
+
         if self.joystick.is_connected:
 
             if self.joystick.model in self.joystick_method_map:
