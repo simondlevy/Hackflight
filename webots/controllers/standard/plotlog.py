@@ -6,14 +6,11 @@ import matplotlib.pyplot as plt
 
 def main():
 
-    data = np.loadtxt('log.csv', delimiter=',')
+    data = np.loadtxt('log.csv', delimiter=',', skiprows=1)
 
-    plt.subplot(2, 1, 1)
-    plt.plot(data[:,0])
-    plt.plot(data[:,1])
+    poses = data[:,5:]
 
-    plt.subplot(2, 1, 2)
-    plt.plot(data[:,2])
+    plt.plot(poses[:,2])
 
     plt.show()
 
