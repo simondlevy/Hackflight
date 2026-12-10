@@ -104,7 +104,7 @@ class AutopilotHelper {
             }
 
             // Otherwise, set normally
-            helper_->SetDbodyFromState(vparams, state);
+            helper_->SetDbodyAndWriteLog(vparams, state, mode, setpoint);
 
             return pose;
         }

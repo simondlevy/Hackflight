@@ -28,10 +28,13 @@ DLLEXPORT void webots_physics_step()
 
     const auto vparams = hf::ApexQuad::kVehicleParams;
 
-    const auto state = helper_->RunSimulator(hf::ApexQuad::Run, vparams,
-            message.mode, message.setpoint);
+    const auto mode = message.mode;
+    const auto setpoint = message.setpoint;
 
-    helper_->SetDbodyFromState(vparams, state);
+    const auto state = helper_->RunSimulator(
+            hf::ApexQuad::Run, vparams, mode, setpoint);
+
+    helper_->SetDbodyAndWriteLog(vparams, state, mode, setpoint);
 }
 
 DLLEXPORT void webots_physics_cleanup() 

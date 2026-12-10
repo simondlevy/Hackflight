@@ -125,8 +125,11 @@ class PluginHelper {
             return hf::Simulator::GetSetpoint(simulator_);
         }
 
-        void SetDbodyFromState(
-                const hf::VehicleParams vparams, const hf::SimState & state)
+        void SetDbodyAndWriteLog(
+                const hf::VehicleParams vparams,
+                const hf::SimState & state,
+                const hf::Mode mode,
+                const hf::Setpoint setpoint)
         {
             // Add leg height to altitude to avoid sinking below floor
             const auto z = std::max(0., state.z) + vparams.leg_height;
@@ -134,7 +137,11 @@ class PluginHelper {
             // Negate Y to make leftward positive
             dBodySetPosition(robot_body, state.x, -state.y, z);
 
-            fprintf(logfile_, "%f,%f,%f,%f,%f,%f\n", state.x, state.y, z,
+            fprintf(logfile_, "%d,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f\n",
+                    mode,
+                    setpoint.thrust, setpoint.roll,
+                    setpoint.pitch, setpoint.yaw,
+                    state.x, state.y, z,
                     state.phi, state.theta, state.psi);
 
             fflush(logfile_);

@@ -104,10 +104,12 @@ def main():
 
         vals = list(map(float, line.split(',')))
 
-        translation_field.setSFVec3f([vals[0], -vals[1], vals[2]])
+        pose = vals[5:]
+
+        translation_field.setSFVec3f([pose[0], -pose[1], pose[2]])
 
         rotation_field.setSFRotation(
-                euler_to_rotation(vals[3], vals[4], -vals[5]))
+                euler_to_rotation(pose[3], pose[4], -pose[5]))
 
         '''
         rangefinder_distances = vals[6:]
