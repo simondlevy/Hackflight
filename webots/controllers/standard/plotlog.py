@@ -3,6 +3,10 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
+def plot(values, index, label):
+    plt.subplot(3, 1, index+1)
+    plt.plot(values[:,index])
+    plt.ylabel(label)
 
 def main():
 
@@ -10,7 +14,9 @@ def main():
 
     poses = data[:,5:]
 
-    plt.plot(poses[:,2])
+    plot(poses, 0, 'X(m)')
+    plot(poses, 1, 'Y(m)')
+    plot(poses, 2, 'Z(m)')
 
     plt.show()
 
