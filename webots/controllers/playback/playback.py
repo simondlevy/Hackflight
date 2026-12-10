@@ -100,7 +100,7 @@ def main():
         if robot.step(int(timestep)) == -1:
             break
 
-        pose = vals[5:]
+        pose = vals[6:]
 
         translation_field.setSFVec3f([pose[0], -pose[1], pose[2]])
 

@@ -65,7 +65,7 @@ class PluginHelper {
             sprintf(log_path, "%s/log.csv", pwd);
             logfile_ = fopen(log_path, "w");
             fprintf(logfile_,
-                    "mode,throttle,roll,pitch,yaw,x,y,z,phi,theta,psi\n");
+                    "time,mode,throttle,roll,pitch,yaw,x,y,z,phi,theta,psi\n");
         }
 
         static dBodyID InitBody(const char * name)
@@ -136,14 +136,18 @@ class PluginHelper {
             // Negate Y to make leftward positive
             dBodySetPosition(robot_body, state.x, -state.y, z);
 
-            fprintf(logfile_, "%d,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f\n",
-                    mode,
+            static float faketime_;
+
+            fprintf(logfile_, "%f,%d,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f\n",
+                    faketime_, mode,
                     setpoint.thrust, setpoint.roll,
                     setpoint.pitch, setpoint.yaw,
                     state.x, state.y, z,
                     state.phi, state.theta, state.psi);
 
             fflush(logfile_);
+
+            faketime_ += 1;
 
             // Turn Euler angles into quaternion, negating psi for nose-left
             // positive
