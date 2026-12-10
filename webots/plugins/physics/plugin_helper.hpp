@@ -19,7 +19,8 @@
 #pragma once
 
 // C 
-#include <stdio.h>
+#include <chrono>
+#include <cstdio>
 
 // Webots
 #include <plugins/physics.h>
@@ -64,8 +65,11 @@ class PluginHelper {
             char log_path[256] = {};
             sprintf(log_path, "%s/log.csv", pwd);
             logfile_ = fopen(log_path, "w");
-            fprintf(logfile_,
+            std::fprintf(logfile_,
                     "time,mode,throttle,roll,pitch,yaw,x,y,z,phi,theta,psi\n");
+
+            clock_start_ = std::chrono::steady_clock::now();
+            sec_start_ = 0;
         }
 
         static dBodyID InitBody(const char * name)
@@ -136,18 +140,20 @@ class PluginHelper {
             // Negate Y to make leftward positive
             dBodySetPosition(robot_body, state.x, -state.y, z);
 
-            static float faketime_;
+            auto clock_end = std::chrono::steady_clock::now();
+            auto elapsed = std::chrono::duration_cast<std::chrono::microseconds>(clock_end - clock_start_).count();
+            const float sec = elapsed / 1.e6;
 
-            fprintf(logfile_, "%f,%d,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f\n",
-                    faketime_, mode,
+            sec_start_ = sec_start_ == 0 ? sec : sec_start_;
+
+            std::fprintf(logfile_, "%f,%d,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f\n",
+                    sec - sec_start_, mode,
                     setpoint.thrust, setpoint.roll,
                     setpoint.pitch, setpoint.yaw,
                     state.x, state.y, z,
                     state.phi, state.theta, state.psi);
 
             fflush(logfile_);
-
-            faketime_ += 1;
 
             // Turn Euler angles into quaternion, negating psi for nose-left
             // positive
@@ -173,4 +179,7 @@ class PluginHelper {
 
         FILE * logfile_;
 
+        std::chrono::steady_clock::time_point clock_start_;
+
+        float sec_start_;
 };
