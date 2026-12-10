@@ -93,16 +93,12 @@ def main():
 
     rotation_field = robot_node.getField("frame_rotation")
 
-    logfile = open(sys.argv[1])
+    data = np.loadtxt(sys.argv[1], delimiter=",", skiprows=1)
 
-    for line in logfile.readlines()[1:]:  # Skip header
-
-        print(line)
+    for vals in data:
 
         if robot.step(int(timestep)) == -1:
             break
-
-        vals = list(map(float, line.split(',')))
 
         pose = vals[5:]
 
