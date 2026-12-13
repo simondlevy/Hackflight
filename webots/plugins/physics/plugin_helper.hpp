@@ -128,32 +128,15 @@ class PluginHelper {
             return hf::Simulator::GetSetpoint(simulator_);
         }
 
-        void SetDbodyAndWriteLog(
+        void SetDbody(
                 const hf::VehicleParams vparams,
-                const hf::SimState & state,
-                const hf::Mode mode,
-                const hf::Setpoint setpoint)
+                const hf::SimState & state)
         {
             // Add leg height to altitude to avoid sinking below floor
             const auto z = std::max(0., state.z) + vparams.leg_height;
 
             // Negate Y to make leftward positive
             dBodySetPosition(robot_body, state.x, -state.y, z);
-
-            auto clock_end = std::chrono::steady_clock::now();
-            auto elapsed = std::chrono::duration_cast<std::chrono::microseconds>(clock_end - clock_start_).count();
-            const float sec = elapsed / 1.e6;
-
-            sec_start_ = sec_start_ == 0 ? sec : sec_start_;
-
-            std::fprintf(logfile_, "%f,%d,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f\n",
-                    sec - sec_start_, mode,
-                    setpoint.thrust, setpoint.roll,
-                    setpoint.pitch, setpoint.yaw,
-                    state.x, state.y, z,
-                    state.phi, state.theta, state.psi);
-
-            fflush(logfile_);
 
             // Turn Euler angles into quaternion, negating psi for nose-left
             // positive
@@ -173,6 +156,30 @@ class PluginHelper {
             };
 
             dBodySetQuaternion(robot_body, q);
+        }
+
+        void WriteLog(
+                const hf::SimState & state,
+                const hf::Mode mode,
+                const hf::Setpoint setpoint)
+        {
+            auto clock_end = std::chrono::steady_clock::now();
+            auto elapsed =
+                std::chrono::duration_cast<std::chrono::microseconds>(clock_end
+                        - clock_start_).count();
+            const float sec = elapsed / 1.e6;
+
+            sec_start_ = sec_start_ == 0 ? sec : sec_start_;
+
+            std::fprintf(logfile_, "%f,%d,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f\n",
+                    sec - sec_start_, mode,
+                    setpoint.thrust, setpoint.roll,
+                    setpoint.pitch, setpoint.yaw,
+                    state.x, state.y, state.z,
+                    state.phi, state.theta, state.psi);
+
+            fflush(logfile_);
+
         }
 
     private:

@@ -34,7 +34,9 @@ DLLEXPORT void webots_physics_step()
     const auto state = helper_->RunSimulator(
             hf::ApexQuad::Run, vparams, mode, setpoint);
 
-    helper_->SetDbodyAndWriteLog(vparams, state, mode, setpoint);
+    helper_->SetDbody(vparams, state);
+
+    helper_->WriteLog(state, mode, setpoint);
 }
 
 DLLEXPORT void webots_physics_cleanup() 
