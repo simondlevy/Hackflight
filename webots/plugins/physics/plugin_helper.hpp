@@ -66,7 +66,10 @@ class PluginHelper {
             sprintf(log_path, "%s/log.csv", pwd);
             logfile_ = fopen(log_path, "w");
             std::fprintf(logfile_,
-                    "time,mode,throttle,roll,pitch,yaw,x,y,z,phi,theta,psi\n");
+                    "time,mode,"
+                    "cmd_thr,cmd_rol,cmd_pit,cmd_yaw,"
+                    "pid_thr,pid_rol,pid_pit,pid_yaw,"
+                    "x,y,z,phi,theta,psi\n");
 
             clock_start_ = std::chrono::steady_clock::now();
             sec_start_ = 0;
@@ -118,14 +121,7 @@ class PluginHelper {
             simulator_ = hf::Simulator::Step(simulator_, mode, setpoint,
                     effector_fun, vehicle_params, control_level);
 
-            const auto state = hf::Simulator::GetSimState(simulator_);
-
-            return state;
-        }
-
-        auto GetSetpoint() -> hf::Setpoint
-        {
-            return hf::Simulator::GetSetpoint(simulator_);
+            return hf::Simulator::GetSimState(simulator_);
         }
 
         void SetDbody(
@@ -161,20 +157,18 @@ class PluginHelper {
         void WriteLog(
                 const hf::SimState & state,
                 const hf::Mode mode,
-                const hf::Setpoint setpoint)
+                const hf::Setpoint cmd_setpoint)
         {
-            auto clock_end = std::chrono::steady_clock::now();
-            auto elapsed =
-                std::chrono::duration_cast<std::chrono::microseconds>(clock_end
-                        - clock_start_).count();
-            const float sec = elapsed / 1.e6;
-
-            sec_start_ = sec_start_ == 0 ? sec : sec_start_;
-
-            std::fprintf(logfile_, "%f,%d,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f\n",
-                    sec - sec_start_, mode,
-                    setpoint.thrust, setpoint.roll,
-                    setpoint.pitch, setpoint.yaw,
+            const auto pid_setpoint =
+                hf::Simulator::GetPidSetpoint(simulator_);
+            
+            std::fprintf(logfile_,
+                    "%f,%d,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f\n",
+                    GetCurrentTime(), mode,
+                    cmd_setpoint.thrust, cmd_setpoint.roll,
+                    cmd_setpoint.pitch, cmd_setpoint.yaw,
+                    pid_setpoint.thrust, pid_setpoint.roll,
+                    pid_setpoint.pitch, pid_setpoint.yaw,
                     state.x, state.y, state.z,
                     state.phi, state.theta, state.psi);
 
@@ -189,4 +183,15 @@ class PluginHelper {
         std::chrono::steady_clock::time_point clock_start_;
 
         float sec_start_;
+
+        auto GetCurrentTime() -> float
+        {
+            auto clock_end = std::chrono::steady_clock::now();
+            auto elapsed =
+                std::chrono::duration_cast<std::chrono::microseconds>(clock_end
+                        - clock_start_).count();
+            const float sec = elapsed / 1.e6;
+            sec_start_ = sec_start_ == 0 ? sec : sec_start_;
+            return sec - sec_start_;
+        }
 };

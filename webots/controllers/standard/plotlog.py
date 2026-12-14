@@ -22,19 +22,30 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 
-def plot(data, index, label, ymin, ymax):
+def plot(data, index, label, lo, hi):
     plt.subplot(8, 1, index)
-    plt.plot(data[:,0], data[:, index])
+    time = data[:, 0]
+    plt.plot(time, data[:, index])
     plt.ylabel(label)
-    plt.ylim((ymin, ymax))
+    plt.ylim((lo, hi))
 
 
 def plot_channel(data, index, label):
-    plot(data, index, label, -1.1, +1.1)
+    plt.subplot(8, 1, index)
+    time = data[:, 0]
+    plt.plot(time, data[:, index])
+    plt.plot(time, data[:, index+4])
+    plt.ylabel(label)
+    plt.ylim((-1.1,+1.1))
 
 
-def plot_xy(data, index, label):
-    plot(data, index, label + '(m)', -5, +5)
+
+def plot_position(data, index, label, lo=-5, hi=+5):
+    plt.subplot(8, 1, index)
+    time = data[:, 0]
+    plt.plot(time, data[:, index])
+    plt.ylabel(label + '(m)')
+    plt.ylim((lo, hi))
 
 
 def main():
@@ -48,10 +59,9 @@ def main():
     plot_channel(data, 4, 'Pit')
     plot_channel(data, 5, 'Yaw')
 
-    plot_xy(data, 6, 'X')
-    plot_xy(data, 7, 'Y')
-
-    plot(data, 8, 'Z(m)', 0, 2)
+    plot_position(data, 6, 'X')
+    plot_position(data, 7, 'Y')
+    plot_position(data, 8, 'Z(m)', 0, 2)
 
     plt.xlabel('Time (sec)')
 
