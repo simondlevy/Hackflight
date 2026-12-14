@@ -37,14 +37,14 @@ def plot_channel(data, index, label):
     plt.plot(time, data[:, index+4])
     plt.ylabel(label)
     plt.ylim((-1.1,+1.1))
+    plt.legend(('CMD', 'PID'))
 
 
-
-def plot_position(data, index, label, lo=-5, hi=+5):
+def plot_position(data, index, label, lo, hi):
     plt.subplot(8, 1, index)
     time = data[:, 0]
-    plt.plot(time, data[:, index])
-    plt.ylabel(label + '(m)')
+    plt.plot(time, data[:, index+4])
+    plt.ylabel(label)
     plt.ylim((lo, hi))
 
 
@@ -59,9 +59,9 @@ def main():
     plot_channel(data, 4, 'Pit')
     plot_channel(data, 5, 'Yaw')
 
-    plot_position(data, 6, 'X')
-    plot_position(data, 7, 'Y')
-    plot_position(data, 8, 'Z(m)', 0, 2)
+    plot_position(data, 6, 'X(m)', -5, +5)
+    plot_position(data, 7, 'Y(m)', -5, +5)
+    plot_position(data, 8, 'Z(m)', 0, 1)
 
     plt.xlabel('Time (sec)')
 
