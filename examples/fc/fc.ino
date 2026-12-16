@@ -359,7 +359,7 @@ void loop()
     SendTelemetry(fc_);
 
     static hf::Debugger debugger_;
-    debugger_.Report(hf::FlightController::GetReceiverSetpoint(fc_));
+    debugger_.ReportBool("armed", hf::FlightController::IsArmed(fc_));
 
     RunLoopDelay(1900, current_time);
 }

@@ -316,6 +316,8 @@ namespace hf {
             {
                 return Timer::IsReady(fc.voltage_sensing_timer_);
             }
+
+            // For debugging
             static auto GetReceiverSetpoint(
                     const FlightController & fc) -> Setpoint
             {
