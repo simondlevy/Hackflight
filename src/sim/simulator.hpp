@@ -55,7 +55,7 @@ namespace hf {
             static auto Step(
                     const Simulator & sim,
                     const Mode mode,
-                    const Setpoint & setpoint,
+                    const Setpoint & cmd_setpoint,
                     EffectorFun effector_fun,
                     const VehicleParams & vehicle_params,
                     const PidController::ControlLevel
@@ -88,7 +88,7 @@ namespace hf {
                                 dt,
                                 mode,
                                 state,
-                                setpoint,
+                                cmd_setpoint,
                                 control_level);
 
                         const auto pid_setpoint =
@@ -116,7 +116,7 @@ namespace hf {
                 return Dynamics::GetSimState(sim.dynamics_);
             }
 
-            static auto GetSetpoint(const Simulator & sim)
+            static auto GetPidSetpoint(const Simulator & sim)
             {
                 return PidController::GetSetpoint(sim.pid_controller_);
             }

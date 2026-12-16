@@ -22,19 +22,17 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 
-def plot(data, index, label, ymin, ymax):
+def plot(data, index, label, lo, hi, offset=0):
     plt.subplot(8, 1, index)
-    plt.plot(data[:,0], data[:, index])
+    plt.plot(data[:, 0], data[:, index+offset])
     plt.ylabel(label)
-    plt.ylim((ymin, ymax))
+    plt.ylim((lo, hi))
 
 
 def plot_channel(data, index, label):
     plot(data, index, label, -1.1, +1.1)
-
-
-def plot_xy(data, index, label):
-    plot(data, index, label + '(m)', -5, +5)
+    plot(data, index, label, -1.1, +1.1, 4)
+    plt.legend(('CMD', 'PID'))
 
 
 def main():
@@ -48,10 +46,9 @@ def main():
     plot_channel(data, 4, 'Pit')
     plot_channel(data, 5, 'Yaw')
 
-    plot_xy(data, 6, 'X')
-    plot_xy(data, 7, 'Y')
-
-    plot(data, 8, 'Z(m)', 0, 2)
+    plot(data, 6, 'X(m)', -5, +5, 4)
+    plot(data, 7, 'Y(m)', -5, +5, 4)
+    plot(data, 8, 'Z(m)', 0, 1, 4)
 
     plt.xlabel('Time (sec)')
 
