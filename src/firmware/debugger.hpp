@@ -125,6 +125,16 @@ namespace hf {
                 }
             }
 
+            void ReportUint32(const char * label, const uint32_t value)
+            {
+                static Helper helper_;
+
+                if (helper_.Ready()) {
+
+                    printf("%5d | %s=%lu\n", helper_.count, label, value);
+                }
+            }
+
             void ReportMsec(const char * label, const uint32_t value)
             {
                 static Helper helper_;

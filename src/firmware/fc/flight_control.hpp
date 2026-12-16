@@ -77,7 +77,7 @@ namespace hf {
             static auto ParseReceiverByte(
                     const FlightController & fc,
                     const uint8_t byte,
-                    const uint32_t msec)
+                    const uint32_t msec) -> FlightController
             {
                 auto parser = MspParser::Parse(fc.receiver_parser_, byte);
 
@@ -278,7 +278,7 @@ namespace hf {
                 //return GetFullTelemetryBytes(fc);
             }
 
-            static auto GetSetpoint(const FlightController & fc) -> Setpoint
+            static auto GetPidSetpoint(const FlightController & fc) -> Setpoint
             {
                 return PidController::GetSetpoint(fc.pid_controller_);
             }
@@ -315,6 +315,11 @@ namespace hf {
                     const FlightController & fc) -> bool
             {
                 return Timer::IsReady(fc.voltage_sensing_timer_);
+            }
+            static auto GetReceiverSetpoint(
+                    const FlightController & fc) -> Setpoint
+            {
+                return MakeReceiverSetpoint(fc);
             }
 
         private:
@@ -389,7 +394,7 @@ namespace hf {
                 return fabs(angle) > kTiltAngleFlippedMinDeg;
             }
 
-            static auto MakeSetpoint(const FlightController & fc) -> Setpoint
+            static auto MakeReceiverSetpoint(const FlightController & fc) -> Setpoint
             {                
                 return Setpoint(
                         GetReceiverThrottle(fc),
@@ -438,7 +443,7 @@ namespace hf {
                         dt,
                         fc.mode_,
                         fc.state_,
-                        MakeSetpoint(fc),
+                        MakeReceiverSetpoint(fc),
                         control_level);
             }
 
@@ -589,7 +594,7 @@ namespace hf {
             static auto GetFullTelemetryBytes(
                     const FlightController &fc) -> std::vector<uint8_t>
             {
-                const auto setpoint = MakeSetpoint(fc);
+                const auto setpoint = MakeReceiverSetpoint(fc);
 
                 float data[16] = {
 

@@ -122,8 +122,8 @@ static constexpr Bmi088Accel::Range kAccelRange = Bmi088Accel::RANGE_24G;
 
 // The SDO pin should either be pulled low for the 0x18/0x68
 // addresses, high for 0x19/0x69
-static Bmi088Accel accel_ = Bmi088Accel(Wire, 0x18);
-static Bmi088Gyro gyro_ = Bmi088Gyro(Wire, 0x68);
+static Bmi088Accel accel_ = Bmi088Accel(Wire1, 0x18);
+static Bmi088Gyro gyro_ = Bmi088Gyro(Wire1, 0x68);
 
 static auto ImuOkay(const int status) -> bool
 {
@@ -251,7 +251,7 @@ static auto MotorsGetValues() -> std::vector<float>
 static void RunMixerAndMotors(const hf::FlightController & fc)
 {
     // Run current PID setpoint through motor mixer
-    mixer_ = hf::QuadXMixer::Run(hf::FlightController::GetSetpoint(fc));
+    mixer_ = hf::QuadXMixer::Run(hf::FlightController::GetPidSetpoint(fc));
 
     // Run motors if safe
     if (hf::FlightController::IsSafeToFly(fc)) {
@@ -328,7 +328,7 @@ void loop()
     const auto current_time = micros();
 
     // Around 1750Hz seesms to work well
-    RunProfiler();
+    //RunProfiler();
     (void)RunProfiler;
 
     // A data structure that maintains essential info about the 
@@ -346,7 +346,7 @@ void loop()
 
     (void)UpdateHoverDeck;
 
-    fc_ = UpdateCore(UpdateVoltage( UpdateImu( UpdateReceiver(fc_))));
+    fc_ = UpdateCore(UpdateVoltage(UpdateImu(UpdateReceiver(fc_))));
 
     // Blink LED to indicate status
     BlinkLed(fc_);
@@ -357,6 +357,9 @@ void loop()
     // Periodically send telemetry (receiver data + vehicle state) to the
     // dongle
     SendTelemetry(fc_);
+
+    static hf::Debugger debugger_;
+    debugger_.Report(hf::FlightController::GetReceiverSetpoint(fc_));
 
     RunLoopDelay(1900, current_time);
 }
