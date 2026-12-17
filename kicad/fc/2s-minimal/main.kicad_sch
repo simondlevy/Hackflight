@@ -1196,6 +1196,16 @@
 	)
 	(wire
 		(pts
+			(xy 96.52 77.47) (xy 101.6 77.47)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "03fe0af5-b43c-4136-9fa8-b348892fff54")
+	)
+	(wire
+		(pts
 			(xy 149.86 57.15) (xy 154.94 57.15)
 		)
 		(stroke
@@ -1523,6 +1533,16 @@
 			(justify left bottom)
 		)
 		(uuid "890a1fd0-4f1d-48b5-a46d-bdccc2bb9dd9")
+	)
+	(label "GND"
+		(at 97.79 77.47 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "8aba7213-4cc6-4935-9815-c6a2f6886354")
 	)
 	(label "GND"
 		(at 99.06 130.81 0)
