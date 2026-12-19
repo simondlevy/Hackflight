@@ -28,37 +28,15 @@ class LogReader:
 
     def __init__(self):
 
-        self.joystick_method_map = {
-            'Logitech Gamepad F310': self._getCommandInfoFromGamepad,
-            'Microsoft X-Box 360 pad': self._getCommandInfoFromGamepad,
-            'NATIONS RADIOMASTER SIM': self._getCommandInfoFromRadio
-        }
 
         self.comms = Comms()
 
         self.robot = self.comms.robot
 
-        self.joystick = self.robot.getJoystick()
-        self.joystick.enable(self.comms.timestep)
-
         self.keyboard = self.robot.getKeyboard()
         self.keyboard.enable(self.comms.timestep)
 
-        self.joystick_method = None
-
         self.comms.begin()
-
-        if self.joystick.is_connected:
-
-            if self.joystick.model in self.joystick_method_map:
-                self.joystick_method = (
-                        self.joystick_method_map[self.joystick.model])
-
-            else:
-                print('Unrecognized joystick %s' % self.joystick.model)
-
-        if self._useKeyboard():
-            self._printKeyboardInstructions()
 
         self.buttons_down = {'hover': False, 'auto': False}
 
@@ -73,9 +51,7 @@ class LogReader:
     def step(self):
 
         self.cmdinfo = (self._getCommandInfoFromKeyboard(
-           self.keyboard, self.buttons_down)
-                   if self._useKeyboard()
-                   else self.joystick_method(self.joystick, self.buttons_down))
+           self.keyboard, self.buttons_down))
 
         if self.comms.step(self.cmdinfo) == -1:
             return False
@@ -110,16 +86,6 @@ class LogReader:
             buttons_down[what] = False
         return mode
 
-    def _normalizeJoystickAxis(self, rawval):
-        return 2 * rawval / (2**16)
-
-    def _readJoystickRaw(self, joystick, index):
-        return joystick.getAxisValue(index)
-
-    def _readJoystickAxis(self, joystick, index):
-        return self._normalizeJoystickAxis(
-                self._readJoystickRaw(joystick, index))
-
     def _getModeFromButtonOrKeyboard(self, button, hover_button, auto_button,
                                      buttons_down):
 
@@ -129,37 +95,7 @@ class LogReader:
         return self.checkPressed(button, auto_button, 'auto', buttons_down,
                                  mode)
 
-    def _getCommandInfoFromGamepad(self, joystick, buttons_down):
-
-        mode = self._getModeFromButtonOrKeyboard(
-                joystick.getPressedButton(), 4, 5, buttons_down)
-
-        thrust = -self._readJoystickAxis(joystick, 1)
-        roll = self._readJoystickAxis(joystick, 3)
-        pitch = -self._readJoystickAxis(joystick, 4)
-        yaw = self._readJoystickAxis(joystick, 0)
-
         return mode, thrust, roll, pitch, yaw
-
-    def _getCommandInfoFromRadio(self, joystick, buttons_down):
-
-        button_from_axis = (4 if self._getButtonFromAxis(joystick, 5)
-                            else 5 if self._getButtonFromAxis(joystick, 7)
-                            else -1)
-
-        mode = self._getModeFromButtonOrKeyboard(
-                button_from_axis, 4, 5, buttons_down)
-
-        thrust = self._readJoystickAxis(joystick, 2)
-        roll = self._readJoystickAxis(joystick, 0)
-        pitch = self._readJoystickAxis(joystick, 1)
-        yaw = self._readJoystickAxis(joystick, 3)
-
-        return mode, thrust, roll, pitch, yaw
-
-    def _getButtonFromAxis(self, joystick, index):
-
-        return self._readJoystickRaw(joystick, index) > 0
 
     def _getCommandInfoFromKeyboard(self, keyboard, keys_down):
 
@@ -180,6 +116,3 @@ class LogReader:
         yaw = +0.5 if key == ord('E') else -0.5 if key == ord('Q') else 0
 
         return mode, thrust, roll, pitch, yaw
-
-    def _useKeyboard(self):
-        return self.joystick_method is None
