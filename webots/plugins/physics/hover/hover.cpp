@@ -36,7 +36,7 @@ DLLEXPORT void webots_physics_step()
 
     helper_->SetDbody(vparams, state);
 
-    helper_->WriteLog(state, mode, setpoint);
+    helper_->WriteLog(state, mode, setpoint, vparams);
 }
 
 DLLEXPORT void webots_physics_cleanup() 

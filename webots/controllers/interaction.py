@@ -16,10 +16,10 @@
    along with this program. If not, see <http:--www.gnu.org/licenses/>.
 '''
 
-from helper import Helper
+from comms import Comms
 
 
-class InteractiveHelper:
+class Interaction:
 
     def __init__(self):
 
@@ -29,17 +29,17 @@ class InteractiveHelper:
             'NATIONS RADIOMASTER SIM': self._getCommandInfoFromRadio
         }
 
-        self.helper = Helper()
+        self.comms = Comms()
 
-        self.joystick = self.helper.robot.getJoystick()
-        self.joystick.enable(self.helper.timestep)
+        self.joystick = self.comms.robot.getJoystick()
+        self.joystick.enable(self.comms.timestep)
 
-        self.keyboard = self.helper.robot.getKeyboard()
-        self.keyboard.enable(self.helper.timestep)
+        self.keyboard = self.comms.robot.getKeyboard()
+        self.keyboard.enable(self.comms.timestep)
 
         self.joystick_method = None
 
-        self.helper.begin()
+        self.comms.begin()
 
         if self.joystick.is_connected:
 
@@ -58,10 +58,10 @@ class InteractiveHelper:
         self.cmdinfo = 'armed', 0, 0, 0, 0
 
     def startMotorClockwise(self, name):
-        self.helper.startMotorClockwise(name)
+        self.comms.startMotorClockwise(name)
 
     def startMotorCounterClockwise(self, name):
-        self.helper.startMotorCounterClockwise(name)
+        self.comms.startMotorCounterClockwise(name)
 
     def step(self):
 
@@ -70,13 +70,10 @@ class InteractiveHelper:
                    if self._useKeyboard()
                    else self.joystick_method(self.joystick, self.buttons_down))
 
-        if self.helper.step(self.cmdinfo) == -1:
+        if self.comms.step(self.cmdinfo) == -1:
             return False
 
         return True
-
-    def makeMotor(self, name):
-        return self.helper.makeMotor(name)
 
     def getYawCommand(self):
         return self.cmdinfo[4]

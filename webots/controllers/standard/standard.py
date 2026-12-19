@@ -20,17 +20,17 @@
 import sys
 
 sys.path.append('..')
-from interactive_helper import InteractiveHelper
+from interaction import Interaction
 from quadprops import start_propellers
 
 def main():
 
-    helper = InteractiveHelper()
+    interaction = Interaction()
 
-    start_propellers(helper.helper.robot)
+    start_propellers(interaction.comms.robot)
 
     while True:
-        if not helper.step():
+        if not interaction.step():
             break
 
 

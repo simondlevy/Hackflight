@@ -157,7 +157,8 @@ class PluginHelper {
         void WriteLog(
                 const hf::SimState & state,
                 const hf::Mode mode,
-                const hf::Setpoint cmd_setpoint)
+                const hf::Setpoint cmd_setpoint,
+                const hf::VehicleParams vparams)
         {
             const auto pid_setpoint =
                 hf::Simulator::GetPidSetpoint(simulator_);
@@ -169,7 +170,7 @@ class PluginHelper {
                     cmd_setpoint.pitch, cmd_setpoint.yaw,
                     pid_setpoint.thrust, pid_setpoint.roll,
                     pid_setpoint.pitch, pid_setpoint.yaw,
-                    state.x, state.y, state.z,
+                    state.x, state.y, state.z+vparams.leg_height,
                     state.phi, state.theta, state.psi);
 
             fflush(logfile_);

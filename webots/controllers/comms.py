@@ -21,7 +21,7 @@ from controller import Robot
 import struct
 
 
-class Helper:
+class Comms:
 
     # These should agree with modes in hackflight/src/datatypes.hpp
     MODES = {'armed': 1, 'hovering': 2, 'autonomous': 3}
