@@ -21,17 +21,19 @@ import sys
 import numpy as np
 
 sys.path.append('..')
-from readlog import LogReader
 from quadprops import start_propellers
+from comms import Comms
 
 
 def main():
 
-    logreader = LogReader()
+    comms = Comms()
 
-    start_propellers(logreader.robot)
+    start_propellers(comms.robot)
 
     data = np.loadtxt(sys.argv[1], delimiter=",", skiprows=1)
+
+    comms.begin()
 
     for vals in data:
 
@@ -42,7 +44,7 @@ def main():
         print('time=%3.2f mode=%s thr=%3.3f rol=%+3.3f pit=%+3.3f yaw=%+3.3f' %
               (vals[0], modename, *vals[2:6]))
  
-        if not logreader.step((mode, *vals[2:6])):
+        if comms.step((mode, *vals[2:6])) == -1:
             break
 
 
