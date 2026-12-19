@@ -20,18 +20,18 @@
 import sys
 
 sys.path.append('..')
-from interaction import Interaction
+from readlog import LogReader
 from quadprops import start_propellers
 
 
 def main():
 
-    interaction = Interaction()
+    logreader = LogReader()
 
-    start_propellers(interaction.robot)
+    start_propellers(logreader.robot)
 
     while True:
-        if not interaction.step():
+        if not logreader.step():
             break
 
 
