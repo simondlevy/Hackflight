@@ -31,11 +31,11 @@ run:
 	else \
 		sed 's/physics.*//' $(WORLD_FILE) | sed 's/###//' > $(PLAYBACK_FILE);\
 	    webots $(PLAYBACK_FILE) & /usr/local/webots/webots-controller \
-		--stdout-redirect ./playback.py $(log);\
+		--stdout-redirect ./playback-kinematic.py $(log);\
 	fi
 
 edit:
-	vim playback.py
+	vim playback-kinematic.py
 
 ### Do not modify: this includes Webots global Makefile.include
 null :=
