@@ -12,26 +12,24 @@
 #  You should have received a copy of the GNU General Public License
 #  along with this program. If not, see <http:--www.gnu.org/licenses/>.
 
-# Command-line variables; e.g.:
-#   make run log=../controller/twoexit.csv
-#
-
-log=../standard/log.csv
-world=hover
+# Command-line variable; e.g. make run world=twoexit
+world = hover
 
 WORLDS_DIR = ../../worlds/
+
+# https://stackoverflow.com/a/49524393
+.EXPORT_ALL_VARIABLES:
+WEBOTS_PATH = $(shell pwd)
 WORLD_FILE = $(WORLDS_DIR)/$(world).wbt
-PLAYBACK_FILE = $(WORLDS_DIR)/.playback_$(world).wbt
+
+FILES_TO_REMOVE += *.csv __pycache__/
 
 run:
 	@if [ ! -f $(WORLD_FILE) ]; then\
         echo "World file" $(WORLD_FILE) "not found";\
-	elif [ ! -f $(log) ]; then\
-        echo "Log file" $(log) "not found";\
 	else \
-		sed 's/physics.*//' $(WORLD_FILE) | sed 's/###//' > $(PLAYBACK_FILE);\
-	    webots $(PLAYBACK_FILE) & /usr/local/webots/webots-controller \
-		--stdout-redirect ./playback-dynamic.py $(log);\
+	    webots $(WORLD_FILE) & /usr/local/webots/webots-controller \
+		--stdout-redirect ./playback-dynamic.py '../standard/log.csv' &> /dev/null;\
 	fi
 
 edit:
@@ -42,4 +40,3 @@ null :=
 space := $(null) $(null)
 WEBOTS_HOME_PATH=$(subst $(space),\ ,$(strip $(subst \,/,$(WEBOTS_HOME))))
 include $(WEBOTS_HOME_PATH)/resources/Makefile.include
-

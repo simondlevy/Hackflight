@@ -48,10 +48,9 @@ class LogReader:
     def startMotorCounterClockwise(self, name):
         self.comms.startMotorCounterClockwise(name)
 
-    def step(self):
+    def step(self, cmdinfo):
 
-        self.cmdinfo = (self._getCommandInfoFromKeyboard(
-           self.keyboard, self.buttons_down))
+        self.cmdinfo = cmdinfo
 
         if self.comms.step(self.cmdinfo) == -1:
             return False
