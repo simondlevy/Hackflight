@@ -31,10 +31,12 @@ class Interaction:
 
         self.comms = Comms()
 
-        self.joystick = self.comms.robot.getJoystick()
+        self.robot = self.comms.robot
+
+        self.joystick = self.robot.getJoystick()
         self.joystick.enable(self.comms.timestep)
 
-        self.keyboard = self.comms.robot.getKeyboard()
+        self.keyboard = self.robot.getKeyboard()
         self.keyboard.enable(self.comms.timestep)
 
         self.joystick_method = None

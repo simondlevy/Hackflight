@@ -27,7 +27,7 @@ def main():
 
     interaction = Interaction()
 
-    start_propellers(interaction.comms.robot)
+    start_propellers(interaction.robot)
 
     while True:
         if not interaction.step():
