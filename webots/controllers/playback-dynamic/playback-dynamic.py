@@ -17,7 +17,6 @@
    along with this program. If not, see <http:--www.gnu.org/licenses/>.
 '''
 
-from math import cos, sin, acos
 import sys
 
 from controller import Supervisor
@@ -38,10 +37,6 @@ def main():
 
     robot_node = robot.getFromDef("robot")
 
-    translation_field = robot_node.getField("frame_translation")
-
-    rotation_field = robot_node.getField("frame_rotation")
-
     data = np.loadtxt(sys.argv[1], delimiter=",", skiprows=1)
 
     for vals in data:
@@ -49,9 +44,10 @@ def main():
         if robot.step(int(timestep)) == -1:
             break
 
-        print('time=%3.2f mode=%s' %
-              (vals[0],
-               ('idle', 'armed', 'hover', 'auto')[int(vals[1])]))
+        mode = ('idle', 'armed', 'hover', 'auto')[int(vals[1])]
+
+        print('time=%3.2f mode=%s thr=%f' %
+              (vals[0], mode, vals[2]))
 
 
 main()
