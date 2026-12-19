@@ -29,7 +29,7 @@ run:
         echo "World file" $(WORLD_FILE) "not found";\
 	else \
 	    webots $(WORLD_FILE) & /usr/local/webots/webots-controller \
-		--stdout-redirect ./playback-new.py $(world) &> /dev/null;\
+		--stdout-redirect ./playback-new.py '../standard/log.csv' &> /dev/null;\
 	fi
 
 edit:

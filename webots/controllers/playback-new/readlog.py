@@ -58,16 +58,6 @@ class LogReader:
 
         return True
 
-    def getYawCommand(self):
-        return self.cmdinfo[4]
-
-    def _printKeyboardInstructions(self):
-        print('Using keyboard instead:\n')
-        print('- Use Enter to take off and land\n')
-        print('- Use W and S to go up and down\n')
-        print('- Use arrow keys to move horizontally\n')
-        print('- Use Q and E to change heading\n')
-
     def _switchMode(self, what, mode):
         '''A little state-transition machine'''
         return (

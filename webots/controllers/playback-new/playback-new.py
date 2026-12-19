@@ -18,6 +18,7 @@
 '''
 
 import sys
+import numpy as np
 
 sys.path.append('..')
 from readlog import LogReader
@@ -30,7 +31,17 @@ def main():
 
     start_propellers(logreader.robot)
 
-    while True:
+    data = np.loadtxt(sys.argv[1], delimiter=",", skiprows=1)
+
+    for vals in data:
+
+        mode = int(vals[1])
+
+        modename = ('idle', 'armed', 'hover', 'auto')[mode]
+
+        print('time=%3.2f mode=%s thr=%3.3f rol=%+3.3f pit=%+3.3f yaw=%+3.3f' %
+              (vals[0], modename, *vals[2:6]))
+ 
         if not logreader.step():
             break
 
