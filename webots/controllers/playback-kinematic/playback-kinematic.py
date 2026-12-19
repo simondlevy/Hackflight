@@ -27,13 +27,6 @@ import numpy as np
 sys.path.append('..')
 from quadprops import start_propellers
 
-
-try:
-    import cv2
-except Exception:
-    cv2 = None
-
-
 def euler_to_rotation(phi, theta, psi):
     '''
     https://www.euclideanspace.com/maths/geometry/rotations/conversions/
@@ -51,32 +44,6 @@ def euler_to_rotation(phi, theta, psi):
             s1*c2*c3 + c1*s2*s3,
             1 if phi == 0 and theta == 0 and psi == 0 else c1*s2*c3 - s1*c2*s3,
             2 * acos(c1*c2*c3 - s1*s2*s3)]
-
-
-def show_rangefinder_distances(distances_mm, width, height,
-                               dmin_m=.01, dmax_m=4, scaleup=32):
-
-    new_width = width * scaleup
-    new_height = height * scaleup
-
-    img = np.zeros((new_height, new_width), dtype=np.uint8)
-
-    for x in range(width):
-
-        for y in range(height):
-
-            d_mm = distances_mm[y * width + x]
-
-            grayval = (255 if d_mm == -1
-                       else int((d_mm/1000. - dmin_m) /
-                                (dmax_m - dmin_m) * 255))
-
-            cv2.rectangle(img, (x*scaleup, y*scaleup),
-                          ((x+1)*scaleup, (y+1)*scaleup),
-                          grayval, -1)
-
-    cv2.imshow('rangefinder', img)
-    cv2.waitKey(1)
 
 
 def main():
@@ -106,18 +73,6 @@ def main():
 
         rotation_field.setSFRotation(
                 euler_to_rotation(pose[3], pose[4], -pose[5]))
-
-        '''
-        rangefinder_distances = vals[6:]
-
-        if len(rangefinder_distances) > 0:
-            if cv2 is None:
-                pass
-                # print(rangefinder_distances)
-            else:
-                show_rangefinder_distances(rangefinder_distances,
-                        len(rangefinder_distances), 1)
-        '''
 
 
 main()
