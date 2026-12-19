@@ -12,9 +12,6 @@
 #  You should have received a copy of the GNU General Public License
 #  along with this program. If not, see <http:--www.gnu.org/licenses/>.
 
-# Command-line variable; e.g. make run world=twoexit
-world = hover
-
 SCRIPT = $(shell basename "`pwd`").py
 
 WORLDS_DIR = ../../worlds/
@@ -22,7 +19,7 @@ WORLDS_DIR = ../../worlds/
 # https://stackoverflow.com/a/49524393
 .EXPORT_ALL_VARIABLES:
 WEBOTS_PATH = $(shell pwd)
-WORLD_FILE = $(WORLDS_DIR)/$(world).wbt
+WORLD_FILE = $(WORLDS_DIR)/stabilize.wbt
 
 FILES_TO_REMOVE += *.csv __pycache__/
 
