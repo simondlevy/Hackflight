@@ -19,29 +19,24 @@
 
 import sys
 
-from controller import Supervisor
-
 import numpy as np
 
 sys.path.append('..')
 from quadprops import start_propellers
+from helper import Helper
 
 
 def main():
 
-    robot = Supervisor()
+    helper = Helper()
 
-    start_propellers(robot)
-
-    timestep = robot.getBasicTimeStep()
-
-    robot_node = robot.getFromDef("robot")
+    start_propellers(helper.robot)
 
     data = np.loadtxt(sys.argv[1], delimiter=",", skiprows=1)
 
     for vals in data:
 
-        if robot.step(int(timestep)) == -1:
+        if not helper.step():
             break
 
         mode = ('idle', 'armed', 'hover', 'auto')[int(vals[1])]
