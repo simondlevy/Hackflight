@@ -23,14 +23,14 @@ import numpy as np
 
 sys.path.append('..')
 from quadprops import start_propellers
-from helper import Helper
+from comms import Comms
 
 
 def main():
 
-    helper = Helper()
+    comms = Comms()
 
-    start_propellers(helper.robot)
+    start_propellers(comms.robot)
 
     data = np.loadtxt(sys.argv[1], delimiter=",", skiprows=1)
 
@@ -41,7 +41,7 @@ def main():
         print('time=%3.2f mode=%s thr=%3.3f rol=%+3.3f pit=%+3.3f yaw=%+3.3f' %
               (vals[0], mode, vals[2], vals[3], vals[4], vals[5]))
 
-        #if not helper.step():
+        #if not comms.step():
         #    break
 
 
