@@ -24,6 +24,8 @@ static PluginHelper * helper_;
 // This is called by Webots in the outer (display, kinematics) loop
 DLLEXPORT void webots_physics_step() 
 {
+    printf("step\n");
+
     const auto message = PluginHelper::GetMessage();
 
     const auto vparams = hf::ApexQuad::kVehicleParams;
