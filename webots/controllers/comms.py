@@ -23,9 +23,6 @@ import struct
 
 class Comms:
 
-    # These should agree with modes in hackflight/src/datatypes.hpp
-    MODES = {'armed': 1, 'hovering': 2, 'autonomous': 3}
-
     def __init__(self):
 
         self.robot = Robot()
@@ -42,10 +39,9 @@ class Comms:
         if self.robot.step(self.timestep) == -1:
             return False
 
-        mode = cmdinfo[0]
+        print(cmdinfo)
 
         # Send siminfo to fast thread
-        self.emitter.send(struct.pack('Iffff', int(self.MODES[mode]),
-                          *cmdinfo[1:]))
+        self.emitter.send(struct.pack('Iffff', *cmdinfo))
 
         return True

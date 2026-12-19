@@ -36,10 +36,12 @@ def main():
 
     for vals in data:
 
-        mode = ('idle', 'armed', 'hover', 'auto')[int(vals[1])]
+        mode = int(vals[1])
+
+        modename = ('idle', 'armed', 'hover', 'auto')[mode]
 
         print('time=%3.2f mode=%s thr=%3.3f rol=%+3.3f pit=%+3.3f yaw=%+3.3f' %
-              (vals[0], mode, vals[2], vals[3], vals[4], vals[5]))
+              (vals[0], modename, vals[2], vals[3], vals[4], vals[5]))
 
         #if not comms.step():
         #    break

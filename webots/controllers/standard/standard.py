@@ -23,6 +23,7 @@ sys.path.append('..')
 from interaction import Interaction
 from quadprops import start_propellers
 
+
 def main():
 
     interaction = Interaction()

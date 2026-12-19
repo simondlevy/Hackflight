@@ -21,6 +21,11 @@ from comms import Comms
 
 class Interaction:
 
+    # Should agree with modes in datatypes.hpp
+    MODE_ARMED = 1
+    MODE_HOVER = 2
+    MODE_AUTO = 3
+
     def __init__(self):
 
         self.joystick_method_map = {
@@ -57,7 +62,7 @@ class Interaction:
 
         self.buttons_down = {'hover': False, 'auto': False}
 
-        self.cmdinfo = 'armed', 0, 0, 0, 0
+        self.cmdinfo = self.MODE_ARMED, 0, 0, 0, 0
 
     def startMotorClockwise(self, name):
         self.comms.startMotorClockwise(name)
@@ -90,10 +95,10 @@ class Interaction:
     def _switchMode(self, what, mode):
         '''A little state-transition machine'''
         return (
-            'hovering' if mode == 'armed' and what == 'hover' else
-            'armed' if mode == 'hovering' and what == 'hover' else
-            'autonomous' if mode == 'hovering' and what == 'auto' else
-            'hovering' if mode == 'autonomous' and what == 'auto' else
+            self.MODE_HOVER if mode == self.MODE_ARMED and what == 'hover' else
+            self.MODE_ARMED if mode == self.MODE_HOVER and what == 'hover' else
+            self.MODE_AUTO if mode == self.MODE_HOVER and what == 'auto' else
+            self.MODE_HOVER if mode == self.MODE_AUTO and what == 'auto' else
             mode)
 
     def checkPressed(self, button, target, what, buttons_down, mode):
