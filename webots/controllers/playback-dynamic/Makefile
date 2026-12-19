@@ -15,6 +15,8 @@
 # Command-line variable; e.g. make run world=twoexit
 world = hover
 
+SCRIPT = $(shell basename "`pwd`").py
+
 WORLDS_DIR = ../../worlds/
 
 # https://stackoverflow.com/a/49524393
@@ -29,11 +31,11 @@ run:
         echo "World file" $(WORLD_FILE) "not found";\
 	else \
 	    webots $(WORLD_FILE) & /usr/local/webots/webots-controller \
-		--stdout-redirect ./playback-dynamic.py '../standard/log.csv' &> /dev/null;\
+		--stdout-redirect ./$(SCRIPT) '../standard/log.csv' &> /dev/null;\
 	fi
 
 edit:
-	vim playback-dynamic.py
+	vim $(SCRIPT)
 
 ### Do not modify: this includes Webots global Makefile.include
 null :=

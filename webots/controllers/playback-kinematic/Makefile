@@ -19,6 +19,8 @@
 log=../standard/log.csv
 world=hover
 
+SCRIPT = $(shell basename "`pwd`").py
+
 WORLDS_DIR = ../../worlds/
 WORLD_FILE = $(WORLDS_DIR)/$(world).wbt
 PLAYBACK_FILE = $(WORLDS_DIR)/.playback_$(world).wbt
@@ -31,11 +33,11 @@ run:
 	else \
 		sed 's/physics.*//' $(WORLD_FILE) | sed 's/###//' > $(PLAYBACK_FILE);\
 	    webots $(PLAYBACK_FILE) & /usr/local/webots/webots-controller \
-		--stdout-redirect ./playback-kinematic.py $(log);\
+		--stdout-redirect ./$(SCRIPT) $(log);\
 	fi
 
 edit:
-	vim playback-kinematic.py
+	vim $(SCRIPT)
 
 ### Do not modify: this includes Webots global Makefile.include
 null :=
