@@ -27,6 +27,7 @@ import numpy as np
 sys.path.append('..')
 from quadprops import start_propellers
 
+
 def euler_to_rotation(phi, theta, psi):
     '''
     https://www.euclideanspace.com/maths/geometry/rotations/conversions/

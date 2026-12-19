@@ -28,27 +28,6 @@ sys.path.append('..')
 from quadprops import start_propellers
 
 
-
-def euler_to_rotation(phi, theta, psi):
-    '''
-    https://www.euclideanspace.com/maths/geometry/rotations/conversions/
-       eulerToAngle/index.htm
-    '''
-
-    c1 = cos(theta/2)
-    c2 = cos(psi/2)
-    c3 = cos(phi/2)
-    s1 = sin(theta/2)
-    s2 = sin(psi/2)
-    s3 = sin(phi/2)
-
-    return [s1*s2*c3 + c1*c2*s3,
-            s1*c2*c3 + c1*s2*s3,
-            1 if phi == 0 and theta == 0 and psi == 0 else c1*s2*c3 - s1*c2*s3,
-            2 * acos(c1*c2*c3 - s1*s2*s3)]
-
-
-
 def main():
 
     robot = Supervisor()
@@ -70,12 +49,7 @@ def main():
         if robot.step(int(timestep)) == -1:
             break
 
-        pose = vals[10:]
-
-        translation_field.setSFVec3f([pose[0], -pose[1], pose[2]])
-
-        rotation_field.setSFRotation(
-                euler_to_rotation(pose[3], pose[4], -pose[5]))
+        print(vals)
 
 
 main()
