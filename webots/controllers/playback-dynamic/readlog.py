@@ -21,11 +21,6 @@ from comms import Comms
 
 class LogReader:
 
-    # Should agree with modes in datatypes.hpp
-    MODE_ARMED = 1
-    MODE_HOVER = 2
-    MODE_AUTO = 3
-
     def __init__(self):
 
 
@@ -33,26 +28,13 @@ class LogReader:
 
         self.robot = self.comms.robot
 
-        self.keyboard = self.robot.getKeyboard()
-        self.keyboard.enable(self.comms.timestep)
-
         self.comms.begin()
 
         self.buttons_down = {'hover': False, 'auto': False}
 
-        self.cmdinfo = self.MODE_ARMED, 0, 0, 0, 0
-
-    def startMotorClockwise(self, name):
-        self.comms.startMotorClockwise(name)
-
-    def startMotorCounterClockwise(self, name):
-        self.comms.startMotorCounterClockwise(name)
-
     def step(self, cmdinfo):
 
-        self.cmdinfo = cmdinfo
-
-        if self.comms.step(self.cmdinfo) == -1:
+        if self.comms.step(cmdinfo) == -1:
             return False
 
         return True
