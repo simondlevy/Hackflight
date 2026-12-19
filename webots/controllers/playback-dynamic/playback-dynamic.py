@@ -30,6 +30,8 @@ def main():
 
     comms = Comms()
 
+    comms.begin()
+
     start_propellers(comms.robot)
 
     data = np.loadtxt(sys.argv[1], delimiter=",", skiprows=1)
@@ -43,8 +45,8 @@ def main():
         print('time=%3.2f mode=%s thr=%3.3f rol=%+3.3f pit=%+3.3f yaw=%+3.3f' %
               (vals[0], modename, vals[2], vals[3], vals[4], vals[5]))
 
-        #if not comms.step():
-        #    break
+        if not comms.step((mode, vals[2], vals[3], vals[4], vals[5])):
+            break
 
 
 main()
