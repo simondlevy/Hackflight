@@ -49,7 +49,9 @@ def main():
         if robot.step(int(timestep)) == -1:
             break
 
-        print(vals)
+        print('time=%3.2f mode=%s' %
+              (vals[0],
+               ('idle', 'armed', 'hover', 'auto')[int(vals[1])]))
 
 
 main()
