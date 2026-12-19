@@ -46,8 +46,8 @@ def main():
 
         mode = ('idle', 'armed', 'hover', 'auto')[int(vals[1])]
 
-        print('time=%3.2f mode=%s thr=%f' %
-              (vals[0], mode, vals[2]))
+        print('time=%3.2f mode=%s thr=%3.3f rol=%+3.3f pit=%+3.3f yaw=%+3.3f' %
+              (vals[0], mode, vals[2], vals[3], vals[4], vals[5]))
 
 
 main()
