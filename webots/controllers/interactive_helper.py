@@ -39,8 +39,7 @@ class InteractiveHelper:
 
         self.joystick_method = None
 
-        # Need to take a step to connect to the joystick
-        self.helper.robot.step(self.helper.timestep)
+        self.helper.begin()
 
         if self.joystick.is_connected:
 
@@ -56,6 +55,8 @@ class InteractiveHelper:
 
         self.buttons_down = {'hover': False, 'auto': False}
 
+        self.cmdinfo = 'armed', 0, 0, 0, 0
+
     def startMotorClockwise(self, name):
         self.helper.startMotorClockwise(name)
 
@@ -64,21 +65,21 @@ class InteractiveHelper:
 
     def step(self):
 
-        if self.helper.step() == -1:
+        self.cmdinfo = (self._getCommandInfoFromKeyboard(
+           self.keyboard, self.buttons_down)
+                   if self._useKeyboard()
+                   else self.joystick_method(self.joystick, self.buttons_down))
+
+        if self.helper.step(self.cmdinfo) == -1:
             return False
 
-        self.helper.cmdinfo = (self._getCommandInfoFromKeyboard(
-           self.keyboard, self.buttons_down, self.helper.cmdinfo)
-                   if self._useKeyboard()
-                   else self.joystick_method(self.joystick, self.buttons_down,
-                                             self.helper.cmdinfo))
         return True
 
     def makeMotor(self, name):
         return self.helper.makeMotor(name)
 
     def getYawCommand(self):
-        return self.helper.cmdinfo[4]
+        return self.cmdinfo[4]
 
     def _printKeyboardInstructions(self):
         print('Using keyboard instead:\n')
@@ -116,18 +117,18 @@ class InteractiveHelper:
                 self._readJoystickRaw(joystick, index))
 
     def _getModeFromButtonOrKeyboard(self, button, hover_button, auto_button,
-                                     buttons_down, cmdinfo):
+                                     buttons_down):
 
-        mode = cmdinfo[0]
+        mode = self.cmdinfo[0]
         mode = self.checkPressed(button, hover_button, 'hover', buttons_down,
                                  mode)
         return self.checkPressed(button, auto_button, 'auto', buttons_down,
                                  mode)
 
-    def _getCommandInfoFromGamepad(self, joystick, buttons_down, cmdinfo):
+    def _getCommandInfoFromGamepad(self, joystick, buttons_down):
 
         mode = self._getModeFromButtonOrKeyboard(
-                joystick.getPressedButton(), 4, 5, buttons_down, cmdinfo)
+                joystick.getPressedButton(), 4, 5, buttons_down)
 
         thrust = -self._readJoystickAxis(joystick, 1)
         roll = self._readJoystickAxis(joystick, 3)
@@ -136,14 +137,14 @@ class InteractiveHelper:
 
         return mode, thrust, roll, pitch, yaw
 
-    def _getCommandInfoFromRadio(self, joystick, buttons_down, cmdinfo):
+    def _getCommandInfoFromRadio(self, joystick, buttons_down):
 
         button_from_axis = (4 if self._getButtonFromAxis(joystick, 5)
                             else 5 if self._getButtonFromAxis(joystick, 7)
                             else -1)
 
         mode = self._getModeFromButtonOrKeyboard(
-                button_from_axis, 4, 5, buttons_down, cmdinfo)
+                button_from_axis, 4, 5, buttons_down)
 
         thrust = self._readJoystickAxis(joystick, 2)
         roll = self._readJoystickAxis(joystick, 0)
@@ -156,12 +157,11 @@ class InteractiveHelper:
 
         return self._readJoystickRaw(joystick, index) > 0
 
-    def _getCommandInfoFromKeyboard(self, keyboard, keys_down, cmdinfo):
+    def _getCommandInfoFromKeyboard(self, keyboard, keys_down):
 
         key = keyboard.getKey()
 
-        mode = self._getModeFromButtonOrKeyboard(
-                key, 4, 32, keys_down, cmdinfo)
+        mode = self._getModeFromButtonOrKeyboard(key, 4, 32, keys_down)
 
         thrust = +1 if key == ord('W') else -1 if key == ord('S') else 0
 

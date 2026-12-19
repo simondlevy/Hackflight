@@ -31,17 +31,21 @@ class Helper:
         self.robot = Robot()
         self.timestep = int(self.robot.getBasicTimeStep())
         self.emitter = self.robot.getDevice('emitter')
-        self.cmdinfo = 'armed', 0, 0, 0, 0
 
-    def step(self):
+    # Need to take a step to connect to the joystick
+    def begin(self):
+
+        self.robot.step(self.timestep)
+
+    def step(self, cmdinfo):
 
         if self.robot.step(self.timestep) == -1:
             return False
 
-        mode = self.cmdinfo[0]
+        mode = cmdinfo[0]
 
         # Send siminfo to fast thread
         self.emitter.send(struct.pack('Iffff', int(self.MODES[mode]),
-                          *self.cmdinfo[1:]))
+                          *cmdinfo[1:]))
 
         return True
