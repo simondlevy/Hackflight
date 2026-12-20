@@ -120,13 +120,13 @@ namespace hf {
                             kClimbRateP,
                             kClimbRateI,
                             kClimbRateIntegralLimit,
-                            hovering || (state.z > kAltitudeLandingM),
+                            hovering || (state.z > kAltitudeLandingM), // airborne?
                             dt,
                             climbrate_target,
                             state.dz,
-                            0,
-                            1,
-                            0.5);
+                            0,     // minval
+                            1,     // maxval
+                            0.5);  // offset
 
                 // Position hold ---------------------------------------------
 

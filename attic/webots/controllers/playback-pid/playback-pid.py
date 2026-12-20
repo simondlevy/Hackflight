@@ -41,10 +41,12 @@ def main():
 
         modename = ('idle', 'armed', 'hover', 'auto')[mode]
 
+        thrust = vals[6] * 2 - 1  # [0,1] => [-1,+1]
+
         print('time=%3.2f mode=%s thr=%3.3f rol=%+3.3f pit=%+3.3f yaw=%+3.3f' %
-              (vals[0], modename, *vals[6:10]))
+              (vals[0], modename, thrust, *vals[7:10]))
  
-        if comms.step((mode, *vals[6:10])) == -1:
+        if comms.step((mode, thrust, *vals[7:10])) == -1:
             break
 
 

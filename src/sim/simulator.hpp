@@ -103,7 +103,7 @@ namespace hf {
                         // Run dynamics in inner loop -------------------------
                         for (uint32_t k=0; k<kDynamicsFreq/kPidFastFreq; ++k) {
                             dynamics = Dynamics::Update(dynamics,
-                                    vehicle_params, 1 / kDynamicsFreq, forces);
+                                    vehicle_params, 1/kDynamicsFreq, forces);
                         }
                     }
                 }

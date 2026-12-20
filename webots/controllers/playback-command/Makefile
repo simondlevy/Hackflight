@@ -19,7 +19,7 @@ WORLDS_DIR = ../../worlds/
 # https://stackoverflow.com/a/49524393
 .EXPORT_ALL_VARIABLES:
 WEBOTS_PATH = $(shell pwd)
-WORLD_FILE = $(WORLDS_DIR)/stabilize.wbt
+WORLD_FILE = $(WORLDS_DIR)/hover.wbt
 
 FILES_TO_REMOVE += *.csv __pycache__/
 
