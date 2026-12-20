@@ -22,7 +22,7 @@
 
 // Hackflight
 #include <sim/dynamics.hpp>
-#include <plugin_helper.hpp>
+#include <helper.hpp>
 #include "../autopilot.hpp"
 
 // SimSensors

@@ -17,7 +17,7 @@
  */
 
 #include <sim/vehicles/quadx/apexquad.hpp>
-#include <plugin_helper.hpp>
+#include <helper.hpp>
 
 static PluginHelper * helper_;
 

@@ -26,7 +26,7 @@
 #include <simsensors/src/parsers/webots/robot.hpp>
 #include <simsensors/src/world.hpp>
 
-#include "plugin_helper.hpp"
+#include "helper.hpp"
 
 class AutopilotHelper {
 
@@ -104,7 +104,10 @@ class AutopilotHelper {
             }
 
             // Otherwise, set normally
-            helper_->SetDbodyAndWriteLog(vparams, state, mode, setpoint);
+            helper_->SetDbody(vparams, state);
+
+            // Write to logfile
+            helper_->WriteLog(state, mode, setpoint, vparams);
 
             return pose;
         }
