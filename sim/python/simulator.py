@@ -33,15 +33,14 @@ class Simulator:
         self.state = self._mkstate()
         self.dstate = self._mkstate()
 
-    def step(self, thrust_cmd, dt):
+    def step(self, motors, dt):
 
-        rpm = self._get_thrust_rpm(thrust_cmd)
+        rpms = [motor * self.vparams['VB'] * self.vparams['KV']
+                for motor in motors]
 
-        omega2 = self._rpm_to_omega_squared(rpm)
+        omega2s = [rpm * 2 * np.pi / 60 for rpm in rpms]
 
-        thrust_force = 3 * omega2
-
-        u1 = self.vparams['B'] * self.RHO * thrust_force
+        u1 = np.sum(self.vparams['B'] * self.RHO * np.array(omega2s))
 
         ddz = -self.G + u1 / self.vparams['M']
 
@@ -60,12 +59,6 @@ class Simulator:
 
     def _mkstate(self):
         return {key: 0 for key in ('z', 'dz')}
-
-    def _get_thrust_rpm(self, motor):
-        return motor * self.vparams['VB'] * self.vparams['KV']
-
-    def _rpm_to_omega_squared(self, rpm):
-        return rpm * 2 * np.pi / 60
 
     def _integrate(self, what, dt, airborne):
         self.state[what] += dt * self.dstate[what] if airborne else 0
@@ -103,7 +96,7 @@ if __name__ == '__main__':
 
             z = row[12]
 
-            z_sim = sim.step(thr, dt)
+            z_sim = sim.step([thr]*4, dt)
 
             print('time=%4.3f, dt=%0.3f thr=%0.3f z=%0.3f[%0.3f]' %
                   (time_curr, dt, thr, z_sim, z))
