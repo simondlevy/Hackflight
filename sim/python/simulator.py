@@ -58,7 +58,7 @@ class Simulator:
 
         self.dstate = {'z': self.state['dz'], 'dz': ddz}
 
-        return self.state['z']
+        return self. state['z']
 
     def _mkstate(self):
         return {key: 0 for key in ('z', 'dz')}
@@ -85,6 +85,20 @@ if __name__ == '__main__':
 
     sim = Simulator(apex2_vparams, Z_INIT)
 
+    DT = 0.032
+
+    while True:
+
+        thr = 0 
+
+        z_sim = sim.step([thr]*4, DT)
+
+        if z_sim <=0:
+            break
+
+        print(z_sim)
+
+    '''
     data = np.loadtxt('../webots/controllers/standard/log.csv',
                       delimiter=",", skiprows=1)
 
@@ -104,11 +118,8 @@ if __name__ == '__main__':
 
             z_sim = sim.step([thr]*4, dt)
 
-            print(z_sim)
-
-            '''
             print('time=%4.3f, dt=%0.3f thr=%0.3f z=%0.3f[%0.3f]' %
                   (time_curr, dt, thr, z_sim, z))
-            '''
 
         time_prev = time_curr
+    '''
