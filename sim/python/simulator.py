@@ -1,3 +1,5 @@
+#!/usr/bin/python3
+
 '''
  Copyright (C) 2026 Simon D. Levy
 
@@ -67,3 +69,8 @@ class Simulator:
 
     def _integrate(self, what, dt, airborne):
         self.state[what] += dt * self.dstate[what] if airborne else 0
+
+
+if __name__ == '__main__':
+
+    pass

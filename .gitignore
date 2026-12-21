@@ -1,5 +1,4 @@
-#auto_saved_files
-#__pycache__/
+__pycache__/
 *.swp
 .~lock*
 __*__.*
