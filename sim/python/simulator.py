@@ -101,7 +101,12 @@ if __name__ == '__main__':
 
             thr = row[6]
 
-            print('dt=%f thr=%f' % (dt, thr))
+            z = row[12]
+
+            z_sim = sim.step(thr, dt)
+
+            print('time=%4.3f, dt=%0.3f thr=%0.3f z=%0.3f[%0.3f]' %
+                  (time_curr, dt, thr, z_sim, z))
 
         time_prev = time_curr
 
