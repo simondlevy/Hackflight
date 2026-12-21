@@ -42,7 +42,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#include <sim/datatypes.hpp>
+#include <datatypes.hpp>
 
 namespace hf {
 
@@ -52,6 +52,104 @@ namespace hf {
 
             static constexpr float kRollPitchYawScale = 500;
 
+            class Pose {
+
+                public:
+
+                    double x;       // positive forward
+                    double y;       // positive rightward
+                    double z;       // positive upward
+                    double phi;     // positive roll right
+                    double theta;   // positive nose down
+                    double psi;     // positive nose right
+
+                    Pose() = default;
+
+                    Pose(const Pose & other) = default;
+
+                    Pose(
+                            const double x, 
+                            const double y,
+                            const double z, 
+                            const double phi, 
+                            const double theta,
+                            const double psi) 
+                        : x(x), y(y), z(z), phi(phi), theta(theta), psi(psi) {}
+            };
+
+            // From Eqn. (11) in Bouabdallah,  Murrieri, Siegwart (2004). 
+            // We use ENU coordinates based on 
+            // https://www.bitcraze.io/documentation/system/platform/cf2-coordinate-system
+            // Position in meters, velocity in meters/second, angles in degrees,
+            // angular velocity in degrees/second.
+            class State {
+
+                public:
+
+                    double x;       // positive forward
+                    double dx;      // positive forward
+                    double y;       // positive rightward
+                    double dy;      // positive rightward
+                    double z;       // positive upward
+                    double dz;      // positive upward
+                    double phi;     // positive roll right
+                    double dphi;    // positive roll right
+                    double theta;   // positive nose down
+                    double dtheta;  // positive nose down
+                    double psi;     // positive nose right
+                    double dpsi;    // positive nose right
+
+                    State() = default;
+
+                    State(const Pose & p) 
+                        : x(p.x), dx(0), y(p.y), dy(0), z(p.z), dz(0),
+                        phi(p.phi), dphi(0), theta(p.theta), dtheta(0),
+                        psi(p.psi), dpsi(0) {}
+
+                    State(
+                            const double x, const double dx,
+                            const double y, const double dy,
+                            const double z, const double dz,
+                            const double phi, const double dphi,
+                            const double theta, const double dtheta,
+                            const double psi, const double dpsi)
+                        : x(x), dx(dx), y(y), dy(dy), z(z), dz(dz), phi(phi),
+                        dphi(dphi), theta(theta), dtheta(dtheta), psi(psi), dpsi(dpsi) {}
+            };
+
+            /**
+             *  Vehicle parameters
+             */
+            typedef struct {
+
+                // These can be determined directly
+                double battery_voltage;
+                double motor_kv;
+                double leg_height; // m
+                double m;          // mass [kg]
+                double l;          // arm length [m]
+
+                // These should be estimated to get realistic behavior
+                double b;  // thrust coefficient [F=b*w^2] for hover at 50% throttle
+                double I;  // body inertia [kg*m^2]  for roll, pitch
+                double d;  // drag coefficient [T=d*w^2] for yaw
+
+            } VehicleParams; 
+
+            /**
+             *  World parameters
+             */
+            typedef struct {
+
+                // These can be measured directly
+                double g;   // gravitational constant [m/s/s]
+                double rho; // air density [kg/m^3]
+
+            } WorldParams; 
+
+            typedef Setpoint (*EffectorFun)(const Setpoint & setpoint);
+
+
             Dynamics() = default;
 
             Dynamics& operator=(const Dynamics& other) = default;
@@ -59,7 +157,7 @@ namespace hf {
             Dynamics(const Pose & pose)
                 : state_(pose), airborne_(false) {}
 
-            Dynamics(const SimState & state, const SimState & dstate,
+            Dynamics(const State & state, const State & dstate,
                     const bool airborne)
                 : state_(state), dstate_(dstate), airborne_(airborne) {}
 
@@ -104,7 +202,7 @@ namespace hf {
 
                 // Compute state as first temporal integral of first temporal
                 // derivative
-                const auto newstate = SimState(
+                const auto newstate = State(
                         s.x + (airborne ? dt * ds.x : 0),
                         s.dx + (airborne ? dt * ds.dx : 0),
                         s.y + (airborne ? dt * ds.y : 0),
@@ -118,10 +216,10 @@ namespace hf {
                         constrain_psi(s.psi + (airborne ? dt * ds.psi : 0)),
                         s.dpsi + (airborne ? dt * ds.dpsi : 0));
 
-                const auto newdstate = !airborne ? SimState() :
+                const auto newdstate = !airborne ? State() :
 
                     // Equation 12
-                    SimState(
+                    State(
                             s.dx,
                             (cnphi*stheta*cpsi + snphi*spsi) * u1 / m,
                             s.dy,
@@ -158,7 +256,7 @@ namespace hf {
                 return omega * omega;
             }
 
-            static SimState GetSimState(const Dynamics & d)
+            static State GetState(const Dynamics & d)
             {
                 return d.state_;
             }
@@ -166,10 +264,10 @@ namespace hf {
         private:
 
             // Vehicle state (Equation 11)
-            SimState state_;
+            State state_;
 
             // Vehicle state first derivative (Equation 12)
-            SimState dstate_;
+            State dstate_;
 
             // Flag for whether we're airborne and can update dynamics
             bool airborne_;

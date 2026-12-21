@@ -18,9 +18,11 @@ NAME = $(shell basename "`pwd`")
 
 CFLAGS = -O3 -std=c++17 -Wall -Wextra
 
-SRC_DIR = ../../../../src/
+ROOT_DIR = $(HOME)/Desktop/hackflight
+SRC_DIR = $(ROOT_DIR)/src
+SIM_DIR = $(ROOT_DIR)/sim/cpp
 
-INCLUDE = -I.. -I$(SRC_DIR) -I$(SRC_DIR)/control/
+INCLUDE = -I.. -I$(SRC_DIR) -I$(SIM_DIR)
 
 CXX_SOURCES = $(NAME).cpp
 

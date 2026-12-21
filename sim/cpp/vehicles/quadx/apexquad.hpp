@@ -17,10 +17,12 @@
 
 #pragma once
 
+// Main hackflight
 #include <datatypes.hpp>
 #include <mixers/quadx.hpp>
-#include <sim/dynamics.hpp>
-#include <sim/vehicles/quadx.hpp>
+
+// Sim
+#include <vehicles/quadx.hpp>
 
 namespace hf {
 
@@ -28,7 +30,7 @@ namespace hf {
 
         public:
 
-            static constexpr VehicleParams kVehicleParams = {
+            static constexpr Dynamics::VehicleParams kVehicleParams = {
 
                 // Actual values
                 7.4,     // battery voltage

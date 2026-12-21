@@ -19,7 +19,8 @@
 
 #include <datatypes.hpp>
 #include <mixers/quadx.hpp>
-#include <sim/dynamics.hpp>
+
+#include <dynamics.hpp>
 
 namespace hf {
 
@@ -28,7 +29,7 @@ namespace hf {
         public:
 
             static auto Run(
-                    const VehicleParams vparams,
+                    const Dynamics::VehicleParams vparams,
                     const Setpoint & setpoint) -> Setpoint
             {
 

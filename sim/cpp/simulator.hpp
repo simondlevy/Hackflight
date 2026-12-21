@@ -27,8 +27,9 @@
 #include <datatypes.hpp>
 #include <num.hpp>
 #include <pidcontrol.hpp>
-#include <sim/datatypes.hpp>
-#include <sim/dynamics.hpp>
+
+#include <datatypes.hpp>
+#include <dynamics.hpp>
 
 namespace hf {
 
@@ -44,7 +45,7 @@ namespace hf {
 
             Simulator() = default;
 
-            Simulator(const Pose & pose)
+            Simulator(const Dynamics::Pose & pose)
                 : dynamics_(Dynamics(pose)),
                 pid_controller_(PidController()) {}
 
@@ -56,8 +57,8 @@ namespace hf {
                     const Simulator & sim,
                     const Mode mode,
                     const Setpoint & cmd_setpoint,
-                    EffectorFun effector_fun,
-                    const VehicleParams & vehicle_params,
+                    Dynamics::EffectorFun effector_fun,
+                    const Dynamics::VehicleParams & vehicle_params,
                     const PidController::ControlLevel
                     control_level=PidController::kControlPosHold,
                     const float framerate=32) -> Simulator 
@@ -75,8 +76,8 @@ namespace hf {
                     // Get vehicle state from dynamics and convert state values
                     // from doubles/radians to floats/degrees for PID
                     // controllers
-                    const auto state = SimStateToVehicleState(
-                            Dynamics::GetSimState(dynamics));
+                    const auto state = StateToVehicleState(
+                            Dynamics::GetState(dynamics));
 
                     // Run fast PID control and mixer in middle loop ----------
                     for (uint32_t j=0; j<kPidFastFreq/kPidSlowFreq; ++j) {
@@ -111,9 +112,9 @@ namespace hf {
                 return Simulator(dynamics, pid_controller);
             }
 
-            static auto GetSimState(const Simulator & sim)
+            static auto GetState(const Simulator & sim)
             {
-                return Dynamics::GetSimState(sim.dynamics_);
+                return Dynamics::GetState(sim.dynamics_);
             }
 
             static auto GetPidSetpoint(const Simulator & sim)
@@ -152,8 +153,8 @@ namespace hf {
                         setpoint.thrust);
             }
 
-            static auto SimStateToVehicleState(
-                    const SimState state) -> VehicleState 
+            static auto StateToVehicleState(
+                    const Dynamics::State state) -> VehicleState 
             {
                 return VehicleState(
                         (float)state.dx,

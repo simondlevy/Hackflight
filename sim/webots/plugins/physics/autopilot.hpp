@@ -20,7 +20,7 @@
 
 #include <stdio.h>
 
-#include <sim/vehicles/quadx/apexquad.hpp>
+#include <vehicles/quadx/apexquad.hpp>
 
 #include <simsensors/src/parsers/webots/world.hpp>
 #include <simsensors/src/parsers/webots/robot.hpp>
@@ -76,7 +76,8 @@ class AutopilotHelper {
             delete helper_;
         }
 
-        auto GetState(const PluginHelper::message_t & message) -> hf::SimState
+        auto GetState(
+                const PluginHelper::message_t & message) -> hf::Dynamics::State
         {
             const auto vparams = hf::ApexQuad::kVehicleParams;
 

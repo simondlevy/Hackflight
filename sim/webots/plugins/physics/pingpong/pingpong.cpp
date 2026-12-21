@@ -20,7 +20,7 @@
 #include <stdlib.h>
 
 // Hackflight
-#include <sim/dynamics.hpp>
+#include <dynamics.hpp>
 #include <helper.hpp>
 #include "../autopilot.hpp"
 
