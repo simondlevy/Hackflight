@@ -25,13 +25,16 @@ class Simulator:
     G = 9.807    # Earth gravity
     RHO = 1.225  # Air density
 
-    def __init__(self, vparams):
+    def __init__(self, vparams, z_init=0):
 
         self.vparams = vparams
 
         self.airborne = False
         self.state = self._mkstate()
         self.dstate = self._mkstate()
+
+        self.state['z'] = z_init
+        self.airborne = z_init > 0
 
     def step(self, motors, dt):
 
@@ -46,12 +49,12 @@ class Simulator:
 
         s = self.state
 
-        airborne = (True if ddz > 0 else
-                    False if self.airborne and s['dz'] < 0 and s['z'] <= 0 else
-                    self.airborne)
+        self.airborne = (True if ddz > 0 else
+                         False if self.airborne and s['dz'] < 0 and s['z'] <= 0 else
+                         self.airborne)
 
-        self._integrate('z', dt, airborne)
-        self._integrate('dz', dt, airborne)
+        self._integrate('z', dt)
+        self._integrate('dz', dt)
 
         self.dstate = {'z': self.state['dz'], 'dz': ddz}
 
@@ -60,8 +63,8 @@ class Simulator:
     def _mkstate(self):
         return {key: 0 for key in ('z', 'dz')}
 
-    def _integrate(self, what, dt, airborne):
-        self.state[what] += dt * self.dstate[what] if airborne else 0
+    def _integrate(self, what, dt):
+        self.state[what] += dt * self.dstate[what] if self.airborne else 0
 
 
 if __name__ == '__main__':
@@ -78,7 +81,9 @@ if __name__ == '__main__':
         'M': 0.014
     }
 
-    sim = Simulator(apex2_vparams)
+    Z_INIT = 1.0
+
+    sim = Simulator(apex2_vparams, Z_INIT)
 
     data = np.loadtxt('../webots/controllers/standard/log.csv',
                       delimiter=",", skiprows=1)
@@ -93,7 +98,7 @@ if __name__ == '__main__':
 
             dt = time_curr - time_prev
 
-            thr = float(row[6])
+            thr = 0  # float(row[6])
 
             z = row[12]
 
