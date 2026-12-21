@@ -1,0 +1,53 @@
+from numpy import pi
+
+
+class Simulator:
+
+    # Environmental constants
+    G = 9.807    # Earth gravity
+    RHO = 1.225  # Air density
+
+    def __init__(self, vparams):
+
+        self.vparams = vparams
+
+        self.airborne = False
+        self.state = self._mkstate()
+        self.dstate = self._mkstate()
+
+    def step(self, thrust_cmd, dt):
+
+        rpm = self._get_thrust_rpm(thrust_cmd)
+
+        omega2 = self._rpm_to_omega_squared(rpm)
+
+        thrust_force = 3 * omega2
+
+        u1 = self.vparams['B'] * self.RHO * thrust_force
+
+        ddz = -self.G + u1 / self.vparams['M']
+
+        s = self.state
+
+        airborne = (True if ddz > 0 else
+                    False if self.airborne and s['dz'] < 0 and s['z'] <= 0 else
+                    self.airborne)
+
+        self._integrate('z', dt, airborne)
+        self._integrate('dz', dt, airborne)
+
+        self.dstate = {'z': self.state['dz'], 'dz': ddz}
+
+        return self.state['z']
+
+    def _mkstate(self):
+        return {key: 0 for key in ('z', 'dz')}
+
+    def _get_thrust_rpm(self, motor):
+        return motor * self.vparams['VB'] * self.vparams['KV']
+
+    def _rpm_to_omega_squared(self, rpm):
+        return rpm * 2 * pi / 60
+
+    def _integrate(self, what, dt, airborne):
+        self.state[what] += dt * self.dstate[what] if airborne else 0
