@@ -69,18 +69,18 @@ if __name__ == '__main__':
     apex2_vparams = {
 
         # Reverse-engineered vehicle constants
-        'B': 2.4e-8, # Propeller thrust coefficient
+        'B': 2.4e-8,  # Propeller thrust coefficient
 
         # Actual vehicle constants
         'VB': 7.4,
-        'KV': 7000,         
+        'KV': 7000,
         'M': 0.014
     }
 
     sim = Simulator(apex2_vparams)
 
     data = np.loadtxt('../webots/controllers/standard/log.csv',
-            delimiter=",", skiprows=1)
+                      delimiter=",", skiprows=1)
 
     time_prev = None
 
@@ -102,4 +102,3 @@ if __name__ == '__main__':
                   (time_curr, dt, thr, z_sim, z))
 
         time_prev = time_curr
-
