@@ -16,7 +16,7 @@
  along with this program. If not, see <http://www.gnu.org/licenses/>.
 '''
 
-from numpy import pi
+import numpy as np
 
 
 class Simulator:
@@ -65,7 +65,7 @@ class Simulator:
         return motor * self.vparams['VB'] * self.vparams['KV']
 
     def _rpm_to_omega_squared(self, rpm):
-        return rpm * 2 * pi / 60
+        return rpm * 2 * np.pi / 60
 
     def _integrate(self, what, dt, airborne):
         self.state[what] += dt * self.dstate[what] if airborne else 0
@@ -85,3 +85,19 @@ if __name__ == '__main__':
     }
 
     sim = Simulator(apex2_vparams)
+
+    data = np.loadtxt('../webots/controllers/standard/log.csv',
+            delimiter=",", skiprows=1)
+
+    time_prev = None
+
+    for row in data:
+
+        time_curr = row[0]
+
+        if time_prev is not None:
+            dt = time_curr - time_prev
+            print('dt=%f' % dt)
+
+        time_prev = time_curr
+
