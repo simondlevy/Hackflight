@@ -96,8 +96,12 @@ if __name__ == '__main__':
         time_curr = row[0]
 
         if time_prev is not None:
+
             dt = time_curr - time_prev
-            print('dt=%f' % dt)
+
+            thr = row[6]
+
+            print('dt=%f thr=%f' % (dt, thr))
 
         time_prev = time_curr
 
