@@ -79,7 +79,8 @@ namespace hf {
 
             // From Eqn. (11) in Bouabdallah,  Murrieri, Siegwart (2004). 
             // We use ENU coordinates based on 
-            // https://www.bitcraze.io/documentation/system/platform/cf2-coordinate-system
+            // https://www.bitcraze.io/documentation/system/platform/
+            //   cf2-coordinate-system
             // Position in meters, velocity in meters/second, angles in degrees,
             // angular velocity in degrees/second.
             class State {
@@ -114,7 +115,8 @@ namespace hf {
                             const double theta, const double dtheta,
                             const double psi, const double dpsi)
                         : x(x), dx(dx), y(y), dy(dy), z(z), dz(dz), phi(phi),
-                        dphi(dphi), theta(theta), dtheta(dtheta), psi(psi), dpsi(dpsi) {}
+                        dphi(dphi), theta(theta), dtheta(dtheta),
+                        psi(psi), dpsi(dpsi) {}
             };
 
             /**
@@ -123,16 +125,17 @@ namespace hf {
             typedef struct {
 
                 // These can be determined directly
-                double vbat;
-                double kv;
-                double leg_height; // m
-                double m;          // mass [kg]
-                double l;          // arm length [m]
+                double vbat; // volts
+                double kv;   // RPMS per volt
+                double m;    // mass [kg]
+                double l;    // arm length [m]
 
                 // These should be estimated to get realistic behavior
-                double b;  // thrust coefficient [F=b*w^2] for hover at 50% throttle
                 double I;  // body inertia [kg*m^2]  for roll, pitch
                 double d;  // drag coefficient [T=d*w^2] for yaw
+
+                // This is useful for display only
+                double leg_height; // m
 
             } VehicleParams; 
 
@@ -168,13 +171,13 @@ namespace hf {
                     const Setpoint & forces,
                     const WorldParams wparams = { 9.807, 1.225 }) -> Dynamics
             {
-                const auto vp = vparams;
-                const auto wp = wparams;
-                const auto omega = (2 * M_PI * 0.5 * vp.vbat * vp.kv / 60);
+                // Solve for B (propeller thrust coefficient) using known
+                // vehicle constants
+                const auto omega =
+                    2 * M_PI * 0.5 * vparams.vbat * vparams.kv / 60;
                 const auto omega2 = omega * omega;
-                const auto b = vp.m * wp.g / (4 * wp.rho * omega2);
-
-                printf("B=%e [%e]\n", b, vp.b);
+                const auto b =
+                    vparams.m * wparams.g / (4 * wparams.rho * omega2);
 
                 // Equation 6 from Bouabdallah et al 2004 ---------------------
 
