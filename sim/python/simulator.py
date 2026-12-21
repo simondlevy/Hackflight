@@ -38,7 +38,7 @@ class Simulator:
         rpms = [motor * self.vparams['VB'] * self.vparams['KV']
                 for motor in motors]
 
-        omega2s = [rpm * 2 * np.pi / 60 for rpm in rpms]
+        omega2s = [(rpm * 2 * np.pi / 60)**2 for rpm in rpms]
 
         u1 = np.sum(self.vparams['B'] * self.RHO * np.array(omega2s))
 
@@ -92,7 +92,7 @@ if __name__ == '__main__':
 
             dt = time_curr - time_prev
 
-            thr = row[6]
+            thr = float(row[6])
 
             z = row[12]
 
