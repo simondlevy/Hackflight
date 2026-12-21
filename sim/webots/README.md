@@ -16,7 +16,7 @@ on your computer.
 3. From the hackflight main directory, do the following:
 
 ```
-cd webots/plugins/physics/simple
+cd sim/webots/plugins/physics/simple
 make
 cd ../../../controllers/controller
 make
@@ -55,5 +55,5 @@ illustrates this arrangement, using a traditional
 [cascade-control](https://controlguru.com/the-cascade-control-architecture/)
 diagram:
 
-<img src="../media/sim.png" width=700>
+<img src="../../media/sim.png" width=700>
 
