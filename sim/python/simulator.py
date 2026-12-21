@@ -73,4 +73,15 @@ class Simulator:
 
 if __name__ == '__main__':
 
-    pass
+    apex2_vparams = {
+
+        # Reverse-engineered vehicle constants
+        'B': 2.4e-8, # Propeller thrust coefficient
+
+        # Actual vehicle constants
+        'VB': 7.4,
+        'KV': 7000,         
+        'M': 0.014
+    }
+
+    sim = Simulator(apex2_vparams)
