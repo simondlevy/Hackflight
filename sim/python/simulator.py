@@ -69,7 +69,8 @@ if __name__ == '__main__':
     apex2_vparams = {
 
         # Reverse-engineered vehicle constants
-        'B': 2.4e-8,  # Propeller thrust coefficient
+        # 'B': 2.4e-8,  # Propeller thrust coefficient
+        'B': 3.75e-9,  # Propeller thrust coefficient
 
         # Actual vehicle constants
         'VB': 7.4,
@@ -98,7 +99,11 @@ if __name__ == '__main__':
 
             z_sim = sim.step([thr]*4, dt)
 
+            print(z_sim)
+
+            '''
             print('time=%4.3f, dt=%0.3f thr=%0.3f z=%0.3f[%0.3f]' %
                   (time_curr, dt, thr, z_sim, z))
+            '''
 
         time_prev = time_curr

@@ -29,9 +29,10 @@ def plot(data, index, label, lo, hi, offset=0):
     plt.ylim((lo, hi))
 
 
-def plot_channel(data, index, label):
+def plot_channel(data, index, label, ylims=(-1,+1)):
     plot(data, index, label, -1.1, +1.1)
     plot(data, index, label, -1.1, +1.1, 4)
+    plt.ylim(ylims)
     plt.legend(('CMD', 'PID'))
 
 
@@ -41,7 +42,7 @@ def main():
 
     plot(data, 1, 'Mode', 0, 2.1)
 
-    plot_channel(data, 2, 'Thr')
+    plot_channel(data, 2, 'Thr', (-0.01, 1))
     plot_channel(data, 3, 'Rol')
     plot_channel(data, 4, 'Pit')
     plot_channel(data, 5, 'Yaw')
