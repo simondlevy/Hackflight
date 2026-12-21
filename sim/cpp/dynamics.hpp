@@ -123,8 +123,8 @@ namespace hf {
             typedef struct {
 
                 // These can be determined directly
-                double battery_voltage;
-                double motor_kv;
+                double vbat;
+                double kv;
                 double leg_height; // m
                 double m;          // mass [kg]
                 double l;          // arm length [m]
@@ -168,11 +168,19 @@ namespace hf {
                     const Setpoint & forces,
                     const WorldParams wparams = { 9.807, 1.225 }) -> Dynamics
             {
+                const auto vp = vparams;
+                const auto wp = wparams;
+                const auto omega = (2 * M_PI * 0.5 * vp.vbat * vp.kv / 60);
+                const auto omega2 = omega * omega;
+                const auto b = vp.m * wp.g / (4 * wp.rho * omega2);
+
+                printf("B=%e [%e]\n", b, vp.b);
+
                 // Equation 6 from Bouabdallah et al 2004 ---------------------
 
-                const double u1 = vparams.b * wparams.rho * forces.thrust;
-                const double u2 = vparams.b * wparams.rho * forces.roll;
-                const double u3 = vparams.b * wparams.rho * forces.pitch;
+                const double u1 = b * wparams.rho * forces.thrust;
+                const double u2 = b * wparams.rho * forces.roll;
+                const double u3 = b * wparams.rho * forces.pitch;
                 const double u4 = vparams.d * wparams.rho * forces.yaw;
 
                 // -----------------------------------------------------------
@@ -246,7 +254,7 @@ namespace hf {
             static auto GetThrustRpm(
                     const VehicleParams vparams, const double motor) -> float
             {
-                return motor * vparams.battery_voltage * vparams.motor_kv;
+                return motor * vparams.vbat * vparams.kv;
             }
 
             static auto RpmToOmegaSquared(const double rpm) -> double

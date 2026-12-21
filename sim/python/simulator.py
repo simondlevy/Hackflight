@@ -45,7 +45,7 @@ class Simulator:
 
         u1 = np.sum(self.vparams['B'] * self.RHO * np.array(omega2s))
 
-        ddz = -self.G + u1 / self.vparams['M']
+        ddz = u1 / self.vparams['M'] - self.G 
 
         s = self.state
 
@@ -87,6 +87,8 @@ if __name__ == '__main__':
 
     DT = 0.032
 
+    k = 0
+
     while True:
 
         thr = 0 
@@ -96,7 +98,9 @@ if __name__ == '__main__':
         if z_sim <=0:
             break
 
-        print(z_sim)
+        print('t=%f z=%f' % (k*DT, z_sim))
+
+        k += 1
 
     '''
     data = np.loadtxt('../webots/controllers/standard/log.csv',

@@ -63,7 +63,6 @@ namespace hf {
                     control_level=PidController::kControlPosHold,
                     const float framerate=32) -> Simulator 
             {
-                
                 const auto dt = 1/(float)kPidFastFreq;
 
                 auto pid_controller = sim.pid_controller_;
