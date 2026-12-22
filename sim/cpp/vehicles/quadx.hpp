@@ -30,15 +30,16 @@ namespace hf {
 
             static auto Run(
                     const Dynamics::VehicleParams vparams,
-                    const Axes & setpoint) -> Axes
+                    const Axes & setpoint,
+                    const float divisor) -> Axes
             {
                 static QuadXMixer mixer_;
 
                 // XXX can we put roll, pitch scaledown into vehicle params?
                 const Axes new_setpoint = {
                     setpoint.thrust,
-                    setpoint.roll / 1000,
-                    setpoint.pitch / 1000,
+                    setpoint.roll / divisor,
+                    setpoint.pitch / divisor,
                     setpoint.yaw
                 };
 

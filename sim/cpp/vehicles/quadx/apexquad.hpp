@@ -49,7 +49,7 @@ namespace hf {
 
             static auto Run(const Axes & setpoint) -> Axes
             {
-                return QuadX::Run(kVehicleParams, setpoint);
+                return QuadX::Run(kVehicleParams, setpoint, 1000);
 
             }
 
