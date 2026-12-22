@@ -89,6 +89,8 @@ class Interaction:
 
         self._updateWindSpeedControl()
 
+        print(self._wind_speed)
+
         return True
 
     def getYawCommand(self):
