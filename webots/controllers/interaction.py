@@ -197,22 +197,26 @@ class Interaction:
 
         self.tkroot = tk.Tk()
         self.tkroot.title('Wind Speed [kph]')
-        self.tkroot.geometry('350x180')
+        self.tkroot.geometry('350x500')
 
         frame = tk.Frame(self.tkroot, bd=2, relief='groove', padx=20, pady=15)
         frame.pack(pady=25, padx=20, fill='x')
 
         self._makeSlider(frame, 'North', self._onNorthSliderChange)
+        self._makeSlider(frame, 'East', self._onEastSliderChange)
 
     def _makeSlider(self, frame, name, callback):
 
-        value_label = tk.Label(frame, text=name, font=('Arial', 11))
-        value_label.pack(pady=(0, 10))
+        sframe = tk.Frame(frame, bd=2, relief='groove', padx=20, pady=15)
+        sframe.pack(pady=25, padx=20, fill='x')
 
-        slider = tk.Scale(frame, from_=-100, to=100, orient='horizontal',
+        slider = tk.Scale(sframe, from_=-100, to=100, orient='horizontal',
                           command=callback)
         slider.set(0)  
         slider.pack(fill='x')
+
+        label = tk.Label(sframe, text=name, font=('Arial', 11))
+        label.pack(pady=(0, 40))
 
         return slider
 
@@ -222,5 +226,8 @@ class Interaction:
 
     def _onNorthSliderChange(self, value):
         print('north=', value)
+
+    def _onEastSliderChange(self, value):
+        print('east=', value)
 
 
