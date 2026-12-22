@@ -68,15 +68,7 @@ class Interaction:
 
         self.cmdinfo = self.MODE_ARMED, 0, 0, 0, 0
 
-        self.tkroot = tk.Tk()
-        self.tkval = tk.DoubleVar(value=25)
-        lbl = ttk.Label(self.tkroot, text="25.0")
-        self.tkbar = ttk.Scale(self.tkroot, from_=0, to=100,
-                               variable=self.tkval,
-                                command=lambda v:
-                                lbl.config(text=f"{float(v):.1f}"))
-        self.tkbar.pack(padx=20, pady=10);
-        lbl.pack();
+        self._makeSlider()
 
 
     def startMotorClockwise(self, name):
@@ -95,8 +87,7 @@ class Interaction:
         if self.comms.step(self.cmdinfo) == -1:
             return False
 
-        self.tkroot.update_idletasks()
-        self.tkroot.update()
+        self._updateSlider()
 
         return True
 
@@ -201,3 +192,20 @@ class Interaction:
 
     def _useKeyboard(self):
         return self.joystick_method is None
+
+    def _makeSlider(self):
+        self.tkroot = tk.Tk()
+        self.tkval = tk.DoubleVar(value=25)
+        lbl = ttk.Label(self.tkroot, text="25.0")
+        self.tkbar = ttk.Scale(self.tkroot, from_=0, to=100,
+                               variable=self.tkval,
+                                command=lambda v:
+                                lbl.config(text=f"{float(v):.1f}"))
+        self.tkbar.pack(padx=20, pady=10);
+        lbl.pack();
+
+    def _updateSlider(self):
+        self.tkroot.update_idletasks()
+        self.tkroot.update()
+
+
