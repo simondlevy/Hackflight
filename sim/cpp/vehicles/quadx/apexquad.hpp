@@ -41,17 +41,17 @@ namespace hf {
 
                 // Reverse-engineered
                 4.1e-4,   // I [kg*m^2] for pitch, roll, yaw
-                9.75e-9, // drag coefficient D [T=d*w^2] for yaw
+                9.75e-9,  // drag coefficient D [T=d*w^2] for yaw
 
                 // For display
-                0.014,   // leg height [m]
+                0.014,    // leg height [m]
             };
 
             static auto Run(const Axes & setpoint) -> Axes
             {
                 printf("roll=%+f\n", setpoint.roll);
 
-                return QuadX::Run(kVehicleParams, setpoint, 1);
+                return QuadX::Run(kVehicleParams, setpoint);
             }
 
     }; // class ApexQuad
