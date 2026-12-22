@@ -197,25 +197,25 @@ class Interaction:
 
         self.tkroot = tk.Tk()
         self.tkroot.title('Wind Speed [kph]')
-        self.tkroot.geometry('350x400')
+        self.tkroot.geometry('400x270')
 
         frame = tk.Frame(self.tkroot, bd=2, relief='groove', padx=20, pady=15)
-        frame.pack(pady=25, padx=20, fill='x')
+        frame.pack(pady=10, padx=20, fill='x')
 
-        self._makeSlider(frame, 'North', self._onNorthSliderChange)
-        self._makeSlider(frame, 'East', self._onEastSliderChange)
+        self._makeSlider(self.tkroot, 'North', self._onNorthSliderChange)
+        self._makeSlider(self.tkroot, 'East', self._onEastSliderChange)
 
-    def _makeSlider(self, frame, name, callback):
+    def _makeSlider(self, root, name, callback):
 
-        sframe = tk.Frame(frame, bd=2, relief='groove', padx=20, pady=15)
-        sframe.pack(pady=25, padx=20, fill='x')
+        frame = tk.Frame(root, bd=2, relief='groove', padx=20, pady=15)
+        frame.pack(pady=10, padx=20, fill='x')
 
-        slider = tk.Scale(sframe, from_=-100, to=100, orient='horizontal',
+        slider = tk.Scale(frame, from_=-100, to=100, orient='horizontal',
                           command=callback)
         slider.set(0)  
         slider.pack(fill='x')
 
-        label = tk.Label(sframe, text=name, font=('Arial', 11))
+        label = tk.Label(frame, text=name, font=('Arial', 11))
         label.pack()
 
         return slider
