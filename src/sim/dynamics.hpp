@@ -166,12 +166,10 @@ namespace hf {
                     const Axes & forces,
                     const WorldParams wparams = { 9.807, 1.225 }) -> Dynamics
             {
-                // Useful abbreviations --------------------------------------
-
+                // Useful abbreviations
                 const auto m = vparams.m;
                 const auto l = vparams.l;
                 const auto rho = wparams.rho;
-
                 const auto cphi = cos(dyn.state_.phi);
                 const auto cnphi = cos(-dyn.state_.phi);
                 const auto snphi = sin(-dyn.state_.phi);
@@ -179,11 +177,10 @@ namespace hf {
                 const auto stheta = sin(dyn.state_.theta);
                 const auto cpsi = cos(dyn.state_.psi);
                 const auto spsi = sin(dyn.state_.psi);
-
                 const auto s = dyn.state_;
                 const auto ds = dyn.dstate_;
 
-                // Estimate body inertia I [kg*m^2] and drag factor d --------
+                // Estimate body inertia I [kg*m^2] and drag factor d
                 // [T=d*omega^2] from vehicle mass
                 const auto I = m * 4.55e-3;
                 const auto d = m * 9.09e-8;
@@ -197,7 +194,7 @@ namespace hf {
                 // Scale forces by air density
                 const auto newforces = Axes::Scale(forces, rho);
 
-                // Equation 6 from Bouabdallah et al 2004 ---------------------
+                // Equation 6 from Bouabdallah et al 2004
                 const double u1 = b * newforces.thrust;
                 const double u2 = b * newforces.roll;
                 const double u3 = b * newforces.pitch;
@@ -247,7 +244,8 @@ namespace hf {
                             s.dpsi,
                             -l / I * u4);
 
-                return dyn.airborne_ && !airborne ? // just landed ?
+                // Just landed?
+                return dyn.airborne_ && !airborne ?
 
                     // yes: reset dynamics, keeping current pose
                     Dynamics(Pose(s.x, s.y, s.z, s.phi, s.theta, s.psi)) :
