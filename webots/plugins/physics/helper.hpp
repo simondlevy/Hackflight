@@ -28,8 +28,8 @@
 // Hackflight
 #define _MAIN
 #include <num.hpp>
-#include <dynamics.hpp>
-#include <simulator.hpp>
+#include <sim/dynamics.hpp>
+#include <sim/simulator.hpp>
 
 class PluginHelper {
 

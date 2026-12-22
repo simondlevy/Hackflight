@@ -20,7 +20,7 @@
 
 #include <stdio.h>
 
-#include <vehicles/quadx/apexquad.hpp>
+#include <sim/vehicles/quadx/apexquad.hpp>
 
 #include <simsensors/src/parsers/webots/world.hpp>
 #include <simsensors/src/parsers/webots/robot.hpp>

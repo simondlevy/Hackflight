@@ -18,13 +18,18 @@ NAME = $(shell basename "`pwd`")
 
 CFLAGS = -O3 -std=c++17 -Wall -Wextra
 
-ROOT_DIR = $(HOME)/Desktop/hackflight
-SRC_DIR = $(ROOT_DIR)/src
-SIM_DIR = $(ROOT_DIR)/sim/cpp
+HF_DIR = $(HOME)/Desktop/hackflight/src
 
-INCLUDE = -I.. -I$(SRC_DIR) -I$(SIM_DIR)
+OPENCV_DIR = /usr/include/opencv4/
+
+SIMSENSORS_DIR = $(HOME)/Desktop/
+
+INCLUDE = -I$(HF_DIR) -I$(SIMSENSORS_DIR) -I$(OPENCV_DIR)
 
 CXX_SOURCES = $(NAME).cpp
+
+LIBRARIES = -L/usr/lib/x86_64-linux-gnu/ \
+			-lopencv_highgui -lopencv_core -lopencv_imgproc
 
 all: lib$(NAME).so
 

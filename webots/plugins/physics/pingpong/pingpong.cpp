@@ -20,9 +20,10 @@
 #include <stdlib.h>
 
 // Hackflight
-#include <dynamics.hpp>
-#include <helper.hpp>
+#include <sim/dynamics.hpp>
+
 #include "../autopilot.hpp"
+#include "../helper.hpp"
 
 // SimSensors
 #include <simsensors/src/world.hpp>

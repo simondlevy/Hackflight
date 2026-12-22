@@ -16,8 +16,8 @@
  * along with this program. If not, see <http:--www.gnu.org/licenses/>.
  */
 
-#include <vehicles/quadx/apexquad.hpp>
-#include <helper.hpp>
+#include <sim/vehicles/quadx/apexquad.hpp>
+#include "../helper.hpp"
 
 static PluginHelper * helper_;
 

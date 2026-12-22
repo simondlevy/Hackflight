@@ -170,8 +170,8 @@ namespace hf {
                 const auto l = vparams.l;
                 const auto rho = wparams.rho;
 
-                // Compute body inertia I [kg*m^2] and drag factor d
-                // [T=d*omega^2] using vehicle mass
+                // Estimate body inertia I [kg*m^2] and drag factor d
+                // [T=d*omega^2] from vehicle mass
                 const auto I = m * 4.55e-3;
                 const auto d = m * 9.09e-8;
 

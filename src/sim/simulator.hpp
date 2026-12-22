@@ -27,9 +27,7 @@
 #include <datatypes.hpp>
 #include <num.hpp>
 #include <pidcontrol.hpp>
-
-#include <datatypes.hpp>
-#include <dynamics.hpp>
+#include <sim/dynamics.hpp>
 
 namespace hf {
 

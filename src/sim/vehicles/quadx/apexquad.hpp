@@ -14,15 +14,12 @@
  * along with this program. If not, see <http:--www.gnu.org/licenses/>.
  */
 
-
 #pragma once
 
 // Main hackflight
 #include <datatypes.hpp>
 #include <mixers/quadx.hpp>
-
-// Sim
-#include <vehicles/quadx.hpp>
+#include <sim/vehicles/quadx.hpp>
 
 namespace hf {
 

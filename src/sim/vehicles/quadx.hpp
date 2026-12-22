@@ -19,8 +19,7 @@
 
 #include <datatypes.hpp>
 #include <mixers/quadx.hpp>
-
-#include <dynamics.hpp>
+#include <sim/dynamics.hpp>
 
 namespace hf {
 
