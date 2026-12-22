@@ -197,7 +197,7 @@ class Interaction:
 
         self.tkroot = tk.Tk()
         self.tkroot.title('Wind Speed [kph]')
-        self.tkroot.geometry('350x500')
+        self.tkroot.geometry('350x400')
 
         frame = tk.Frame(self.tkroot, bd=2, relief='groove', padx=20, pady=15)
         frame.pack(pady=25, padx=20, fill='x')
@@ -216,7 +216,7 @@ class Interaction:
         slider.pack(fill='x')
 
         label = tk.Label(sframe, text=name, font=('Arial', 11))
-        label.pack(pady=(0, 40))
+        label.pack()
 
         return slider
 
