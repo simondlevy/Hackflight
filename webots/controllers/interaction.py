@@ -194,18 +194,36 @@ class Interaction:
         return self.joystick_method is None
 
     def _makeSlider(self):
+
         self.tkroot = tk.Tk()
-        self.tkval = tk.DoubleVar(value=25)
-        lbl = ttk.Label(self.tkroot, text="25.0")
-        self.tkbar = ttk.Scale(self.tkroot, from_=0, to=100,
-                               variable=self.tkval,
-                                command=lambda v:
-                                lbl.config(text=f"{float(v):.1f}"))
-        self.tkbar.pack(padx=20, pady=10);
-        lbl.pack();
+        self.tkroot.title("Frame with Slider")
+        self.tkroot.geometry("350x180")
+
+        # 2. Create a Frame with a visible border and padding
+        slider_frame = tk.Frame(self.tkroot, bd=2, relief="groove", padx=20, pady=15)
+        slider_frame.pack(pady=25, padx=20, fill="x")
+
+        # 3. Add a label inside the frame
+        value_label = tk.Label(slider_frame,
+                text="Current Value: 50", font=("Arial", 11))
+        value_label.pack(pady=(0, 10))
+
+        # 4. Add the slider (Scale) inside the frame
+        slider = tk.Scale(
+            slider_frame,
+            from_=0,
+            to=100,
+            orient="horizontal",
+            command=self._on_slider_change
+        )
+        slider.set(50)  # Set initial value
+        slider.pack(fill="x")
 
     def _updateSlider(self):
         self.tkroot.update_idletasks()
         self.tkroot.update()
+
+    def _on_slider_change(self, value):
+        print(value)
 
 
