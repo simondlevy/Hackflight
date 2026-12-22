@@ -153,7 +153,6 @@ namespace hf {
 
             typedef Axes (*EffectorFun)(const Axes & setpoint);
 
-
             Dynamics() = default;
 
             Dynamics& operator=(const Dynamics& other) = default;
@@ -183,9 +182,6 @@ namespace hf {
                 // Equation 6 from Bouabdallah et al 2004 ---------------------
 
                 const double u1 = b * wparams.rho * forces.thrust;
-                const double u2 = b * wparams.rho * forces.roll;
-                const double u3 = b * wparams.rho * forces.pitch;
-                const double u4 = vparams.d * wparams.rho * forces.yaw;
 
                 // -----------------------------------------------------------
 
@@ -239,11 +235,11 @@ namespace hf {
                             s.dz,
                             ddz,
                             s.dphi,
-                            l / I * u2, 
+                            l / I * b * wparams.rho * forces.roll,  // U2
                             s.dtheta,
-                            l / I * u3,
+                            l / I * b * wparams.rho * forces.pitch, // U3
                             s.dpsi,
-                            -l / I * u4);
+                            -l / I * vparams.d * wparams.rho * forces.yaw); // U4
 
                 return dyn.airborne_ && !airborne ? // just landed ?
 
