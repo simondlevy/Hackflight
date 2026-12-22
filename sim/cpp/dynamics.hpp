@@ -171,19 +171,21 @@ namespace hf {
                     const Axes & forces,
                     const WorldParams wparams = { 9.807, 1.225 }) -> Dynamics
             {
+                const auto I = vparams.I;
+                const auto l = vparams.l;
+                const auto m = vparams.m;
+                const auto d = vparams.d;
+                const auto rho = wparams.rho;
+
                 // Solve for B (propeller thrust coefficient) using known
                 // vehicle constants and assumption that vehicle hovers
                 // at 50% throttle
                 const auto b = vparams.m * wparams.g /
-                    (vparams.n * wparams.rho * GetMotorThrust(vparams, 0.5));
-
-                const auto I = vparams.I;
-                const auto l = vparams.l;
-                const auto m = vparams.m;
+                    (vparams.n * rho * GetMotorThrust(vparams, 0.5));
 
                 // Equation 6 from Bouabdallah et al 2004 ---------------------
 
-                const double u1 = b * wparams.rho * forces.thrust / m;
+                const double u1 = b * rho * forces.thrust / m;
 
                 // -----------------------------------------------------------
 
@@ -233,11 +235,11 @@ namespace hf {
                             s.dz,
                             ddz,
                             s.dphi,
-                            l / I * b * wparams.rho * forces.roll,  // U2
+                            l / I * b * rho * forces.roll,  // U2
                             s.dtheta,
-                            l / I * b * wparams.rho * forces.pitch, // U3
+                            l / I * b * rho * forces.pitch, // U3
                             s.dpsi,
-                            -l / I * vparams.d * wparams.rho * forces.yaw); // U4
+                            -l / I * d * rho * forces.yaw); // U4
 
                 return dyn.airborne_ && !airborne ? // just landed ?
 
