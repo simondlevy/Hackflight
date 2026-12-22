@@ -28,8 +28,8 @@
 // Hackflight
 #define _MAIN
 #include <num.hpp>
-#include <dynamics.hpp>
-#include <simulator.hpp>
+#include <sim/dynamics.hpp>
+#include <sim/simulator.hpp>
 
 class PluginHelper {
 
@@ -47,7 +47,7 @@ class PluginHelper {
         typedef struct {
 
             hf::Mode mode;
-            hf::Setpoint setpoint;
+            hf::Axes setpoint;
 
         } message_t;
 
@@ -114,7 +114,7 @@ class PluginHelper {
                 hf::Dynamics::EffectorFun effector_fun,
                 const hf::Dynamics::VehicleParams & vehicle_params,
                 const hf::Mode mode,
-                const hf::Setpoint & setpoint,
+                const hf::Axes & setpoint,
                 const hf::PidController::ControlLevel control_level =
                 hf::PidController::kControlPosHold) -> hf::Dynamics::State
         {
@@ -157,7 +157,7 @@ class PluginHelper {
         void WriteLog(
                 const hf::Dynamics::State & state,
                 const hf::Mode mode,
-                const hf::Setpoint cmd_setpoint,
+                const hf::Axes cmd_setpoint,
                 const hf::Dynamics::VehicleParams vparams)
         {
             const auto pid_setpoint =

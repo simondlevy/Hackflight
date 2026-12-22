@@ -161,7 +161,7 @@ namespace hf {
                 }
             }
 
-            static void Report(const Setpoint & setpoint)
+            static void Report(const Axes & axes)
             {
                 static Helper helper_;
 
@@ -169,8 +169,8 @@ namespace hf {
 
                 printf("%5d | thrust=%+3.3f roll=%+3.3f pitch=%+3.3f "
                         "yaw=%+3.3f\n",
-                        helper_.count, setpoint.thrust, setpoint.roll,
-                        setpoint.pitch, setpoint.yaw);
+                        helper_.count, axes.thrust, axes.roll,
+                        axes.pitch, axes.yaw);
                 }
             }
 

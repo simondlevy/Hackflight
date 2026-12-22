@@ -20,7 +20,7 @@
 
 #include <stdio.h>
 
-#include <vehicles/quadx/apexquad.hpp>
+#include <sim/vehicles/quadx/apexquad.hpp>
 
 #include <simsensors/src/parsers/webots/world.hpp>
 #include <simsensors/src/parsers/webots/robot.hpp>
@@ -86,7 +86,7 @@ class AutopilotHelper {
         }
 
         auto GetPose(const hf::Mode mode,
-                const hf::Setpoint & setpoint) -> simsens::Pose
+                const hf::Axes & setpoint) -> simsens::Pose
         {
             const auto vparams = hf::ApexQuad::kVehicleParams;
 

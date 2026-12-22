@@ -16,6 +16,8 @@
    along with this program. If not, see <http:--www.gnu.org/licenses/>.
 '''
 
+import tkinter as tk
+
 from comms import Comms
 
 
@@ -25,6 +27,8 @@ class Interaction:
     MODE_ARMED = 1
     MODE_HOVER = 2
     MODE_AUTO = 3
+
+    MAX_WIND_SPEED_KPH = 20
 
     def __init__(self):
 
@@ -64,6 +68,9 @@ class Interaction:
 
         self.cmdinfo = self.MODE_ARMED, 0, 0, 0, 0
 
+        self._makeWindSpeedControl()
+        self._wind_speed = {'N': 0, 'E': 0}
+
     def startMotorClockwise(self, name):
         self.comms.startMotorClockwise(name)
 
@@ -79,6 +86,10 @@ class Interaction:
 
         if self.comms.step(self.cmdinfo) == -1:
             return False
+
+        self._updateWindSpeedControl()
+
+        print(self._wind_speed)
 
         return True
 
@@ -183,3 +194,43 @@ class Interaction:
 
     def _useKeyboard(self):
         return self.joystick_method is None
+
+    def _makeWindSpeedControl(self):
+
+        self.tkroot = tk.Tk()
+        self.tkroot.title('Wind Speed [km/h]')
+        self.tkroot.geometry('400x270')
+
+        frame = tk.Frame(self.tkroot, bd=2, relief='groove', padx=20, pady=15)
+        frame.pack(pady=10, padx=20, fill='x')
+
+        self._makeSlider(self.tkroot, 'North', self._onNorthSliderChange)
+        self._makeSlider(self.tkroot, 'East', self._onEastSliderChange)
+
+    def _makeSlider(self, root, name, callback):
+
+        frame = tk.Frame(root, bd=2, relief='groove', padx=20, pady=15)
+        frame.pack(pady=10, padx=20, fill='x')
+
+        slider = tk.Scale(frame,
+                          from_=-self.MAX_WIND_SPEED_KPH,
+                          to=+self.MAX_WIND_SPEED_KPH,
+                          orient='horizontal',
+                          command=callback)
+        slider.set(0)
+        slider.pack(fill='x')
+
+        label = tk.Label(frame, text=name, font=('Arial', 11))
+        label.pack()
+
+        return slider
+
+    def _updateWindSpeedControl(self):
+        self.tkroot.update_idletasks()
+        self.tkroot.update()
+
+    def _onNorthSliderChange(self, value):
+        self._wind_speed['N'] = value
+
+    def _onEastSliderChange(self, value):
+        self._wind_speed['E'] = value

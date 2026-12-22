@@ -19,8 +19,7 @@
 
 #include <datatypes.hpp>
 #include <mixers/quadx.hpp>
-
-#include <dynamics.hpp>
+#include <sim/dynamics.hpp>
 
 namespace hf {
 
@@ -30,20 +29,12 @@ namespace hf {
 
             static auto Run(
                     const Dynamics::VehicleParams vparams,
-                    const Setpoint & setpoint) -> Setpoint
+                    const Axes & setpoint) -> Axes
             {
                 static QuadXMixer mixer_;
 
-                // XXX can we put roll, pitch scaledown into vehicle params?
-                const Setpoint new_setpoint = {
-                    setpoint.thrust,
-                    setpoint.roll / 1000,
-                    setpoint.pitch / 1000,
-                    setpoint.yaw
-                };
-
                 // Run mixer on setpoint to get motor spins
-                mixer_ = hf::QuadXMixer::Run(new_setpoint);
+                mixer_ = hf::QuadXMixer::Run(setpoint);
 
                 // Turn motors spins into individual motor thrusts
                 const auto o_rr_cw  = Dynamics::GetMotorThrust(
@@ -56,7 +47,7 @@ namespace hf {
                         vparams, mixer_.lf_cw);
 
                 // Return forces along each axis (thrust, roll, pitch, yaw)
-                return Setpoint(
+                return Axes(
                          o_rr_cw + o_rf_ccw + o_lr_ccw + o_lr_cw,
                         -o_rr_cw - o_rf_ccw + o_lr_ccw + o_lr_cw,
                          o_rr_cw - o_rf_ccw + o_lr_ccw - o_lr_cw,

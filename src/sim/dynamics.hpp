@@ -124,18 +124,14 @@ namespace hf {
              */
             typedef struct {
 
-                // These can be determined directly
+                // Crucial values
                 double vbat; // volts
                 uint8_t n;   // number of motors
                 double kv;   // motor RPMS per volt
                 double m;    // mass [kg]
                 double l;    // arm length [m]
 
-                // These should be estimated to get realistic behavior
-                double I;  // body inertia [kg*m^2]  for roll, pitch
-                double d;  // drag coefficient [T=d*w^2] for yaw
-
-                // This is useful for display only
+                // Needed for display only
                 double leg_height; // m
 
             } VehicleParams; 
@@ -145,14 +141,12 @@ namespace hf {
              */
             typedef struct {
 
-                // These can be measured directly
                 double g;   // gravitational constant [m/s/s]
                 double rho; // air density [kg/m^3]
 
             } WorldParams; 
 
-            typedef Setpoint (*EffectorFun)(const Setpoint & setpoint);
-
+            typedef Axes (*EffectorFun)(const Axes & setpoint);
 
             Dynamics() = default;
 
@@ -169,26 +163,13 @@ namespace hf {
                     const Dynamics & dyn,
                     const VehicleParams & vparams,
                     const float dt,
-                    const Setpoint & forces,
+                    const Axes & forces,
                     const WorldParams wparams = { 9.807, 1.225 }) -> Dynamics
             {
-                // Solve for B (propeller thrust coefficient) using known
-                // vehicle constants and assumption that vehicle hovers
-                // at 50% throttle
-                const auto rpm = GetMotorRpm(vparams, 0.5); 
-                const auto omega2 = RpmToOmegaSquared(rpm);
-                const auto b = vparams.m * wparams.g /
-                    (vparams.n * wparams.rho * omega2);
-
-                // Equation 6 from Bouabdallah et al 2004 ---------------------
-
-                const double u1 = b * wparams.rho * forces.thrust;
-                const double u2 = b * wparams.rho * forces.roll;
-                const double u3 = b * wparams.rho * forces.pitch;
-                const double u4 = vparams.d * wparams.rho * forces.yaw;
-
-                // -----------------------------------------------------------
-
+                // Useful abbreviations
+                const auto m = vparams.m;
+                const auto l = vparams.l;
+                const auto rho = wparams.rho;
                 const auto cphi = cos(dyn.state_.phi);
                 const auto cnphi = cos(-dyn.state_.phi);
                 const auto snphi = sin(-dyn.state_.phi);
@@ -196,17 +177,35 @@ namespace hf {
                 const auto stheta = sin(dyn.state_.theta);
                 const auto cpsi = cos(dyn.state_.psi);
                 const auto spsi = sin(dyn.state_.psi);
-
-                const auto I = vparams.I;
-                const auto l = vparams.l;
-                const auto m = vparams.m;
-
                 const auto s = dyn.state_;
                 const auto ds = dyn.dstate_;
 
-                const auto ddz = -wparams.g + (cphi * ctheta) / m * u1;
+                // Estimate body inertia I [kg*m^2] and drag factor d
+                // [T=d*omega^2] from vehicle mass
+                const auto I = m * 4.55e-3;
+                const auto d = m * 9.09e-8;
+
+                // Solve for B (propeller thrust coefficient) using known
+                // vehicle constants and assumption that vehicle hovers
+                // at 50% throttle
+                const auto b = m * wparams.g /
+                    (vparams.n * rho * GetMotorThrust(vparams, 0.5));
+
+                // Scale forces by air density
+                const auto newforces = Axes::Scale(forces, rho);
+
+                // Equation 6 from Bouabdallah et al 2004
+                const double u1 = b * newforces.thrust;
+                const double u2 = b * newforces.roll;
+                const double u3 = b * newforces.pitch;
+                const double u4 = d * newforces.yaw;
 
                 // Equation 12 line 6 for dz/dt in inertial (earth) frame
+                const auto ddz = -wparams.g + (cphi * ctheta) * u1 / m;
+
+                // We're airborne once net dz/dt exceeds 0; no longer
+                // if vertical velocity is negative and altitude is no longer
+                // positive
                 const auto airborne =
                     ddz > 0 ? true :
                     dyn.airborne_ && s.dz < 0 && s.z <= 0 ? false :
@@ -233,19 +232,20 @@ namespace hf {
                     // Equation 12
                     State(
                             s.dx,
-                            (cnphi*stheta*cpsi + snphi*spsi) * u1 / m,
+                            (cnphi*stheta*cpsi + snphi*spsi) * u1/m ,
                             s.dy,
-                            (cnphi*stheta*spsi - snphi*cpsi) * u1 / m,
+                            (cnphi*stheta*spsi - snphi*cpsi) * u1/m,
                             s.dz,
                             ddz,
                             s.dphi,
-                            l / I * u2, 
+                            l / I * u2,
                             s.dtheta,
                             l / I * u3,
                             s.dpsi,
                             -l / I * u4);
 
-                return dyn.airborne_ && !airborne ? // just landed ?
+                // Just landed?
+                return dyn.airborne_ && !airborne ?
 
                     // yes: reset dynamics, keeping current pose
                     Dynamics(Pose(s.x, s.y, s.z, s.phi, s.theta, s.psi)) :
@@ -259,7 +259,9 @@ namespace hf {
                     const VehicleParams & vparams,
                     const float motor) -> float
             {
-                return RpmToOmegaSquared(GetMotorRpm(vparams, motor));
+                const auto rpm = motor * vparams.vbat * vparams.kv;
+                const auto omega = rpm * 2 * M_PI / 60;
+                return omega * omega;
             }
 
             static State GetState(const Dynamics & d)
@@ -282,18 +284,6 @@ namespace hf {
             {
                 const auto twopi = 2 * M_PI;
                 return psi + (psi > twopi ? -twopi : psi < -twopi ? twopi : 0);
-            }
-
-            static auto GetMotorRpm(
-                    const VehicleParams vparams, const double motor) -> float
-            {
-                return motor * vparams.vbat * vparams.kv;
-            }
-
-            static auto RpmToOmegaSquared(const double rpm) -> double
-            {
-                const auto omega = rpm * 2 * M_PI / 60;
-                return omega * omega;
             }
 
     }; // class Dynamics

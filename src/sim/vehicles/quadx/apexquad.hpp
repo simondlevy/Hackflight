@@ -14,15 +14,12 @@
  * along with this program. If not, see <http:--www.gnu.org/licenses/>.
  */
 
-
 #pragma once
 
 // Main hackflight
 #include <datatypes.hpp>
 #include <mixers/quadx.hpp>
-
-// Sim
-#include <vehicles/quadx.hpp>
+#include <sim/vehicles/quadx.hpp>
 
 namespace hf {
 
@@ -33,24 +30,19 @@ namespace hf {
             static constexpr Dynamics::VehicleParams kVehicleParams = {
 
                 // Crucial values
-                7.4,      // battery voltage
-                4,        // number of motors
-                7000,     // motor kV
-                9.0e-2,   // mass [kg]
-                5.0e-2,   // arm length L [m]
-
-                // Reverse-engineered
-                4.1e-7,   // I [kg*m^2] for pitch, roll, yaw
-                9.75e-12, // drag coefficient D [T=d*w^2] for yaw
+                7.4,   // battery voltage
+                4,     // number of motors
+                7000,  // motor kV
+                0.09,  // mass [kg]
+                0.05,  // arm length [m]
 
                 // For display
-                0.014,   // leg height [m]
+                0.014  // leg height [m]
             };
 
-            static auto Run(const Setpoint & setpoint) -> Setpoint
+            static auto Run(const Axes & setpoint) -> Axes
             {
                 return QuadX::Run(kVehicleParams, setpoint);
-
             }
 
     }; // class ApexQuad
