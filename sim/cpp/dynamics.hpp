@@ -133,7 +133,6 @@ namespace hf {
 
                 // These should be estimated to get realistic behavior
                 double I;  // body inertia [kg*m^2]  for roll, pitch
-                double d;  // drag coefficient [T=d*w^2] for yaw
 
                 // This is useful for display only
                 double leg_height; // m
@@ -174,7 +173,7 @@ namespace hf {
                 const auto I = vparams.I;
                 const auto l = vparams.l;
                 const auto m = vparams.m;
-                const auto d = vparams.d;
+                const auto d = 2e-5 * I; // drag coefficient [T=d*w^2] for yaw
                 const auto rho = wparams.rho;
 
                 // Solve for B (propeller thrust coefficient) using known
