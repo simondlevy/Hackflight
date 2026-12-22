@@ -166,26 +166,11 @@ namespace hf {
                     const Axes & forces,
                     const WorldParams wparams = { 9.807, 1.225 }) -> Dynamics
             {
+                // Useful abbreviations --------------------------------------
+
                 const auto m = vparams.m;
                 const auto l = vparams.l;
                 const auto rho = wparams.rho;
-
-                // Estimate body inertia I [kg*m^2] and drag factor d
-                // [T=d*omega^2] from vehicle mass
-                const auto I = m * 4.55e-3;
-                const auto d = m * 9.09e-8;
-
-                // Solve for B (propeller thrust coefficient) using known
-                // vehicle constants and assumption that vehicle hovers
-                // at 50% throttle
-                const auto b = m * wparams.g /
-                    (vparams.n * rho * GetMotorThrust(vparams, 0.5));
-
-                // Equation 6 from Bouabdallah et al 2004 ---------------------
-
-                const double u1 = b * rho * forces.thrust / m;
-
-                // -----------------------------------------------------------
 
                 const auto cphi = cos(dyn.state_.phi);
                 const auto cnphi = cos(-dyn.state_.phi);
@@ -198,9 +183,29 @@ namespace hf {
                 const auto s = dyn.state_;
                 const auto ds = dyn.dstate_;
 
-                const auto ddz = -wparams.g + (cphi * ctheta) * u1;
+                // Estimate body inertia I [kg*m^2] and drag factor d --------
+                // [T=d*omega^2] from vehicle mass
+                const auto I = m * 4.55e-3;
+                const auto d = m * 9.09e-8;
+
+                // Solve for B (propeller thrust coefficient) using known
+                // vehicle constants and assumption that vehicle hovers
+                // at 50% throttle
+                const auto b = m * wparams.g /
+                    (vparams.n * rho * GetMotorThrust(vparams, 0.5));
+
+                // Equation 6 from Bouabdallah et al 2004 ---------------------
+                const double u1 = b * rho * forces.thrust;
+                const double u2 = b * rho * forces.roll;
+                const double u3 = b * rho * forces.pitch;
+                const double u4 = d * rho * forces.yaw;
 
                 // Equation 12 line 6 for dz/dt in inertial (earth) frame
+                const auto ddz = -wparams.g + (cphi * ctheta) * u1 / m;
+
+                // We're airborne once net dz/dt exceeds 0; no longer
+                // if vertical velocity is negative and altitude is no longer
+                // positive
                 const auto airborne =
                     ddz > 0 ? true :
                     dyn.airborne_ && s.dz < 0 && s.z <= 0 ? false :
@@ -227,17 +232,17 @@ namespace hf {
                     // Equation 12
                     State(
                             s.dx,
-                            (cnphi*stheta*cpsi + snphi*spsi) * u1,
+                            (cnphi*stheta*cpsi + snphi*spsi) * u1/m ,
                             s.dy,
-                            (cnphi*stheta*spsi - snphi*cpsi) * u1,
+                            (cnphi*stheta*spsi - snphi*cpsi) * u1/m,
                             s.dz,
                             ddz,
                             s.dphi,
-                            l / I * b * rho * forces.roll,  // U2
+                            l / I * u2,
                             s.dtheta,
-                            l / I * b * rho * forces.pitch, // U3
+                            l / I * u3,
                             s.dpsi,
-                            -l / I * d * rho * forces.yaw); // U4
+                            -l / I * u4);
 
                 return dyn.airborne_ && !airborne ? // just landed ?
 
