@@ -174,10 +174,8 @@ namespace hf {
                 // Solve for B (propeller thrust coefficient) using known
                 // vehicle constants and assumption that vehicle hovers
                 // at 50% throttle
-                const auto rpm = GetMotorRpm(vparams, 0.5); 
-                const auto omega2 = RpmToOmegaSquared(rpm);
                 const auto b = vparams.m * wparams.g /
-                    (vparams.n * wparams.rho * omega2);
+                    (vparams.n * wparams.rho * GetMotorThrust(vparams, 0.5));
 
                 const auto I = vparams.I;
                 const auto l = vparams.l;
@@ -255,7 +253,9 @@ namespace hf {
                     const VehicleParams & vparams,
                     const float motor) -> float
             {
-                return RpmToOmegaSquared(GetMotorRpm(vparams, motor));
+                const auto rpm = motor * vparams.vbat * vparams.kv;
+                const auto omega = rpm * 2 * M_PI / 60;
+                return omega * omega;
             }
 
             static State GetState(const Dynamics & d)
@@ -278,18 +278,6 @@ namespace hf {
             {
                 const auto twopi = 2 * M_PI;
                 return psi + (psi > twopi ? -twopi : psi < -twopi ? twopi : 0);
-            }
-
-            static auto GetMotorRpm(
-                    const VehicleParams vparams, const double motor) -> float
-            {
-                return motor * vparams.vbat * vparams.kv;
-            }
-
-            static auto RpmToOmegaSquared(const double rpm) -> double
-            {
-                const auto omega = rpm * 2 * M_PI / 60;
-                return omega * omega;
             }
 
     }; // class Dynamics
