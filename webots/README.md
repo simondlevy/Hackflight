@@ -16,7 +16,7 @@ on your computer.
 3. From the hackflight main directory, do the following:
 
 ```
-cd sim/webots/plugins/physics/simple
+cd webots/plugins/physics/simple
 make
 cd ../../../controllers/controller
 make
