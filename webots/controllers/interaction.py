@@ -68,7 +68,7 @@ class Interaction:
 
         self.cmdinfo = self.MODE_ARMED, 0, 0, 0, 0
 
-        self._makeSlider()
+        self._makeWindSpeedControl()
 
 
     def startMotorClockwise(self, name):
@@ -87,7 +87,7 @@ class Interaction:
         if self.comms.step(self.cmdinfo) == -1:
             return False
 
-        self._updateSlider()
+        self._updateWindSpeedControl()
 
         return True
 
@@ -193,37 +193,34 @@ class Interaction:
     def _useKeyboard(self):
         return self.joystick_method is None
 
-    def _makeSlider(self):
+    def _makeWindSpeedControl(self):
 
         self.tkroot = tk.Tk()
-        self.tkroot.title("Frame with Slider")
-        self.tkroot.geometry("350x180")
+        self.tkroot.title('Wind Speed [kph]')
+        self.tkroot.geometry('350x180')
 
-        # 2. Create a Frame with a visible border and padding
-        slider_frame = tk.Frame(self.tkroot, bd=2, relief="groove", padx=20, pady=15)
-        slider_frame.pack(pady=25, padx=20, fill="x")
+        frame = tk.Frame(self.tkroot, bd=2, relief='groove', padx=20, pady=15)
+        frame.pack(pady=25, padx=20, fill='x')
 
-        # 3. Add a label inside the frame
-        value_label = tk.Label(slider_frame,
-                text="Current Value: 50", font=("Arial", 11))
+        self._makeSlider(frame, 'North', self._onNorthSliderChange)
+
+    def _makeSlider(self, frame, name, callback):
+
+        value_label = tk.Label(frame, text=name, font=('Arial', 11))
         value_label.pack(pady=(0, 10))
 
-        # 4. Add the slider (Scale) inside the frame
-        slider = tk.Scale(
-            slider_frame,
-            from_=0,
-            to=100,
-            orient="horizontal",
-            command=self._on_slider_change
-        )
-        slider.set(50)  # Set initial value
-        slider.pack(fill="x")
+        slider = tk.Scale(frame, from_=-100, to=100, orient='horizontal',
+                          command=callback)
+        slider.set(0)  
+        slider.pack(fill='x')
 
-    def _updateSlider(self):
+        return slider
+
+    def _updateWindSpeedControl(self):
         self.tkroot.update_idletasks()
         self.tkroot.update()
 
-    def _on_slider_change(self, value):
-        print(value)
+    def _onNorthSliderChange(self, value):
+        print('north=', value)
 
 
