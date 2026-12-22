@@ -30,6 +30,8 @@ class Interaction:
     MODE_HOVER = 2
     MODE_AUTO = 3
 
+    MAX_WIND_SPEED_KPH = 20
+
     def __init__(self):
 
         self.joystick_method_map = {
@@ -69,7 +71,7 @@ class Interaction:
         self.cmdinfo = self.MODE_ARMED, 0, 0, 0, 0
 
         self._makeWindSpeedControl()
-
+        self._wind_speed = {'N': 0, 'E': 0}
 
     def startMotorClockwise(self, name):
         self.comms.startMotorClockwise(name)
@@ -196,7 +198,7 @@ class Interaction:
     def _makeWindSpeedControl(self):
 
         self.tkroot = tk.Tk()
-        self.tkroot.title('Wind Speed [kph]')
+        self.tkroot.title('Wind Speed [km/h]')
         self.tkroot.geometry('400x270')
 
         frame = tk.Frame(self.tkroot, bd=2, relief='groove', padx=20, pady=15)
@@ -210,7 +212,10 @@ class Interaction:
         frame = tk.Frame(root, bd=2, relief='groove', padx=20, pady=15)
         frame.pack(pady=10, padx=20, fill='x')
 
-        slider = tk.Scale(frame, from_=-100, to=100, orient='horizontal',
+        slider = tk.Scale(frame,
+                          from_=-self.MAX_WIND_SPEED_KPH,
+                          to=+self.MAX_WIND_SPEED_KPH,
+                          orient='horizontal',
                           command=callback)
         slider.set(0)  
         slider.pack(fill='x')
@@ -225,9 +230,9 @@ class Interaction:
         self.tkroot.update()
 
     def _onNorthSliderChange(self, value):
-        print('north=', value)
+        self._wind_speed['N'] = value
 
     def _onEastSliderChange(self, value):
-        print('east=', value)
+        self._wind_speed['E'] = value
 
 
