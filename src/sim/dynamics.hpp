@@ -194,11 +194,14 @@ namespace hf {
                 const auto b = m * wparams.g /
                     (vparams.n * rho * GetMotorThrust(vparams, 0.5));
 
+                // Scale forces by air density
+                const auto newforces = Axes::Scale(forces, rho);
+
                 // Equation 6 from Bouabdallah et al 2004 ---------------------
-                const double u1 = b * rho * forces.thrust;
-                const double u2 = b * rho * forces.roll;
-                const double u3 = b * rho * forces.pitch;
-                const double u4 = d * rho * forces.yaw;
+                const double u1 = b * newforces.thrust;
+                const double u2 = b * newforces.roll;
+                const double u3 = b * newforces.pitch;
+                const double u4 = d * newforces.yaw;
 
                 // Equation 12 line 6 for dz/dt in inertial (earth) frame
                 const auto ddz = -wparams.g + (cphi * ctheta) * u1 / m;

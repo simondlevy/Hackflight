@@ -90,5 +90,14 @@ namespace hf {
                 : thrust(t), roll(r), pitch(p), yaw(y) {}
 
             Axes& operator=(const Axes& other) = default;
+
+            static auto Scale(const Axes & a, const float s) -> Axes
+            {
+                return Axes(
+                        a.thrust * s, 
+                        a.roll * s, 
+                        a.pitch * s, 
+                        a.yaw * s);
+            }
     };
 }
