@@ -17,8 +17,6 @@
 '''
 
 import tkinter as tk
-from tkinter import ttk
-from time import sleep
 
 from comms import Comms
 
@@ -217,7 +215,7 @@ class Interaction:
                           to=+self.MAX_WIND_SPEED_KPH,
                           orient='horizontal',
                           command=callback)
-        slider.set(0)  
+        slider.set(0)
         slider.pack(fill='x')
 
         label = tk.Label(frame, text=name, font=('Arial', 11))
@@ -234,5 +232,3 @@ class Interaction:
 
     def _onEastSliderChange(self, value):
         self._wind_speed['E'] = value
-
-
