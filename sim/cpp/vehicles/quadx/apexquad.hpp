@@ -37,10 +37,10 @@ namespace hf {
                 4,     // number of motors
                 7000,  // motor kV
                 0.09,  // mass [kg]
-                0.05,  // arm length L [m]
+                0.05,  // arm length [m]
 
                 // For display
-                0.014, // leg height [m]
+                0.014  // leg height [m]
             };
 
             static auto Run(const Axes & setpoint) -> Axes
