@@ -46,10 +46,14 @@ namespace hf {
                 mixer_ = hf::QuadXMixer::Run(new_setpoint);
 
                 // Turn motors spins into individual motor thrusts
-                const auto o_rr_cw  = GetMotorThrust(vparams, mixer_.rr_cw);
-                const auto o_rf_ccw = GetMotorThrust(vparams, mixer_.rf_ccw);
-                const auto o_lr_ccw = GetMotorThrust(vparams, mixer_.lr_ccw);
-                const auto o_lr_cw  = GetMotorThrust(vparams, mixer_.lf_cw);
+                const auto o_rr_cw  = Dynamics::GetMotorThrust(
+                        vparams, mixer_.rr_cw);
+                const auto o_rf_ccw = Dynamics::GetMotorThrust(
+                        vparams, mixer_.rf_ccw);
+                const auto o_lr_ccw = Dynamics::GetMotorThrust(
+                        vparams, mixer_.lr_ccw);
+                const auto o_lr_cw  = Dynamics::GetMotorThrust(
+                        vparams, mixer_.lf_cw);
 
                 // Return forces along each axis (thrust, roll, pitch, yaw)
                 return Setpoint(
@@ -57,17 +61,6 @@ namespace hf {
                         -o_rr_cw - o_rf_ccw + o_lr_ccw + o_lr_cw,
                          o_rr_cw - o_rf_ccw + o_lr_ccw - o_lr_cw,
                          o_rr_cw - o_rf_ccw - o_lr_ccw + o_lr_cw);
-            }
-
-        private:
-
-            static auto GetMotorThrust(
-                    const Dynamics::VehicleParams & vparams,
-                    const float motor) -> float
-            {
-                const auto rpm = Dynamics::GetMotorRpm(vparams, motor);
-
-                return Dynamics::RpmToOmegaSquared(rpm);
             }
 
     }; // class QuadX

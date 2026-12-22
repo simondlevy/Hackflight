@@ -255,16 +255,11 @@ namespace hf {
 
             } // update
 
-            static auto GetMotorRpm(
-                    const VehicleParams vparams, const double motor) -> float
+            static auto GetMotorThrust(
+                    const VehicleParams & vparams,
+                    const float motor) -> float
             {
-                return motor * vparams.vbat * vparams.kv;
-            }
-
-            static auto RpmToOmegaSquared(const double rpm) -> double
-            {
-                const auto omega = rpm * 2 * M_PI / 60;
-                return omega * omega;
+                return RpmToOmegaSquared(GetMotorRpm(vparams, motor));
             }
 
             static State GetState(const Dynamics & d)
@@ -287,6 +282,18 @@ namespace hf {
             {
                 const auto twopi = 2 * M_PI;
                 return psi + (psi > twopi ? -twopi : psi < -twopi ? twopi : 0);
+            }
+
+            static auto GetMotorRpm(
+                    const VehicleParams vparams, const double motor) -> float
+            {
+                return motor * vparams.vbat * vparams.kv;
+            }
+
+            static auto RpmToOmegaSquared(const double rpm) -> double
+            {
+                const auto omega = rpm * 2 * M_PI / 60;
+                return omega * omega;
             }
 
     }; // class Dynamics
