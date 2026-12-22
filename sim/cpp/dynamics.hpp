@@ -126,7 +126,8 @@ namespace hf {
 
                 // These can be determined directly
                 double vbat; // volts
-                double kv;   // RPMS per volt
+                uint8_t n;   // number of motors
+                double kv;   // motor RPMS per volt
                 double m;    // mass [kg]
                 double l;    // arm length [m]
 
@@ -172,12 +173,12 @@ namespace hf {
                     const WorldParams wparams = { 9.807, 1.225 }) -> Dynamics
             {
                 // Solve for B (propeller thrust coefficient) using known
-                // vehicle constants
-                const auto omega =
-                    2 * M_PI * 0.5 * vparams.vbat * vparams.kv / 60;
-                const auto omega2 = omega * omega;
-                const auto b =
-                    vparams.m * wparams.g / (4 * wparams.rho * omega2);
+                // vehicle constants and assumption that vehicle hovers
+                // at 50% throttle
+                const auto rpm = GetThrustRpm(vparams, 0.5); 
+                const auto omega2 = RpmToOmegaSquared(rpm);
+                const auto b = vparams.m * wparams.g /
+                    (vparams.n * wparams.rho * omega2);
 
                 // Equation 6 from Bouabdallah et al 2004 ---------------------
 
@@ -263,7 +264,6 @@ namespace hf {
             static auto RpmToOmegaSquared(const double rpm) -> double
             {
                 const auto omega = rpm * 2 * M_PI / 60;
-
                 return omega * omega;
             }
 

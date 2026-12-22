@@ -34,10 +34,12 @@ namespace hf {
 
                 // Crucial values
                 7.4,      // battery voltage
+                4,        // number of motors
                 7000,     // motor kV
                 9.0e-2,   // mass [kg]
                 5.0e-2,   // arm length L [m]
 
+                // Reverse-engineered
                 4.1e-7,  // I [kg*m^2] for pitch, roll, yaw
                 3.9e-11, // drag coefficient D [T=d*w^2] for yaw
 
