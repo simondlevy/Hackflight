@@ -141,7 +141,6 @@ namespace hf {
              */
             typedef struct {
 
-                // These can be measured directly
                 double g;   // gravitational constant [m/s/s]
                 double rho; // air density [kg/m^3]
 
