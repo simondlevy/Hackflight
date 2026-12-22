@@ -170,10 +170,12 @@ namespace hf {
                     const Axes & forces,
                     const WorldParams wparams = { 9.807, 1.225 }) -> Dynamics
             {
-                const auto I = vparams.I;
-                const auto l = vparams.l;
                 const auto m = vparams.m;
+                const auto l = vparams.l;
+
+                const auto I = m / 220; // vparams.I;
                 const auto d = 2e-5 * I; // drag coefficient [T=d*w^2] for yaw
+
                 const auto rho = wparams.rho;
 
                 // Solve for B (propeller thrust coefficient) using known
