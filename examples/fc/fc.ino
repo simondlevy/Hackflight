@@ -122,8 +122,8 @@ static constexpr Bmi088Accel::Range kAccelRange = Bmi088Accel::RANGE_24G;
 
 // The SDO pin should either be pulled low for the 0x18/0x68
 // addresses, high for 0x19/0x69
-static Bmi088Accel accel_ = Bmi088Accel(Wire1, 0x18);
-static Bmi088Gyro gyro_ = Bmi088Gyro(Wire1, 0x68);
+static Bmi088Accel accel_ = Bmi088Accel(Wire, 0x18);
+static Bmi088Gyro gyro_ = Bmi088Gyro(Wire, 0x68);
 
 static auto ImuOkay(const int status) -> bool
 {
@@ -233,8 +233,8 @@ static void SendTelemetry(const hf::FlightController & fc)
 
 static hf::QuadXMixer mixer_;
 
-static std::vector<uint8_t> kMotorPins = {23, 0, 8, 7};
-//static std::vector<uint8_t> kMotorPins = {4, 5, 2, 3};
+//static std::vector<uint8_t> kMotorPins = {23, 0, 8, 7};
+static std::vector<uint8_t> kMotorPins = {4, 5, 2, 3};
 
 DshotTeensy4 motors_ = DshotTeensy4(kMotorPins);
 
