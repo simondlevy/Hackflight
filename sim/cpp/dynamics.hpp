@@ -179,9 +179,13 @@ namespace hf {
                 const auto b = vparams.m * wparams.g /
                     (vparams.n * wparams.rho * omega2);
 
+                const auto I = vparams.I;
+                const auto l = vparams.l;
+                const auto m = vparams.m;
+
                 // Equation 6 from Bouabdallah et al 2004 ---------------------
 
-                const double u1 = b * wparams.rho * forces.thrust;
+                const double u1 = b * wparams.rho * forces.thrust / m;
 
                 // -----------------------------------------------------------
 
@@ -193,14 +197,10 @@ namespace hf {
                 const auto cpsi = cos(dyn.state_.psi);
                 const auto spsi = sin(dyn.state_.psi);
 
-                const auto I = vparams.I;
-                const auto l = vparams.l;
-                const auto m = vparams.m;
-
                 const auto s = dyn.state_;
                 const auto ds = dyn.dstate_;
 
-                const auto ddz = -wparams.g + (cphi * ctheta) / m * u1;
+                const auto ddz = -wparams.g + (cphi * ctheta) * u1;
 
                 // Equation 12 line 6 for dz/dt in inertial (earth) frame
                 const auto airborne =
@@ -229,9 +229,9 @@ namespace hf {
                     // Equation 12
                     State(
                             s.dx,
-                            (cnphi*stheta*cpsi + snphi*spsi) * u1 / m,
+                            (cnphi*stheta*cpsi + snphi*spsi) * u1,
                             s.dy,
-                            (cnphi*stheta*spsi - snphi*cpsi) * u1 / m,
+                            (cnphi*stheta*spsi - snphi*cpsi) * u1,
                             s.dz,
                             ddz,
                             s.dphi,
