@@ -32,30 +32,42 @@ namespace hf {
                     const Dynamics::VehicleParams vparams,
                     const Setpoint & setpoint) -> Setpoint
             {
+                static QuadXMixer mixer_;
 
-                // Scale up new setpoint to RPMs
-                const Setpoint setpoint_rpms = {
-                    Dynamics::GetThrustRpm(vparams, setpoint.thrust),
-                    Dynamics::kRollPitchYawScale * setpoint.roll,
-                    Dynamics::kRollPitchYawScale * setpoint.pitch,
-                    Dynamics::kRollPitchYawScale * setpoint.yaw
+                // XXX can we put roll, pitch scaledown into vehicle params?
+                const Setpoint new_setpoint = {
+                    setpoint.thrust,
+                    setpoint.roll / 1000,
+                    setpoint.pitch / 1000,
+                    setpoint.yaw
                 };
 
-                static QuadXMixer mixer_;
-                mixer_ = hf::QuadXMixer::Run(setpoint_rpms);
+                // Run mixer on setpoint to get motor spins
+                mixer_ = hf::QuadXMixer::Run(new_setpoint);
 
-                // Equation 6 from Bouabdallah et al 2004 ---------------------
+                // Turn motors spins into individual motor thrusts
+                const auto o_rr_cw  = GetMotorThrust(vparams, mixer_.rr_cw);
+                const auto o_rf_ccw = GetMotorThrust(vparams, mixer_.rf_ccw);
+                const auto o_lr_ccw = GetMotorThrust(vparams, mixer_.lr_ccw);
+                const auto o_lr_cw  = GetMotorThrust(vparams, mixer_.lf_cw);
 
-                const auto o_rr_cw  = Dynamics::RpmToOmegaSquared(mixer_.rr_cw);
-                const auto o_rf_ccw = Dynamics::RpmToOmegaSquared(mixer_.rf_ccw);
-                const auto o_lr_ccw = Dynamics::RpmToOmegaSquared(mixer_.lr_ccw);
-                const auto o_lr_cw  = Dynamics::RpmToOmegaSquared(mixer_.lf_cw);
-
+                // Return forces along each axis (thrust, roll, pitch, yaw)
                 return Setpoint(
                          o_rr_cw + o_rf_ccw + o_lr_ccw + o_lr_cw,
                         -o_rr_cw - o_rf_ccw + o_lr_ccw + o_lr_cw,
                          o_rr_cw - o_rf_ccw + o_lr_ccw - o_lr_cw,
                          o_rr_cw - o_rf_ccw - o_lr_ccw + o_lr_cw);
+            }
+
+        private:
+
+            static auto GetMotorThrust(
+                    const Dynamics::VehicleParams & vparams,
+                    const float motor) -> float
+            {
+                const auto rpm = Dynamics::GetMotorRpm(vparams, motor);
+
+                return Dynamics::RpmToOmegaSquared(rpm);
             }
 
     }; // class QuadX

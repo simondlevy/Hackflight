@@ -40,8 +40,8 @@ namespace hf {
                 5.0e-2,   // arm length L [m]
 
                 // Reverse-engineered
-                4.1e-7,  // I [kg*m^2] for pitch, roll, yaw
-                3.9e-11, // drag coefficient D [T=d*w^2] for yaw
+                4.1e-7,   // I [kg*m^2] for pitch, roll, yaw
+                9.75e-12, // drag coefficient D [T=d*w^2] for yaw
 
                 // For display
                 0.014,   // leg height [m]

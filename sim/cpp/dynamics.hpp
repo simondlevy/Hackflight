@@ -175,7 +175,7 @@ namespace hf {
                 // Solve for B (propeller thrust coefficient) using known
                 // vehicle constants and assumption that vehicle hovers
                 // at 50% throttle
-                const auto rpm = GetThrustRpm(vparams, 0.5); 
+                const auto rpm = GetMotorRpm(vparams, 0.5); 
                 const auto omega2 = RpmToOmegaSquared(rpm);
                 const auto b = vparams.m * wparams.g /
                     (vparams.n * wparams.rho * omega2);
@@ -255,7 +255,7 @@ namespace hf {
 
             } // update
 
-            static auto GetThrustRpm(
+            static auto GetMotorRpm(
                     const VehicleParams vparams, const double motor) -> float
             {
                 return motor * vparams.vbat * vparams.kv;
