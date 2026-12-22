@@ -124,17 +124,14 @@ namespace hf {
              */
             typedef struct {
 
-                // These can be determined directly
+                // Crucial values
                 double vbat; // volts
                 uint8_t n;   // number of motors
                 double kv;   // motor RPMS per volt
                 double m;    // mass [kg]
                 double l;    // arm length [m]
 
-                // These should be estimated to get realistic behavior
-                double I;  // body inertia [kg*m^2]  for roll, pitch
-
-                // This is useful for display only
+                // Needed for display only
                 double leg_height; // m
 
             } VehicleParams; 
@@ -172,16 +169,17 @@ namespace hf {
             {
                 const auto m = vparams.m;
                 const auto l = vparams.l;
-
-                const auto I = m / 220; // vparams.I;
-                const auto d = 2e-5 * I; // drag coefficient [T=d*w^2] for yaw
-
                 const auto rho = wparams.rho;
+
+                // Compute body inertia I [kg*m^2] and drag factor d
+                // [T=d*omega^2] using vehicle mass
+                const auto I = m * 4.55e-3;
+                const auto d = m * 9.09e-8;
 
                 // Solve for B (propeller thrust coefficient) using known
                 // vehicle constants and assumption that vehicle hovers
                 // at 50% throttle
-                const auto b = vparams.m * wparams.g /
+                const auto b = m * wparams.g /
                     (vparams.n * rho * GetMotorThrust(vparams, 0.5));
 
                 // Equation 6 from Bouabdallah et al 2004 ---------------------

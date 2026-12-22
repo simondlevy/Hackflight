@@ -33,17 +33,14 @@ namespace hf {
             static constexpr Dynamics::VehicleParams kVehicleParams = {
 
                 // Crucial values
-                7.4,      // battery voltage
-                4,        // number of motors
-                7000,     // motor kV
-                9.0e-2,   // mass [kg]
-                5.0e-2,   // arm length L [m]
-
-                // Reverse-engineered
-                4.1e-4,   // I [kg*m^2] for pitch, roll, yaw
+                7.4,   // battery voltage
+                4,     // number of motors
+                7000,  // motor kV
+                0.09,  // mass [kg]
+                0.05,  // arm length L [m]
 
                 // For display
-                0.014,    // leg height [m]
+                0.014, // leg height [m]
             };
 
             static auto Run(const Axes & setpoint) -> Axes
