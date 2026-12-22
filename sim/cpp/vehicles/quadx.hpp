@@ -34,16 +34,8 @@ namespace hf {
             {
                 static QuadXMixer mixer_;
 
-                // XXX can we put roll, pitch scaledown into vehicle params?
-                const Axes new_setpoint = {
-                    setpoint.thrust,
-                    setpoint.roll,
-                    setpoint.pitch,
-                    setpoint.yaw
-                };
-
                 // Run mixer on setpoint to get motor spins
-                mixer_ = hf::QuadXMixer::Run(new_setpoint);
+                mixer_ = hf::QuadXMixer::Run(setpoint);
 
                 // Turn motors spins into individual motor thrusts
                 const auto o_rr_cw  = Dynamics::GetMotorThrust(

@@ -49,8 +49,6 @@ namespace hf {
 
             static auto Run(const Axes & setpoint) -> Axes
             {
-                printf("roll=%+f\n", setpoint.roll);
-
                 return QuadX::Run(kVehicleParams, setpoint);
             }
 
