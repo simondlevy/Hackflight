@@ -56,7 +56,7 @@ namespace hf {
             static auto Step(
                     const Simulator & sim,
                     const Mode mode,
-                    const Setpoint & cmd_setpoint,
+                    const Axes & cmd_setpoint,
                     Dynamics::EffectorFun effector_fun,
                     const Dynamics::VehicleParams & vehicle_params,
                     const PidController::ControlLevel
@@ -133,7 +133,7 @@ namespace hf {
             static void Report(
                     const Mode mode,
                     const PidController::ControlLevel control_level,
-                    const Setpoint & setpoint)
+                    const Axes & setpoint)
             {
                 std::string mode_names[5] = {
                     "IDLE",

@@ -52,7 +52,7 @@ static int readRangefinder(
 static auto getSetpoint(
         const int distance_forward_mm,
         const int distance_backward_mm,
-        const float dydt) -> hf::Setpoint
+        const float dydt) -> hf::Axes
 {
     const auto diff = distance_forward_mm - distance_backward_mm;
 
@@ -69,7 +69,7 @@ static auto getSetpoint(
         // Otherwise, continue in same direction
         dydt > 0 ? -1 : +1;
 
-    return hf::Setpoint(0, 0, direction * kSpeed, 0);
+    return hf::Axes(0, 0, direction * kSpeed, 0);
 }
 
 // Returns false on collision, true otherwise

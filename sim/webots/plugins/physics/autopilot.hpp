@@ -86,7 +86,7 @@ class AutopilotHelper {
         }
 
         auto GetPose(const hf::Mode mode,
-                const hf::Setpoint & setpoint) -> simsens::Pose
+                const hf::Axes & setpoint) -> simsens::Pose
         {
             const auto vparams = hf::ApexQuad::kVehicleParams;
 

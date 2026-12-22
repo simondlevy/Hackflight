@@ -151,7 +151,7 @@ namespace hf {
 
             } WorldParams; 
 
-            typedef Setpoint (*EffectorFun)(const Setpoint & setpoint);
+            typedef Axes (*EffectorFun)(const Axes & setpoint);
 
 
             Dynamics() = default;
@@ -169,7 +169,7 @@ namespace hf {
                     const Dynamics & dyn,
                     const VehicleParams & vparams,
                     const float dt,
-                    const Setpoint & forces,
+                    const Axes & forces,
                     const WorldParams wparams = { 9.807, 1.225 }) -> Dynamics
             {
                 // Solve for B (propeller thrust coefficient) using known

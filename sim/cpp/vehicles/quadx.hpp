@@ -30,12 +30,12 @@ namespace hf {
 
             static auto Run(
                     const Dynamics::VehicleParams vparams,
-                    const Setpoint & setpoint) -> Setpoint
+                    const Axes & setpoint) -> Axes
             {
                 static QuadXMixer mixer_;
 
                 // XXX can we put roll, pitch scaledown into vehicle params?
-                const Setpoint new_setpoint = {
+                const Axes new_setpoint = {
                     setpoint.thrust,
                     setpoint.roll / 1000,
                     setpoint.pitch / 1000,
@@ -56,7 +56,7 @@ namespace hf {
                         vparams, mixer_.lf_cw);
 
                 // Return forces along each axis (thrust, roll, pitch, yaw)
-                return Setpoint(
+                return Axes(
                          o_rr_cw + o_rf_ccw + o_lr_ccw + o_lr_cw,
                         -o_rr_cw - o_rf_ccw + o_lr_ccw + o_lr_cw,
                          o_rr_cw - o_rf_ccw + o_lr_ccw - o_lr_cw,

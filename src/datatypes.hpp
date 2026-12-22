@@ -74,7 +74,7 @@ namespace hf {
 
     } Mode;
 
-    class Setpoint {
+    class Axes {
 
         public:
 
@@ -83,12 +83,12 @@ namespace hf {
             float pitch;   // positive nose down
             float yaw;     // positive nose right
 
-            Setpoint() = default;
+            Axes() = default;
 
-            Setpoint
+            Axes
                 (const float t, const float r, const float p, const float y) 
                 : thrust(t), roll(r), pitch(p), yaw(y) {}
 
-            Setpoint& operator=(const Setpoint& other) = default;
+            Axes& operator=(const Axes& other) = default;
     };
 }
