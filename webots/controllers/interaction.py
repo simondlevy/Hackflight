@@ -66,10 +66,10 @@ class Interaction:
 
         self.buttons_down = {'hover': False, 'auto': False}
 
-        self.cmdinfo = self.MODE_ARMED, 0, 0, 0, 0
+        self.cmdinfo = self.MODE_ARMED, 0, 0, 0, 0, 0, 0
 
         self._makeWindSpeedControl()
-        self._wind_speed = {'N': 0, 'E': 0}
+        self._wind_speed = [0, 0]
 
     def startMotorClockwise(self, name):
         self.comms.startMotorClockwise(name)
@@ -79,10 +79,12 @@ class Interaction:
 
     def step(self):
 
-        self.cmdinfo = (self._getCommandInfoFromKeyboard(
+        stickvals = (self._getCommandInfoFromKeyboard(
            self.keyboard, self.buttons_down)
                    if self._useKeyboard()
                    else self.joystick_method(self.joystick, self.buttons_down))
+
+        self.cmdinfo = (*stickvals, *self._wind_speed)
 
         if self.comms.step(self.cmdinfo) == -1:
             return False
@@ -93,6 +95,8 @@ class Interaction:
 
     def getYawCommand(self):
         return self.cmdinfo[4]
+
+    # ------------------------------------------------------------------------
 
     def _printKeyboardInstructions(self):
         print('Using keyboard instead:\n')
@@ -228,7 +232,7 @@ class Interaction:
         self.tkroot.update()
 
     def _onNorthSliderChange(self, value):
-        self._wind_speed['N'] = value
+        self._wind_speed[0] = value
 
     def _onEastSliderChange(self, value):
-        self._wind_speed['E'] = value
+        self._wind_speed[1] = value
