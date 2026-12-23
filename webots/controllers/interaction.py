@@ -30,7 +30,7 @@ class Interaction:
 
     MAX_WIND_SPEED_KPH = 20
 
-    def __init__(self):
+    def __init__(self, support_windspeed=False):
 
         self.joystick_method_map = {
             'Logitech Gamepad F310': self._getCommandInfoFromGamepad,
@@ -70,6 +70,7 @@ class Interaction:
 
         self._makeWindSpeedControl()
         self._wind_speeds = [0., 0.]
+        self.support_windspeed = support_windspeed
 
     def startMotorClockwise(self, name):
         self.comms.startMotorClockwise(name)
@@ -89,7 +90,8 @@ class Interaction:
         if self.comms.step(self.cmdinfo) == -1:
             return False
 
-        self._updateWindSpeedControl()
+        if self.support_windspeed:
+            self._updateWindSpeedControl()
 
         return True
 

@@ -28,9 +28,7 @@ def main():
 
     support_windspeed = True if len(argv) > 1 and argv[1] == "true" else False
 
-    print('>>>>>>>>>>>>>> ', support_windspeed)
-
-    interaction = Interaction()
+    interaction = Interaction(support_windspeed)
 
     start_propellers(interaction.robot)
 

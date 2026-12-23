@@ -16,9 +16,9 @@ on your computer.
 3. From the hackflight main directory, do the following:
 
 ```
-cd webots/plugins/physics/simple
+cd webots/plugins/physics/hover
 make
-cd ../../../controllers/controller
+cd ../../../controllers/interactive
 make
 make run
 ```
