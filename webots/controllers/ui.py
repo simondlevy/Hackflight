@@ -205,6 +205,7 @@ class UI:
 
     def _makeWindSpeedControl(self):
 
+        # Color
         BACKGROUND = '#222222'
 
         self.tkroot = tk.Tk()
@@ -221,28 +222,26 @@ class UI:
 
     def _makeSlider(self, root, name, callback):
 
-        BACKGROUND = '#222222'
+        # Colors
         FOREGROUND = '#FFFFFF'
         TROUGH = '#111111'
 
-        print(root)
-
         frame = tk.Frame(root, bd=2, relief='groove', padx=20, pady=15,
-                         bg=BACKGROUND)
+                         bg=root['bg'])
         frame.pack(pady=10, padx=20, fill='x')
 
         slider = tk.Scale(frame,
                           from_=-self.MAX_WIND_SPEED_KPH,
                           to=+self.MAX_WIND_SPEED_KPH,
                           orient='horizontal',
-                          bg=BACKGROUND, fg=FOREGROUND,
+                          bg=root['bg'], fg=FOREGROUND,
                           troughcolor=TROUGH,
                           command=callback)
         slider.set(0)
         slider.pack(fill='x')
 
         label = tk.Label(frame, text=name, font=('Arial', 11),
-                         bg=BACKGROUND, fg=FOREGROUND)
+                         bg=root['bg'], fg=FOREGROUND)
         label.pack()
 
         return slider
