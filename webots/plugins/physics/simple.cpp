@@ -26,13 +26,12 @@ DLLEXPORT void webots_physics_step()
 {
     const auto message = PluginHelper::GetMessage();
 
-    // printf("%d\n", message.control_level);
-
     const auto vparams = hf::ApexQuad::kVehicleParams;
 
     const auto state = helper_->RunSimulator(
             hf::ApexQuad::Run,
             vparams,
+            message.wind_speeds,
             message.mode,
             message.setpoint,
             message.control_level);

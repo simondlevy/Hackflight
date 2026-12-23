@@ -57,10 +57,14 @@ namespace hf {
                     const Axes & cmd_setpoint,
                     Dynamics::EffectorFun effector_fun,
                     const Dynamics::VehicleParams & vehicle_params,
+                    const Dynamics::WindSpeeds & wind_speeds,
                     const PidController::ControlLevel
                     control_level=PidController::kControlPosHold,
                     const float framerate=32) -> Simulator 
             {
+                printf("windspeed: north: %f east: %f\n", 
+                        wind_speeds.north, wind_speeds.east);
+
                 const auto dt = 1/(float)kPidFastFreq;
 
                 auto pid_controller = sim.pid_controller_;

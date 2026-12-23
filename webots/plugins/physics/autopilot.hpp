@@ -84,17 +84,22 @@ class AutopilotHelper {
             return helper_->RunSimulator(
                     hf::ApexQuad::Run,
                     vparams,
+                    message.wind_speeds,
                     message.mode,
                     message.setpoint);
         }
 
-        auto GetPose(const hf::Mode mode,
+        auto GetPose(const PluginHelper::message_t & message,
                 const hf::Axes & setpoint) -> simsens::Pose
         {
             const auto vparams = hf::ApexQuad::kVehicleParams;
 
-            const auto state = helper_->RunSimulator(hf::ApexQuad::Run, vparams,
-                    mode, setpoint);
+            const auto state = helper_->RunSimulator(
+                    hf::ApexQuad::Run,
+                    vparams,
+                    message.wind_speeds,
+                    message.mode,
+                    setpoint);
 
             // Extract pose from state
             const simsens::Pose pose = {
@@ -111,7 +116,7 @@ class AutopilotHelper {
             helper_->SetDbody(vparams, state);
 
             // Write to logfile
-            helper_->WriteLog(state, mode, setpoint, vparams);
+            helper_->WriteLog(state, message.mode, setpoint, vparams);
 
             return pose;
         }

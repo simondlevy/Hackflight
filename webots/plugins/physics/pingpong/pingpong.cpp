@@ -93,7 +93,7 @@ DLLEXPORT void webots_physics_step()
         message.setpoint;
 
     // Get vehicle pose based on setpoint
-    const auto pose = _ahelper->GetPose(message.mode, setpoint);
+    const auto pose = _ahelper->GetPose(message, setpoint);
 
     // Grab rangefinder readings for next iteration
     _distance_forward_mm = readRangefinder("VL53L1-forward",

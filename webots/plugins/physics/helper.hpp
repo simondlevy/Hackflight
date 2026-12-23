@@ -115,6 +115,7 @@ class PluginHelper {
         auto RunSimulator(
                 hf::Dynamics::EffectorFun effector_fun,
                 const hf::Dynamics::VehicleParams & vehicle_params,
+                const hf::Dynamics::WindSpeeds & wind_speeds,
                 const hf::Mode mode,
                 const hf::Axes & setpoint,
                 const hf::PidController::ControlLevel control_level =
@@ -126,6 +127,7 @@ class PluginHelper {
                     setpoint,
                     effector_fun,
                     vehicle_params,
+                    wind_speeds,
                     control_level);
 
             return hf::Simulator::GetState(simulator_);
