@@ -28,7 +28,10 @@ class Interaction:
     MODE_HOVER = 2
     MODE_AUTO = 3
 
+    #  Wind-speed GUI
     MAX_WIND_SPEED_KPH = 20
+    WIND_SPEED_BACKGROUND = '#222222'
+    WIND_SPEED_FOREGROUND = '#FFFFFF'
 
     def __init__(self):
 
@@ -207,10 +210,10 @@ class Interaction:
         self.tkroot = tk.Tk()
         self.tkroot.title('Wind Speed [km/h]')
         self.tkroot.geometry('400x270')
-        self.tkroot.configure(bg='lightblue')
+        self.tkroot.configure(bg=self.WIND_SPEED_BACKGROUND)
 
         frame = tk.Frame(self.tkroot, bd=2, relief='groove', padx=20, pady=15,
-                bg='lightblue')
+                bg=self.WIND_SPEED_BACKGROUND)
         frame.pack(pady=10, padx=20, fill='x')
 
         self._makeSlider(self.tkroot, 'North', self._onNorthSliderChange)
@@ -218,20 +221,22 @@ class Interaction:
 
     def _makeSlider(self, root, name, callback):
 
-        frame = tk.Frame(root, bd=2, relief='groove', padx=20, pady=15,
-                         bg='lightblue')
+        bg = self.WIND_SPEED_BACKGROUND
+        fg = self.WIND_SPEED_FOREGROUND
+
+        frame = tk.Frame(root, bd=2, relief='groove', padx=20, pady=15, bg=bg)
         frame.pack(pady=10, padx=20, fill='x')
 
         slider = tk.Scale(frame,
                           from_=-self.MAX_WIND_SPEED_KPH,
                           to=+self.MAX_WIND_SPEED_KPH,
                           orient='horizontal',
-                          bg='lightblue',
+                          bg=bg, fg=fg,
                           command=callback)
         slider.set(0)
         slider.pack(fill='x')
 
-        label = tk.Label(frame, text=name, font=('Arial', 11))
+        label = tk.Label(frame, text=name, font=('Arial', 11), bg=bg, fg=fg)
         label.pack()
 
         return slider
