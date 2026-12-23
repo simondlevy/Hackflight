@@ -73,11 +73,15 @@ namespace hf {
                 // Run slow PID control in outer loop -------------------------
                 for (uint32_t i=0; i<kPidSlowFreq/framerate; ++i) {
 
-                    // Get vehicle state from dynamics and convert state values
-                    // from doubles/radians to floats/degrees for PID
-                    // controllers
-                    const auto state = StateToVehicleState(
-                            Dynamics::GetState(dynamics));
+                    // Get vehicle state from dynamics 
+                    const auto state = Dynamics::GetState(dynamics);
+
+                    // Convert state values from doubles/radians to
+                    // floats/degrees for PID controllers
+                    const auto vstate = StateToVehicleState(state);
+
+                    // Add windspeed
+                    const auto vstate_wind = AddWindSpeeds(vstate, wind_speeds);
 
                     // Run fast PID control and mixer in middle loop ----------
                     for (uint32_t j=0; j<kPidFastFreq/kPidSlowFreq; ++j) {
@@ -88,7 +92,7 @@ namespace hf {
                                 mode>kModeArmed, // airborne?
                                 dt,
                                 mode,
-                                state,
+                                vstate_wind,
                                 cmd_setpoint,
                                 control_level);
 
@@ -170,6 +174,14 @@ namespace hf {
                         (float)(Num::kRad2Deg * state.dtheta),
                         (float)(Num::kRad2Deg * state.psi),
                         (float)(Num::kRad2Deg * state.dpsi));
+            }
+
+            static auto AddWindSpeeds(
+                    const VehicleState & state,
+                    const Dynamics::WindSpeeds & wind_speeds) -> VehicleState
+            {
+                (void)wind_speeds;
+                return state;
             }
     };
 }
