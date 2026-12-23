@@ -31,7 +31,7 @@ run:
         echo "World file" $(WORLD_FILE) "not found";\
 	else \
 	    webots $(WORLD_FILE) & /usr/local/webots/webots-controller \
-		--stdout-redirect ./$(SCRIPT) $(world) &> /dev/null;\
+		--stdout-redirect ./$(SCRIPT) &> /dev/null;\
 	fi
 
 edit:
