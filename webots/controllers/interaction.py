@@ -69,7 +69,7 @@ class Interaction:
         self.cmdinfo = self.MODE_ARMED, 0, 0, 0, 0, 0, 0
 
         self._makeWindSpeedControl()
-        self._wind_speed = [0, 0]
+        self._wind_speeds = [0., 0.]
 
     def startMotorClockwise(self, name):
         self.comms.startMotorClockwise(name)
@@ -84,7 +84,7 @@ class Interaction:
                    if self._useKeyboard()
                    else self.joystick_method(self.joystick, self.buttons_down))
 
-        self.cmdinfo = (*stickvals, *self._wind_speed)
+        self.cmdinfo = (*stickvals, *self._wind_speeds)
 
         if self.comms.step(self.cmdinfo) == -1:
             return False
@@ -232,7 +232,7 @@ class Interaction:
         self.tkroot.update()
 
     def _onNorthSliderChange(self, value):
-        self._wind_speed[0] = value
+        self._wind_speeds[0] = float(value)
 
     def _onEastSliderChange(self, value):
-        self._wind_speed[1] = value
+        self._wind_speeds[1] = float(value)
