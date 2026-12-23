@@ -106,9 +106,10 @@ class PluginHelper {
 
             if (ready) {
                 memcpy(&message, buffer, sizeof(message));
+                /*
                 printf("%f,%f\n",
                         message.wind_speeds.north,
-                        message.wind_speeds.east);
+                        message.wind_speeds.east);*/
             }
 
             return message;

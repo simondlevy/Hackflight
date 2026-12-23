@@ -17,14 +17,18 @@
    along with this program. If not, see <http:--www.gnu.org/licenses/>.
 '''
 
-import sys
+from sys import path, argv
 
-sys.path.append('..')
+path.append('..')
 from interaction import Interaction
 from quadprops import start_propellers
 
 
 def main():
+
+    support_windspeed = True if len(argv) > 1 and argv[1] == "true" else False
+
+    print('>>>>>>>>>>>>>> ', support_windspeed)
 
     interaction = Interaction()
 
