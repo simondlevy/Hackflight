@@ -119,9 +119,6 @@ namespace hf {
                         psi(psi), dpsi(dpsi) {}
             };
 
-            /**
-             *  Vehicle parameters
-             */
             typedef struct {
 
                 // Crucial values
@@ -136,9 +133,6 @@ namespace hf {
 
             } VehicleParams; 
 
-            /**
-             *  World parameters
-             */
             typedef struct {
 
                 double g;   // gravitational constant [m/s/s]
@@ -146,7 +140,14 @@ namespace hf {
 
             } WorldParams; 
 
-            typedef Axes (*EffectorFun)(const Axes & setpoint);
+             typedef struct {
+
+                 float north;
+                 float east;
+
+            } WindSpeeds; 
+
+           typedef Axes (*EffectorFun)(const Axes & setpoint);
 
             Dynamics() = default;
 

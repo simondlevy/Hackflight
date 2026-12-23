@@ -48,7 +48,7 @@ class PluginHelper {
 
             hf::Mode mode;
             hf::Axes setpoint;
-            float wind_speeds[2];
+            hf::Dynamics::WindSpeeds wind_speeds;
 
         } message_t;
 
@@ -107,7 +107,8 @@ class PluginHelper {
             if (ready) {
                 memcpy(&message, buffer, sizeof(message));
                 printf("%f,%f\n",
-                        message.wind_speeds[0], message.wind_speeds[1]);
+                        message.wind_speeds.north,
+                        message.wind_speeds.east);
             }
 
             return message;
