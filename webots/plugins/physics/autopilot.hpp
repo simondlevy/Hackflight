@@ -81,8 +81,7 @@ class AutopilotHelper {
         {
             const auto vparams = hf::ApexQuad::kVehicleParams;
 
-            return helper_->RunSimulator(hf::ApexQuad::Run, vparams,
-                    message.mode, message.setpoint);
+            return helper_->RunSimulator(hf::ApexQuad::Run, vparams, message);
         }
 
         auto GetPose(const hf::Mode mode,

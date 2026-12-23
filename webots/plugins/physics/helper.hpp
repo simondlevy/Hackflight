@@ -47,6 +47,7 @@ class PluginHelper {
         typedef struct {
 
             hf::Mode mode;
+            //hf::PidController::ControlLevel control_level;
             hf::Axes setpoint;
             hf::Dynamics::WindSpeeds wind_speeds;
 
@@ -106,10 +107,6 @@ class PluginHelper {
 
             if (ready) {
                 memcpy(&message, buffer, sizeof(message));
-                /*
-                printf("%f,%f\n",
-                        message.wind_speeds.north,
-                        message.wind_speeds.east);*/
             }
 
             return message;
@@ -118,15 +115,14 @@ class PluginHelper {
         auto RunSimulator(
                 hf::Dynamics::EffectorFun effector_fun,
                 const hf::Dynamics::VehicleParams & vehicle_params,
-                const hf::Mode mode,
-                const hf::Axes & setpoint,
+                const message_t & message,
                 const hf::PidController::ControlLevel control_level =
                 hf::PidController::kControlPosHold) -> hf::Dynamics::State
         {
             simulator_ = hf::Simulator::Step(
                     simulator_,
-                    mode,
-                    setpoint,
+                    message.mode,
+                    message.setpoint,
                     effector_fun,
                     vehicle_params,
                     control_level);
