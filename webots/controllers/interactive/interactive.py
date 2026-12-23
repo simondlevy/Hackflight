@@ -26,16 +26,14 @@ from quadprops import start_propellers
 
 def main():
 
-    poshold = True if argv[1] == "true" else False
-
-    support_windspeed = True if argv[2] == "true" else False
+    support_windspeed = True if argv[1] == "true" else False
 
     ui = UI()
 
     start_propellers(ui.robot)
 
     while True:
-        if not ui.step(poshold, support_windspeed):
+        if not ui.step(support_windspeed):
             break
 
 

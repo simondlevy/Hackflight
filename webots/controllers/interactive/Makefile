@@ -14,7 +14,6 @@
 
 # Command-line variable; e.g. make run world=twoexit
 world = hover
-poshold = true
 wind = false
 
 SCRIPT = $(shell basename "`pwd`").py
@@ -33,7 +32,7 @@ run:
         echo "World file" $(WORLD_FILE) "not found";\
 	else \
 	    webots $(WORLD_FILE) & /usr/local/webots/webots-controller \
-		--stdout-redirect ./$(SCRIPT) $(poshold) $(wind) &> /dev/null;\
+		--stdout-redirect ./$(SCRIPT) $(wind) &> /dev/null;\
 	fi
 
 edit:

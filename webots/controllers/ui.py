@@ -82,14 +82,16 @@ class UI:
     def startMotorCounterClockwise(self, name):
         self.comms.startMotorCounterClockwise(name)
 
-    def step(self, poshold=True, support_windspeed=False):
+    def step(self, support_windspeed=False):
+
+        CONTROL_LEVEL = 2  # XXX should get this from UI
 
         cmdinfo = (self._getCommandInfoFromKeyboard(
            self.keyboard, self.buttons_down)
                    if self._useKeyboard()
                    else self.joystick_method(self.joystick, self.buttons_down))
 
-        self.message = (*cmdinfo, 2 if poshold else 1, *self._wind_speeds)
+        self.message = (*cmdinfo, CONTROL_LEVEL, *self._wind_speeds)
 
         if self.comms.step(self.message) == -1:
             return False
