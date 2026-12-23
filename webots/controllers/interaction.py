@@ -69,6 +69,7 @@ class Interaction:
         self.message = (
                 self.MODE_ARMED,  # mode
                 0, 0, 0, 0,       # setpoint
+                0,                # control level
                 0, 0)             # wind speeds
 
         self._makeWindSpeedControl()
@@ -87,7 +88,9 @@ class Interaction:
                    if self._useKeyboard()
                    else self.joystick_method(self.joystick, self.buttons_down))
 
-        self.message = (*cmdinfo, *self._wind_speeds)
+        print(cmdinfo)
+
+        self.message = (*cmdinfo, 2 if poshold else 1, *self._wind_speeds)
 
         if self.comms.step(self.message) == -1:
             return False

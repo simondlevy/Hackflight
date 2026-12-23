@@ -40,6 +40,6 @@ class Comms:
             return False
 
         # Send siminfo to fast thread
-        self.emitter.send(struct.pack('Iffffff', *message))
+        self.emitter.send(struct.pack('IffffIff', *message))
 
         return True

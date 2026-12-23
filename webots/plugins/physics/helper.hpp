@@ -47,8 +47,8 @@ class PluginHelper {
         typedef struct {
 
             hf::Mode mode;
-            //hf::PidController::ControlLevel control_level;
             hf::Axes setpoint;
+            hf::PidController::ControlLevel control_level;
             hf::Dynamics::WindSpeeds wind_speeds;
 
         } message_t;
@@ -107,6 +107,7 @@ class PluginHelper {
 
             if (ready) {
                 memcpy(&message, buffer, sizeof(message));
+                printf("%d\n", message.control_level);
             }
 
             return message;
