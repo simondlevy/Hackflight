@@ -34,12 +34,12 @@ class Comms:
 
         self.robot.step(self.timestep)
 
-    def step(self, cmdinfo):
+    def step(self, message):
 
         if self.robot.step(self.timestep) == -1:
             return False
 
         # Send siminfo to fast thread
-        self.emitter.send(struct.pack('Iffffff', *cmdinfo))
+        self.emitter.send(struct.pack('Iffffff', *message))
 
         return True

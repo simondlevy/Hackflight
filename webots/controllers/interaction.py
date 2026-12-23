@@ -66,7 +66,7 @@ class Interaction:
 
         self.buttons_down = {'hover': False, 'auto': False}
 
-        self.cmdinfo = self.MODE_ARMED, 0, 0, 0, 0, 0, 0
+        self.message = self.MODE_ARMED, 0, 0, 0, 0, 0, 0
 
         self._makeWindSpeedControl()
         self._wind_speeds = [0., 0.]
@@ -79,14 +79,14 @@ class Interaction:
 
     def step(self, poshold=True, support_windspeed=False):
 
-        stickvals = (self._getCommandInfoFromKeyboard(
+        cmdinfo = (self._getCommandInfoFromKeyboard(
            self.keyboard, self.buttons_down)
                    if self._useKeyboard()
                    else self.joystick_method(self.joystick, self.buttons_down))
 
-        self.cmdinfo = (*stickvals, *self._wind_speeds)
+        self.message = (*cmdinfo, *self._wind_speeds)
 
-        if self.comms.step(self.cmdinfo) == -1:
+        if self.comms.step(self.message) == -1:
             return False
 
         if support_windspeed:
@@ -95,7 +95,7 @@ class Interaction:
         return True
 
     def getYawCommand(self):
-        return self.cmdinfo[4]
+        return self.message[4]
 
     # ------------------------------------------------------------------------
 
@@ -137,7 +137,7 @@ class Interaction:
     def _getModeFromButtonOrKeyboard(self, button, hover_button, auto_button,
                                      buttons_down):
 
-        mode = self.cmdinfo[0]
+        mode = self.message[0]
         mode = self.checkPressed(button, hover_button, 'hover', buttons_down,
                                  mode)
         return self.checkPressed(button, auto_button, 'auto', buttons_down,
