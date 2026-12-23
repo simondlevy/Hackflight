@@ -207,8 +207,10 @@ class Interaction:
         self.tkroot = tk.Tk()
         self.tkroot.title('Wind Speed [km/h]')
         self.tkroot.geometry('400x270')
+        self.tkroot.configure(bg='lightblue')
 
-        frame = tk.Frame(self.tkroot, bd=2, relief='groove', padx=20, pady=15)
+        frame = tk.Frame(self.tkroot, bd=2, relief='groove', padx=20, pady=15,
+                bg='lightblue')
         frame.pack(pady=10, padx=20, fill='x')
 
         self._makeSlider(self.tkroot, 'North', self._onNorthSliderChange)
@@ -216,13 +218,15 @@ class Interaction:
 
     def _makeSlider(self, root, name, callback):
 
-        frame = tk.Frame(root, bd=2, relief='groove', padx=20, pady=15)
+        frame = tk.Frame(root, bd=2, relief='groove', padx=20, pady=15,
+                         bg='lightblue')
         frame.pack(pady=10, padx=20, fill='x')
 
         slider = tk.Scale(frame,
                           from_=-self.MAX_WIND_SPEED_KPH,
                           to=+self.MAX_WIND_SPEED_KPH,
                           orient='horizontal',
+                          bg='lightblue',
                           command=callback)
         slider.set(0)
         slider.pack(fill='x')
