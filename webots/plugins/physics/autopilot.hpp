@@ -79,27 +79,14 @@ class AutopilotHelper {
         auto GetState(
                 const PluginHelper::message_t & message) -> hf::Dynamics::State
         {
-            const auto vparams = hf::ApexQuad::kVehicleParams;
-
-            return helper_->RunSimulator(
-                    hf::ApexQuad::Run,
-                    vparams,
-                    message.wind_speeds,
-                    message.mode,
-                    message.setpoint);
+            return GetState(message, message.setpoint);
         }
 
         auto GetPose(const PluginHelper::message_t & message,
                 const hf::Axes & setpoint) -> simsens::Pose
         {
-            const auto vparams = hf::ApexQuad::kVehicleParams;
-
-            const auto state = helper_->RunSimulator(
-                    hf::ApexQuad::Run,
-                    vparams,
-                    message.wind_speeds,
-                    message.mode,
-                    setpoint);
+            // Re-run a sim step using the new setpoint
+            const auto state = GetState(message, setpoint);
 
             // Extract pose from state
             const simsens::Pose pose = {
@@ -112,6 +99,8 @@ class AutopilotHelper {
                 _collided = true;
             }
 
+            const auto vparams = hf::ApexQuad::kVehicleParams;
+
             // Otherwise, set normally
             helper_->SetDbody(vparams, state);
 
@@ -119,6 +108,20 @@ class AutopilotHelper {
             helper_->WriteLog(state, message.mode, setpoint, vparams);
 
             return pose;
+        }
+
+        auto GetState(
+                const PluginHelper::message_t & message,
+                const hf::Axes & setpoint) -> hf::Dynamics::State
+        {
+            const auto vparams = hf::ApexQuad::kVehicleParams;
+
+            return helper_->RunSimulator(
+                    hf::ApexQuad::Run,
+                    vparams,
+                    message.wind_speeds,
+                    message.mode,
+                    setpoint);
         }
 
         /*
