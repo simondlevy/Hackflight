@@ -160,9 +160,11 @@ namespace hf {
                     const bool airborne)
                 : state_(state), dstate_(dstate), airborne_(airborne) {}
 
+
             static auto Update(
                     const Dynamics & dyn,
                     const VehicleParams & vparams,
+                    const WindSpeeds & wind_speeds,
                     const float dt,
                     const Axes & forces,
                     const WorldParams wparams = { 9.807, 1.225 }) -> Dynamics
@@ -230,7 +232,8 @@ namespace hf {
 
                 const auto newdstate = !airborne ? State() :
 
-                    // Equation 12
+                    // Equation 12: compute new temporaral first derivative of
+                    // state from forces on vehicle
                     State(
                             s.dx,
                             (cnphi*stheta*cpsi + snphi*spsi) * u1/m ,
@@ -245,6 +248,22 @@ namespace hf {
                             s.dpsi,
                             -l / I * u4);
 
+                // Add in wind speeds
+                const auto newstate_with_wind = State(
+                    newstate.x,
+                    newstate.dx + wind_speeds.north/1e6,
+                    newstate.y,
+                    newstate.dy - wind_speeds.east/1e6,
+                    newstate.z,
+                    newstate.dz,
+                    newstate.phi,
+                    newstate.dphi,
+                    newstate.theta,
+                    newstate.dtheta,
+                    newstate.psi,
+                    newstate.dpsi
+                );
+
                 // Just landed?
                 return dyn.airborne_ && !airborne ?
 
@@ -252,7 +271,7 @@ namespace hf {
                     Dynamics(Pose(s.x, s.y, s.z, s.phi, s.theta, s.psi)) :
 
                         // no: update dynamics as usual
-                        Dynamics(newstate, newdstate, airborne); 
+                        Dynamics(newstate_with_wind, newdstate, airborne); 
 
             } // update
 

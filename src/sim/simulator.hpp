@@ -62,9 +62,6 @@ namespace hf {
                     control_level=PidController::kControlPosHold,
                     const float framerate=32) -> Simulator 
             {
-                printf("windspeed: north: %f east: %f\n", 
-                        wind_speeds.north, wind_speeds.east);
-
                 const auto dt = 1/(float)kPidFastFreq;
 
                 auto pid_controller = sim.pid_controller_;
@@ -107,6 +104,7 @@ namespace hf {
                             dynamics = Dynamics::Update(
                                     dynamics,
                                     vehicle_params,
+                                    wind_speeds,
                                     1/kDynamicsFreq, // dt
                                     forces);
                         }
