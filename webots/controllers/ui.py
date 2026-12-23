@@ -214,7 +214,7 @@ class UI:
         self.tkroot.configure(bg=BACKGROUND)
 
         frame = tk.Frame(self.tkroot, bd=2, relief='groove', padx=20, pady=15,
-                bg=BACKGROUND)
+                         bg=BACKGROUND)
         frame.pack(pady=10, padx=20, fill='x')
 
         self._makeSlider(self.tkroot, 'North', self._onNorthSliderChange)
