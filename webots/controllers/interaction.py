@@ -66,7 +66,10 @@ class Interaction:
 
         self.buttons_down = {'hover': False, 'auto': False}
 
-        self.message = self.MODE_ARMED, 0, 0, 0, 0, 0, 0
+        self.message = (
+                self.MODE_ARMED,  # mode
+                0, 0, 0, 0,       # setpoint
+                0, 0)             # wind speeds
 
         self._makeWindSpeedControl()
         self._wind_speeds = [0., 0.]
