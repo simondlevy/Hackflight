@@ -16,8 +16,8 @@
  * along with this program. If not, see <http:--www.gnu.org/licenses/>.
  */
 
-#include <vehicles/quadx/apexquad.hpp>
-#include <helper.hpp>
+#include <sim/vehicles/quadx/apexquad.hpp>
+#include "../helper.hpp"
 
 static PluginHelper * helper_;
 
@@ -33,7 +33,7 @@ DLLEXPORT void webots_physics_step()
 
     const auto state = helper_->RunSimulator(
             hf::ApexQuad::Run, vparams, mode, setpoint,
-            hf::PidController::kControlStabilize);
+            hf::PidController::kControlAltHold);
 
     helper_->SetDbody(vparams, state);
 
