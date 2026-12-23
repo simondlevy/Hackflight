@@ -39,8 +39,6 @@ class Comms:
         if self.robot.step(self.timestep) == -1:
             return False
 
-        print(type(cmdinfo[-1]))
-
         # Send siminfo to fast thread
         self.emitter.send(struct.pack('Iffffff', *cmdinfo))
 
