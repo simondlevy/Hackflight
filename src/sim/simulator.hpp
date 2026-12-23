@@ -41,6 +41,13 @@ namespace hf {
 
         public:
 
+             typedef struct {
+
+                 float north;
+                 float east;
+
+            } WindSpeeds; 
+
             Simulator() = default;
 
             Simulator(const Dynamics::Pose & pose)
@@ -57,13 +64,11 @@ namespace hf {
                     const Axes & cmd_setpoint,
                     Dynamics::EffectorFun effector_fun,
                     const Dynamics::VehicleParams & vehicle_params,
-                    const Dynamics::WindSpeeds & wind_speeds,
+                    const WindSpeeds & wind_speeds,
                     const PidController::ControlLevel
                     control_level=PidController::kControlPosHold,
                     const float framerate=32) -> Simulator 
             {
-                (void)wind_speeds;
-
                 const auto dt = 1/(float)kPidFastFreq;
 
                 auto pid_controller = sim.pid_controller_;
@@ -178,7 +183,7 @@ namespace hf {
 
             static auto AddWindSpeeds(
                     const VehicleState & state,
-                    const Dynamics::WindSpeeds & wind_speeds) -> VehicleState
+                    const WindSpeeds & wind_speeds) -> VehicleState
             {
                 (void)wind_speeds;
                 return state;

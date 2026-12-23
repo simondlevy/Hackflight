@@ -140,13 +140,6 @@ namespace hf {
 
             } WorldParams; 
 
-             typedef struct {
-
-                 float north;
-                 float east;
-
-            } WindSpeeds; 
-
            typedef Axes (*EffectorFun)(const Axes & setpoint);
 
             Dynamics() = default;
