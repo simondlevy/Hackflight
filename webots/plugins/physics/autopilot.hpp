@@ -81,7 +81,7 @@ class AutopilotHelper {
         {
             const auto vparams = hf::ApexQuad::kVehicleParams;
 
-            return helper_->RunSimulator( hf::ApexQuad::Run, vparams,
+            return helper_->RunSimulator(hf::ApexQuad::Run, vparams,
                     message.mode, message.setpoint);
         }
 
@@ -90,7 +90,7 @@ class AutopilotHelper {
         {
             const auto vparams = hf::ApexQuad::kVehicleParams;
 
-            const auto state = helper_->RunSimulator( hf::ApexQuad::Run, vparams,
+            const auto state = helper_->RunSimulator(hf::ApexQuad::Run, vparams,
                     mode, setpoint);
 
             // Extract pose from state
