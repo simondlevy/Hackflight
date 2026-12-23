@@ -20,7 +20,7 @@
 from sys import path, argv
 
 path.append('..')
-from interaction import Interaction
+from ui import UI
 from quadprops import start_propellers
 
 
@@ -30,12 +30,12 @@ def main():
 
     support_windspeed = True if argv[2] == "true" else False
 
-    interaction = Interaction()
+    ui = UI()
 
-    start_propellers(interaction.robot)
+    start_propellers(ui.robot)
 
     while True:
-        if not interaction.step(poshold, support_windspeed):
+        if not ui.step(poshold, support_windspeed):
             break
 
 

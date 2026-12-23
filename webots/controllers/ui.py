@@ -21,7 +21,7 @@ import tkinter as tk
 from comms import Comms
 
 
-class Interaction:
+class UI:
 
     # Should agree with modes in datatypes.hpp
     MODE_ARMED = 1
@@ -30,8 +30,6 @@ class Interaction:
 
     #  Wind-speed GUI
     MAX_WIND_SPEED_KPH = 20
-    WIND_SPEED_BACKGROUND = '#222222'
-    WIND_SPEED_FOREGROUND = '#FFFFFF'
 
     def __init__(self):
 
@@ -207,13 +205,15 @@ class Interaction:
 
     def _makeWindSpeedControl(self):
 
+        BACKGROUND = '#222222'
+
         self.tkroot = tk.Tk()
         self.tkroot.title('Wind Speed [km/h]')
         self.tkroot.geometry('400x270')
-        self.tkroot.configure(bg=self.WIND_SPEED_BACKGROUND)
+        self.tkroot.configure(bg=BACKGROUND)
 
         frame = tk.Frame(self.tkroot, bd=2, relief='groove', padx=20, pady=15,
-                bg=self.WIND_SPEED_BACKGROUND)
+                bg=BACKGROUND)
         frame.pack(pady=10, padx=20, fill='x')
 
         self._makeSlider(self.tkroot, 'North', self._onNorthSliderChange)
@@ -221,22 +221,28 @@ class Interaction:
 
     def _makeSlider(self, root, name, callback):
 
-        bg = self.WIND_SPEED_BACKGROUND
-        fg = self.WIND_SPEED_FOREGROUND
+        BACKGROUND = '#222222'
+        FOREGROUND = '#FFFFFF'
+        TROUGH = '#111111'
 
-        frame = tk.Frame(root, bd=2, relief='groove', padx=20, pady=15, bg=bg)
+        print(root)
+
+        frame = tk.Frame(root, bd=2, relief='groove', padx=20, pady=15,
+                         bg=BACKGROUND)
         frame.pack(pady=10, padx=20, fill='x')
 
         slider = tk.Scale(frame,
                           from_=-self.MAX_WIND_SPEED_KPH,
                           to=+self.MAX_WIND_SPEED_KPH,
                           orient='horizontal',
-                          bg=bg, fg=fg,
+                          bg=BACKGROUND, fg=FOREGROUND,
+                          troughcolor=TROUGH,
                           command=callback)
         slider.set(0)
         slider.pack(fill='x')
 
-        label = tk.Label(frame, text=name, font=('Arial', 11), bg=bg, fg=fg)
+        label = tk.Label(frame, text=name, font=('Arial', 11),
+                         bg=BACKGROUND, fg=FOREGROUND)
         label.pack()
 
         return slider
