@@ -122,8 +122,13 @@ class PluginHelper {
                 const hf::PidController::ControlLevel control_level =
                 hf::PidController::kControlPosHold) -> hf::Dynamics::State
         {
-            simulator_ = hf::Simulator::Step(simulator_, mode, setpoint,
-                    effector_fun, vehicle_params, control_level);
+            simulator_ = hf::Simulator::Step(
+                    simulator_,
+                    mode,
+                    setpoint,
+                    effector_fun,
+                    vehicle_params,
+                    control_level);
 
             return hf::Simulator::GetState(simulator_);
         }

@@ -26,15 +26,13 @@ SIMSENSORS_DIR = $(HOME)/Desktop/
 
 INCLUDE = -I$(HF_DIR) -I$(SIMSENSORS_DIR) -I$(OPENCV_DIR)
 
-CXX_SOURCES = $(NAME).cpp
+CXX_SOURCES = ../apexquad.cpp
 
 LIBRARIES = -L/usr/lib/x86_64-linux-gnu/ \
 			-lopencv_highgui -lopencv_core -lopencv_imgproc
 
 all: lib$(NAME).so
 
-edit:
-	vim $(NAME).cpp
 
 ### Do not modify: this includes Webots global Makefile.include
 null :=
