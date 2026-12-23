@@ -88,8 +88,6 @@ class Interaction:
                    if self._useKeyboard()
                    else self.joystick_method(self.joystick, self.buttons_down))
 
-        print(cmdinfo)
-
         self.message = (*cmdinfo, 2 if poshold else 1, *self._wind_speeds)
 
         if self.comms.step(self.message) == -1:

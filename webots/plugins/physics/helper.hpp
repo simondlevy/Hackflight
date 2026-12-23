@@ -107,7 +107,6 @@ class PluginHelper {
 
             if (ready) {
                 memcpy(&message, buffer, sizeof(message));
-                printf("%d\n", message.control_level);
             }
 
             return message;
@@ -116,14 +115,15 @@ class PluginHelper {
         auto RunSimulator(
                 hf::Dynamics::EffectorFun effector_fun,
                 const hf::Dynamics::VehicleParams & vehicle_params,
-                const message_t & message,
+                const hf::Mode mode,
+                const hf::Axes & setpoint,
                 const hf::PidController::ControlLevel control_level =
                 hf::PidController::kControlPosHold) -> hf::Dynamics::State
         {
             simulator_ = hf::Simulator::Step(
                     simulator_,
-                    message.mode,
-                    message.setpoint,
+                    mode,
+                    setpoint,
                     effector_fun,
                     vehicle_params,
                     control_level);
