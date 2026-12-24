@@ -52,32 +52,7 @@ namespace hf {
 
             static constexpr float kRollPitchYawScale = 500;
 
-            class Pose {
-
-                public:
-
-                    float x;       // positive forward
-                    float y;       // positive rightward
-                    float z;       // positive upward
-                    float phi;     // positive roll right
-                    float theta;   // positive nose down
-                    float psi;     // positive nose right
-
-                    Pose() = default;
-
-                    Pose(const Pose & other) = default;
-
-                    Pose(
-                            const float x, 
-                            const float y,
-                            const float z, 
-                            const float phi, 
-                            const float theta,
-                            const float psi) 
-                        : x(x), y(y), z(z), phi(phi), theta(theta), psi(psi) {}
-            };
-
-            typedef struct {
+           typedef struct {
 
                 // Crucial values
                 float vbat; // volts
@@ -104,9 +79,10 @@ namespace hf {
 
             Dynamics& operator=(const Dynamics& other) = default;
 
-            Dynamics(const Pose & pose)
-                : state_(VehicleState(pose.x, 0, pose.y, 0, pose.z, 0, 
-                            pose.phi, 0, pose.theta, 0, pose.psi, 0)),
+            Dynamics(const float x, const float y, const float z,
+                     const float phi, const float theta, const float psi)
+                : state_(VehicleState(
+                            x, 0, y, 0, z, 0, phi, 0, theta, 0, psi, 0)),
                 airborne_(false) {}
 
             Dynamics(const VehicleState & state, const VehicleState & dstate,
@@ -204,7 +180,12 @@ namespace hf {
                 return dyn.airborne_ && !airborne ?
 
                     // yes: reset dynamics, keeping current pose
-                    Dynamics(Pose(s.x, s.y, s.z, s.phi, s.theta, s.psi)) :
+                    Dynamics(
+                            VehicleState(
+                                s.x, 0, s.y, 0, s.z, 0,
+                                s.phi, 0, s.theta, 0, s.psi, 0),
+                            VehicleState(),
+                            false) :
 
                         // no: update dynamics as usual
                         Dynamics(newstate, newdstate, airborne); 

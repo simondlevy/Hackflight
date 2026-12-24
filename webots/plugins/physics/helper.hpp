@@ -57,7 +57,7 @@ class PluginHelper {
 
         PluginHelper() : PluginHelper({0, 0, 0, 0, 0, 0}) {}
 
-        PluginHelper(const hf::Dynamics::Pose & starting_pose)
+        PluginHelper(const hf::Simulator::Pose & starting_pose)
         {
             simulator_ = hf::Simulator(starting_pose);
 
