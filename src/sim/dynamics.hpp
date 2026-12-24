@@ -52,7 +52,7 @@ namespace hf {
 
             static constexpr float kRollPitchYawScale = 500;
 
-           typedef struct {
+            typedef struct {
 
                 // Crucial values
                 float vbat; // volts
@@ -73,14 +73,14 @@ namespace hf {
 
             } WorldParams; 
 
-           typedef Axes (*EffectorFun)(const Axes & setpoint);
+            typedef Axes (*EffectorFun)(const Axes & setpoint);
 
             Dynamics() = default;
 
             Dynamics& operator=(const Dynamics& other) = default;
 
             Dynamics(const float x, const float y, const float z,
-                     const float phi, const float theta, const float psi)
+                    const float phi, const float theta, const float psi)
                 : state_(VehicleState(
                             x, 0, y, 0, z, 0, phi, 0, theta, 0, psi, 0)),
                 airborne_(false) {}
@@ -88,7 +88,6 @@ namespace hf {
             Dynamics(const VehicleState & state, const VehicleState & dstate,
                     const bool airborne)
                 : state_(state), dstate_(dstate), airborne_(airborne) {}
-
 
             static auto Update(
                     const Dynamics & dyn,

@@ -68,7 +68,7 @@ class AutopilotHelper {
             _collided = false;
             
             const auto p = world.robotPose;
-            helper_ = new PluginHelper({p.x, p.y, p.z, p.phi, p.theta, p.psi});
+            helper_ = new PluginHelper(p.x, p.y, p.z, p.phi, p.theta, p.psi);
         }
 
         ~AutopilotHelper()

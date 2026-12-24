@@ -41,43 +41,18 @@ namespace hf {
 
         public:
 
-            class Pose {
+            typedef struct {
 
-                public:
-
-                    float x;       // positive forward
-                    float y;       // positive rightward
-                    float z;       // positive upward
-                    float phi;     // positive roll right
-                    float theta;   // positive nose down
-                    float psi;     // positive nose right
-
-                    Pose() = default;
-
-                    Pose(const Pose & other) = default;
-
-                    Pose(
-                            const float x, 
-                            const float y,
-                            const float z, 
-                            const float phi, 
-                            const float theta,
-                            const float psi) 
-                        : x(x), y(y), z(z), phi(phi), theta(theta), psi(psi) {}
-            };
- 
-             typedef struct {
-
-                 float north;
-                 float east;
+                float north;
+                float east;
 
             } WindSpeed; 
 
             Simulator() = default;
 
-            Simulator(const Pose & pose)
-                : dynamics_(Dynamics(pose.x, pose.y, pose.z,
-                            pose.phi, pose.theta, pose.psi)),
+            Simulator(const float x, const float y, const float z,
+                    const float phi, const float theta, const float psi)
+                : dynamics_(Dynamics(x, y, z, phi, theta, psi)),
                 pid_controller_(PidController()) {}
 
             Simulator(const Dynamics & dynamics,

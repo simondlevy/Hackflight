@@ -55,11 +55,12 @@ class PluginHelper {
 
         dBodyID robot_body;
 
-        PluginHelper() : PluginHelper({0, 0, 0, 0, 0, 0}) {}
+        PluginHelper() : PluginHelper(0, 0, 0, 0, 0, 0) {}
 
-        PluginHelper(const hf::Simulator::Pose & starting_pose)
+        PluginHelper(const float x, const float y, const float z,
+                const float phi, const float theta, const float psi)
         {
-            simulator_ = hf::Simulator(starting_pose);
+            simulator_ = hf::Simulator( x, y, z, phi, theta, psi);
 
             robot_body = InitBody(kRobotName);
 
@@ -92,7 +93,7 @@ class PluginHelper {
             }
 
             return body;
-         }
+        }
 
         // Get sim info from main program
         static auto GetMessage() -> message_t
@@ -171,7 +172,7 @@ class PluginHelper {
         {
             const auto pid_setpoint =
                 hf::Simulator::GetPidSetpoint(simulator_);
-            
+
             std::fprintf(logfile_,
                     "%f,%d,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f\n",
                     GetCurrentTime(), mode,
