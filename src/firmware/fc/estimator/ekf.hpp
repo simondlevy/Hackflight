@@ -414,7 +414,7 @@ namespace hf {
 
                 // Return psi/dpsi nose-right positive
                 return VehicleState(
-                        dx, dy, z, dz, phi, dphi, theta, dtheta, -psi, -dpsi);
+                        0, dx, 0, dy, z, dz, phi, dphi, theta, dtheta, -psi, -dpsi);
             }
 
         private:

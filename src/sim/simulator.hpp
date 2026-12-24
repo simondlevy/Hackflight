@@ -167,11 +167,12 @@ namespace hf {
                         setpoint.thrust);
             }
 
-            static auto RadiansToDegrees(
-                    const Dynamics::State state) -> VehicleState 
+            static auto RadiansToDegrees(VehicleState state) -> VehicleState
             {
                 return VehicleState(
+                        state.x,
                         state.dx,
+                        state.y,
                         state.dy,
                         state.z,
                         state.dz,
@@ -188,7 +189,9 @@ namespace hf {
                     const WindSpeed & wind_speed) -> VehicleState
             {
                 return VehicleState(
+                        state.x,
                         state.dx + KphToMps(wind_speed.north),
+                        state.y,
                         state.dy - KphToMps(wind_speed.east),
                         state.z,
                         state.dz,

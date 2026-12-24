@@ -119,7 +119,7 @@ class PluginHelper {
                 const hf::Mode mode,
                 const hf::Axes & setpoint,
                 const hf::PidController::ControlLevel control_level =
-                hf::PidController::kControlPosHold) -> hf::Dynamics::State
+                hf::PidController::kControlPosHold) -> hf::VehicleState
         {
             simulator_ = hf::Simulator::Step(
                     simulator_,
@@ -135,7 +135,7 @@ class PluginHelper {
 
         void SetDbody(
                 const hf::Dynamics::VehicleParams vparams,
-                const hf::Dynamics::State & state)
+                const hf::VehicleState & state)
         {
             // Add leg height to altitude to avoid sinking below floor
             const auto z = std::max(0.f, state.z) + vparams.leg_height;
@@ -164,7 +164,7 @@ class PluginHelper {
         }
 
         void WriteLog(
-                const hf::Dynamics::State & state,
+                const hf::VehicleState & state,
                 const hf::Mode mode,
                 const hf::Axes cmd_setpoint,
                 const hf::Dynamics::VehicleParams vparams)

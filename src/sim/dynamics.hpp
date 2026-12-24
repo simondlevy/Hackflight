@@ -77,48 +77,6 @@ namespace hf {
                         : x(x), y(y), z(z), phi(phi), theta(theta), psi(psi) {}
             };
 
-            // From Eqn. (11) in Bouabdallah,  Murrieri, Siegwart (2004). 
-            // We use ENU coordinates based on 
-            // https://www.bitcraze.io/documentation/system/platform/
-            //   cf2-coordinate-system
-            // Position in meters, velocity in meters/second, angles in degrees,
-            // angular velocity in degrees/second.
-            class State {
-
-                public:
-
-                    float x;       // positive forward
-                    float dx;      // positive forward
-                    float y;       // positive rightward
-                    float dy;      // positive rightward
-                    float z;       // positive upward
-                    float dz;      // positive upward
-                    float phi;     // positive roll right
-                    float dphi;    // positive roll right
-                    float theta;   // positive nose down
-                    float dtheta;  // positive nose down
-                    float psi;     // positive nose right
-                    float dpsi;    // positive nose right
-
-                    State() = default;
-
-                    State(const Pose & p) 
-                        : x(p.x), dx(0), y(p.y), dy(0), z(p.z), dz(0),
-                        phi(p.phi), dphi(0), theta(p.theta), dtheta(0),
-                        psi(p.psi), dpsi(0) {}
-
-                    State(
-                            const float x, const float dx,
-                            const float y, const float dy,
-                            const float z, const float dz,
-                            const float phi, const float dphi,
-                            const float theta, const float dtheta,
-                            const float psi, const float dpsi)
-                        : x(x), dx(dx), y(y), dy(dy), z(z), dz(dz), phi(phi),
-                        dphi(dphi), theta(theta), dtheta(dtheta),
-                        psi(psi), dpsi(dpsi) {}
-            };
-
             typedef struct {
 
                 // Crucial values
@@ -147,9 +105,11 @@ namespace hf {
             Dynamics& operator=(const Dynamics& other) = default;
 
             Dynamics(const Pose & pose)
-                : state_(pose), airborne_(false) {}
+                : state_(VehicleState(pose.x, 0, pose.y, 0, pose.z, 0, 
+                            pose.phi, 0, pose.theta, 0, pose.psi, 0)),
+                airborne_(false) {}
 
-            Dynamics(const State & state, const State & dstate,
+            Dynamics(const VehicleState & state, const VehicleState & dstate,
                     const bool airborne)
                 : state_(state), dstate_(dstate), airborne_(airborne) {}
 
@@ -208,7 +168,7 @@ namespace hf {
 
                 // Compute state as first temporal integral of first temporal
                 // derivative
-                const auto newstate = State(
+                const auto newstate = VehicleState(
                         s.x + (airborne ? dt * ds.x : 0),
                         s.dx + (airborne ? dt * ds.dx : 0),
                         s.y + (airborne ? dt * ds.y : 0),
@@ -222,11 +182,11 @@ namespace hf {
                         constrain_psi(s.psi + (airborne ? dt * ds.psi : 0)),
                         s.dpsi + (airborne ? dt * ds.dpsi : 0));
 
-                const auto newdstate = !airborne ? State() :
+                const auto newdstate = !airborne ? VehicleState() :
 
                     // Equation 12: compute new temporaral first derivative of
                     // state from forces on vehicle
-                    State(
+                    VehicleState(
                             s.dx,
                             (cnphi*stheta*cpsi + snphi*spsi) * u1/m ,
                             s.dy,
@@ -260,7 +220,7 @@ namespace hf {
                 return omega * omega;
             }
 
-            static State GetState(const Dynamics & d)
+            static VehicleState GetState(const Dynamics & d)
             {
                 return d.state_;
             }
@@ -268,10 +228,10 @@ namespace hf {
         private:
 
             // Vehicle state (Equation 11)
-            State state_;
+            VehicleState state_;
 
             // Vehicle state first derivative (Equation 12)
-            State dstate_;
+            VehicleState dstate_;
 
             // Flag for whether we're airborne and can update dynamics
             bool airborne_;
