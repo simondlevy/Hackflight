@@ -69,6 +69,8 @@ namespace hf {
                     control_level=PidController::kControlPosHold,
                     const float framerate=32) -> Simulator 
             {
+                (void)wind_speed;  // XXX
+
                 const auto dt = 1/(float)kPidFastFreq;
 
                 auto pid_controller = sim.pid_controller_;
@@ -83,10 +85,10 @@ namespace hf {
 
                     // Convert state values from doubles/radians to
                     // floats/degrees for PID controllers
-                    const auto vstate = StateToVehicleState(state);
+                    const auto vstate = RadiansToDegrees(state);
 
                     // Add windspeed
-                    const auto vstate_wind = AddWindSpeed(vstate, wind_speed);
+                    //const auto vstate = AddWindSpeed(vstate, wind_speed);
 
                     // Run fast PID control and mixer in middle loop ----------
                     for (uint32_t j=0; j<kPidFastFreq/kPidSlowFreq; ++j) {
@@ -97,7 +99,7 @@ namespace hf {
                                 mode>kModeArmed, // airborne?
                                 dt,
                                 mode,
-                                vstate_wind,
+                                vstate,
                                 cmd_setpoint,
                                 control_level);
 
@@ -165,7 +167,7 @@ namespace hf {
                         setpoint.thrust);
             }
 
-            static auto StateToVehicleState(
+            static auto RadiansToDegrees(
                     const Dynamics::State state) -> VehicleState 
             {
                 return VehicleState(
