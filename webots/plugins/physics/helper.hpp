@@ -138,7 +138,7 @@ class PluginHelper {
                 const hf::Dynamics::State & state)
         {
             // Add leg height to altitude to avoid sinking below floor
-            const auto z = std::max(0., state.z) + vparams.leg_height;
+            const auto z = std::max(0.f, state.z) + vparams.leg_height;
 
             // Negate Y to make leftward positive
             dBodySetPosition(robot_body, state.x, -state.y, z);

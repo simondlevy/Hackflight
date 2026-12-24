@@ -56,24 +56,24 @@ namespace hf {
 
                 public:
 
-                    double x;       // positive forward
-                    double y;       // positive rightward
-                    double z;       // positive upward
-                    double phi;     // positive roll right
-                    double theta;   // positive nose down
-                    double psi;     // positive nose right
+                    float x;       // positive forward
+                    float y;       // positive rightward
+                    float z;       // positive upward
+                    float phi;     // positive roll right
+                    float theta;   // positive nose down
+                    float psi;     // positive nose right
 
                     Pose() = default;
 
                     Pose(const Pose & other) = default;
 
                     Pose(
-                            const double x, 
-                            const double y,
-                            const double z, 
-                            const double phi, 
-                            const double theta,
-                            const double psi) 
+                            const float x, 
+                            const float y,
+                            const float z, 
+                            const float phi, 
+                            const float theta,
+                            const float psi) 
                         : x(x), y(y), z(z), phi(phi), theta(theta), psi(psi) {}
             };
 
@@ -87,18 +87,18 @@ namespace hf {
 
                 public:
 
-                    double x;       // positive forward
-                    double dx;      // positive forward
-                    double y;       // positive rightward
-                    double dy;      // positive rightward
-                    double z;       // positive upward
-                    double dz;      // positive upward
-                    double phi;     // positive roll right
-                    double dphi;    // positive roll right
-                    double theta;   // positive nose down
-                    double dtheta;  // positive nose down
-                    double psi;     // positive nose right
-                    double dpsi;    // positive nose right
+                    float x;       // positive forward
+                    float dx;      // positive forward
+                    float y;       // positive rightward
+                    float dy;      // positive rightward
+                    float z;       // positive upward
+                    float dz;      // positive upward
+                    float phi;     // positive roll right
+                    float dphi;    // positive roll right
+                    float theta;   // positive nose down
+                    float dtheta;  // positive nose down
+                    float psi;     // positive nose right
+                    float dpsi;    // positive nose right
 
                     State() = default;
 
@@ -108,12 +108,12 @@ namespace hf {
                         psi(p.psi), dpsi(0) {}
 
                     State(
-                            const double x, const double dx,
-                            const double y, const double dy,
-                            const double z, const double dz,
-                            const double phi, const double dphi,
-                            const double theta, const double dtheta,
-                            const double psi, const double dpsi)
+                            const float x, const float dx,
+                            const float y, const float dy,
+                            const float z, const float dz,
+                            const float phi, const float dphi,
+                            const float theta, const float dtheta,
+                            const float psi, const float dpsi)
                         : x(x), dx(dx), y(y), dy(dy), z(z), dz(dz), phi(phi),
                         dphi(dphi), theta(theta), dtheta(dtheta),
                         psi(psi), dpsi(dpsi) {}
@@ -122,21 +122,21 @@ namespace hf {
             typedef struct {
 
                 // Crucial values
-                double vbat; // volts
+                float vbat; // volts
                 uint8_t n;   // number of motors
-                double kv;   // motor RPMS per volt
-                double m;    // mass [kg]
-                double l;    // arm length [m]
+                float kv;   // motor RPMS per volt
+                float m;    // mass [kg]
+                float l;    // arm length [m]
 
                 // Needed for display only
-                double leg_height; // m
+                float leg_height; // m
 
             } VehicleParams; 
 
             typedef struct {
 
-                double g;   // gravitational constant [m/s/s]
-                double rho; // air density [kg/m^3]
+                float g;   // gravitational constant [m/s/s]
+                float rho; // air density [kg/m^3]
 
             } WorldParams; 
 
@@ -190,10 +190,10 @@ namespace hf {
                 const auto newforces = Axes::Scale(forces, rho);
 
                 // Equation 6 from Bouabdallah et al 2004
-                const double u1 = b * newforces.thrust;
-                const double u2 = b * newforces.roll;
-                const double u3 = b * newforces.pitch;
-                const double u4 = d * newforces.yaw;
+                const auto u1 = b * newforces.thrust;
+                const auto u2 = b * newforces.roll;
+                const auto u3 = b * newforces.pitch;
+                const auto u4 = d * newforces.yaw;
 
                 // Equation 12 line 6 for dz/dt in inertial (earth) frame
                 const auto ddz = -wparams.g + (cphi * ctheta) * u1 / m;
@@ -276,7 +276,7 @@ namespace hf {
             // Flag for whether we're airborne and can update dynamics
             bool airborne_;
 
-            static auto constrain_psi(const double psi) -> float
+            static auto constrain_psi(const float psi) -> float
             {
                 const auto twopi = 2 * M_PI;
                 return psi + (psi > twopi ? -twopi : psi < -twopi ? twopi : 0);

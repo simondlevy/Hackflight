@@ -83,8 +83,8 @@ namespace hf {
                     // Get vehicle state from dynamics 
                     const auto state = Dynamics::GetState(dynamics);
 
-                    // Convert state values from doubles/radians to
-                    // floats/degrees for PID controllers
+                    // Convert state values from radians to degrees for PID
+                    // controllers
                     const auto vstate = RadiansToDegrees(state);
 
                     // Add windspeed
@@ -171,16 +171,16 @@ namespace hf {
                     const Dynamics::State state) -> VehicleState 
             {
                 return VehicleState(
-                        (float)state.dx,
-                        (float)state.dy,
-                        (float)state.z,
-                        (float)state.dz,
-                        (float)(Num::kRad2Deg * state.phi),
-                        (float)(Num::kRad2Deg * state.dphi),
-                        (float)(Num::kRad2Deg * state.theta),
-                        (float)(Num::kRad2Deg * state.dtheta),
-                        (float)(Num::kRad2Deg * state.psi),
-                        (float)(Num::kRad2Deg * state.dpsi));
+                        state.dx,
+                        state.dy,
+                        state.z,
+                        state.dz,
+                        Num::kRad2Deg * state.phi,
+                        Num::kRad2Deg * state.dphi,
+                        Num::kRad2Deg * state.theta,
+                        Num::kRad2Deg * state.dtheta,
+                        Num::kRad2Deg * state.psi,
+                        Num::kRad2Deg * state.dpsi);
             }
 
             static auto AddWindSpeed(
