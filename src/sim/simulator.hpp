@@ -185,8 +185,22 @@ namespace hf {
                     const VehicleState & state,
                     const WindSpeeds & wind_speeds) -> VehicleState
             {
-                (void)wind_speeds;
-                return state;
+                return VehicleState(
+                        state.dx + KphToMps(wind_speeds.north),
+                        state.dy - KphToMps(wind_speeds.east),
+                        state.z,
+                        state.dz,
+                        state.phi,
+                        state.dphi,
+                        state.theta,
+                        state.dtheta,
+                        state.psi,
+                        state.dpsi);
+            }
+
+            static auto KphToMps(const float kph) -> float
+            {
+                return kph * 1000 / 3600;
             }
     };
 }
