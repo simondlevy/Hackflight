@@ -114,12 +114,10 @@ class AutopilotHelper {
                 const PluginHelper::message_t & message,
                 const hf::Axes & setpoint) -> hf::Dynamics::State
         {
-            const auto vparams = hf::ApexQuad::kVehicleParams;
-
             return helper_->RunSimulator(
                     hf::ApexQuad::Run,
-                    vparams,
-                    message.wind_speeds,
+                    hf::ApexQuad::kVehicleParams,
+                    message.wind_speed,
                     message.mode,
                     setpoint);
         }

@@ -71,10 +71,10 @@ class UI:
                 self.MODE_ARMED,  # mode
                 0, 0, 0, 0,       # setpoint
                 0,                # control level
-                0, 0)             # wind speeds
+                0, 0)             # wind speed
 
         self._makeWindSpeedControl()
-        self._wind_speeds = [0., 0.]
+        self._wind_speed = [0., 0.]
 
     def startMotorClockwise(self, name):
         self.comms.startMotorClockwise(name)
@@ -91,7 +91,7 @@ class UI:
                    if self._useKeyboard()
                    else self.joystick_method(self.joystick, self.buttons_down))
 
-        self.message = (*cmdinfo, CONTROL_LEVEL, *self._wind_speeds)
+        self.message = (*cmdinfo, CONTROL_LEVEL, *self._wind_speed)
 
         if self.comms.step(self.message) == -1:
             return False
@@ -253,7 +253,7 @@ class UI:
         self.tkroot.update()
 
     def _onNorthSliderChange(self, value):
-        self._wind_speeds[0] = float(value)
+        self._wind_speed[0] = float(value)
 
     def _onEastSliderChange(self, value):
-        self._wind_speeds[1] = float(value)
+        self._wind_speed[1] = float(value)

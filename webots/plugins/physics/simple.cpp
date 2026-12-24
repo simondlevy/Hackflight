@@ -31,7 +31,7 @@ DLLEXPORT void webots_physics_step()
     const auto state = helper_->RunSimulator(
             hf::ApexQuad::Run,
             vparams,
-            message.wind_speeds,
+            message.wind_speed,
             message.mode,
             message.setpoint,
             message.control_level);

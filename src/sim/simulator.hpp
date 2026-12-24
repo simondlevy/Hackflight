@@ -46,7 +46,7 @@ namespace hf {
                  float north;
                  float east;
 
-            } WindSpeeds; 
+            } WindSpeed; 
 
             Simulator() = default;
 
@@ -64,7 +64,7 @@ namespace hf {
                     const Axes & cmd_setpoint,
                     Dynamics::EffectorFun effector_fun,
                     const Dynamics::VehicleParams & vehicle_params,
-                    const WindSpeeds & wind_speeds,
+                    const WindSpeed & wind_speed,
                     const PidController::ControlLevel
                     control_level=PidController::kControlPosHold,
                     const float framerate=32) -> Simulator 
@@ -86,7 +86,7 @@ namespace hf {
                     const auto vstate = StateToVehicleState(state);
 
                     // Add windspeed
-                    const auto vstate_wind = AddWindSpeeds(vstate, wind_speeds);
+                    const auto vstate_wind = AddWindSpeed(vstate, wind_speed);
 
                     // Run fast PID control and mixer in middle loop ----------
                     for (uint32_t j=0; j<kPidFastFreq/kPidSlowFreq; ++j) {
@@ -181,13 +181,13 @@ namespace hf {
                         (float)(Num::kRad2Deg * state.dpsi));
             }
 
-            static auto AddWindSpeeds(
+            static auto AddWindSpeed(
                     const VehicleState & state,
-                    const WindSpeeds & wind_speeds) -> VehicleState
+                    const WindSpeed & wind_speed) -> VehicleState
             {
                 return VehicleState(
-                        state.dx + KphToMps(wind_speeds.north),
-                        state.dy - KphToMps(wind_speeds.east),
+                        state.dx + KphToMps(wind_speed.north),
+                        state.dy - KphToMps(wind_speed.east),
                         state.z,
                         state.dz,
                         state.phi,
