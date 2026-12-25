@@ -23,10 +23,12 @@ from comms import Comms
 
 class UI:
 
-    TAKEOFF_BUTTON = 4  # Left button
+    TAKEOFF_BUTTON = 4  # left button
+    POS_HOLD_BUTTON = 5  # right button
     AUTOPILOT_BUTTON = 0  # 'A' button
 
     TAKEOFF_KEY = 4  # Enter
+    POS_HOLD_KEY = 32  # spacebar
     AUTOPILOT_KEY = 65  # 'a' key
 
     # Should agree with modes in datatypes.hpp
@@ -162,22 +164,25 @@ class UI:
         return self._normalizeJoystickAxis(
                 self._readJoystickRaw(joystick, index))
 
-    def _getModeFromButtonOrKeyboard(self, button, takeoff_button,
-                                     autopilot_button, buttons_down):
+    def _getSettingsFromButtonOrKeyboard(
+            self, button, takeoff_button, autopilot_button, pos_hold_button,
+            buttons_down):
 
         mode = self.message[0]
         mode = self.checkPressed(button, takeoff_button, 'takeoff',
                                  buttons_down, mode)
-        return self.checkPressed(button, autopilot_button, 'autopilot',
+        mode = self.checkPressed(button, autopilot_button, 'autopilot',
                                  buttons_down, mode)
+
+        pid_control_level = 2  # XXX
+
+        return mode, pid_control_level
 
     def _getCommandInfoFromGamepad(self, joystick, buttons_down):
 
-        mode = self._getModeFromButtonOrKeyboard(
+        mode, pid_control_level = self._getSettingsFromButtonOrKeyboard(
                 joystick.getPressedButton(), self.TAKEOFF_BUTTON,
-                self.AUTOPILOT_BUTTON, buttons_down)
-
-        pid_control_level = 2  # XXX
+                self.AUTOPILOT_BUTTON, self.POS_HOLD_BUTTON, buttons_down)
 
         thrust = -self._readJoystickAxis(joystick, 1)
         roll = self._readJoystickAxis(joystick, 3)
@@ -194,11 +199,9 @@ class UI:
                             if self._getButtonFromAxis(joystick, 7)
                             else -1)
 
-        mode = self._getModeFromButtonOrKeyboard(
+        mode, pid_control_level = self._getSettingsFromButtonOrKeyboard(
                 button_from_axis, self.TAKEOFF_BUTTON, self.AUTOPILOT_BUTTON,
-                buttons_down)
-
-        pid_control_level = 2  # XXX
+                self.POS_HOLD_KEY, buttons_down)
 
         thrust = self._readJoystickAxis(joystick, 2)
         roll = self._readJoystickAxis(joystick, 0)
@@ -215,10 +218,9 @@ class UI:
 
         key = keyboard.getKey()
 
-        mode = self._getModeFromButtonOrKeyboard(
-                key, self.TAKEOFF_KEY, self.AUTOPILOT_KEY, keys_down)
-
-        pid_control_level = 2  # XXX
+        mode, pid_control_level = self._getSettingsFromButtonOrKeyboard(
+                key, self.TAKEOFF_KEY, self.AUTOPILOT_KEY,
+                self.POS_HOLD_KEY, keys_down)
 
         thrust = +1 if key == ord('W') else -1 if key == ord('S') else 0
 
