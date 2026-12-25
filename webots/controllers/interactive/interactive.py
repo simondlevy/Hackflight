@@ -24,16 +24,18 @@ from ui import UI
 from quadprops import start_propellers
 
 
-def main():
+def istrue(s):
+    return s.strip().lower() == "true"
 
-    support_windspeed = True if argv[1] == "true" else False
+
+def main():
 
     ui = UI()
 
     start_propellers(ui.robot)
 
     while True:
-        if not ui.step(support_windspeed):
+        if not ui.step(istrue(argv[1]), istrue(argv[2])):
             break
 
 
