@@ -47,7 +47,7 @@ class PluginHelper {
         typedef struct {
 
             hf::Mode mode;
-            hf::PidController::ControlLevel control_level;
+            hf::PidController::ControlLevel pid_control_level;
             hf::Axes setpoint;
             hf::Simulator::WindSpeed wind_speed;
 
@@ -119,7 +119,7 @@ class PluginHelper {
                 const hf::Simulator::WindSpeed & wind_speed,
                 const hf::Mode mode,
                 const hf::Axes & setpoint,
-                const hf::PidController::ControlLevel control_level =
+                const hf::PidController::ControlLevel pid_control_level =
                 hf::PidController::kControlPosHold) -> hf::VehicleState
         {
             simulator_ = hf::Simulator::Step(
@@ -129,7 +129,7 @@ class PluginHelper {
                     effector_fun,
                     vehicle_params,
                     wind_speed,
-                    control_level);
+                    pid_control_level);
 
             return hf::Simulator::GetState(simulator_);
         }

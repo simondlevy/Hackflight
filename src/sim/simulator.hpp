@@ -67,7 +67,7 @@ namespace hf {
                     const Dynamics::VehicleParams & vehicle_params,
                     const WindSpeed & wind_speed,
                     const PidController::ControlLevel
-                    control_level=PidController::kControlPosHold,
+                    pid_control_level=PidController::kControlPosHold,
                     const float framerate=32) -> Simulator 
             {
                 (void)wind_speed;  // XXX
@@ -102,12 +102,12 @@ namespace hf {
                                 mode,
                                 vstate,
                                 cmd_setpoint,
-                                control_level);
+                                pid_control_level);
 
                         const auto pid_setpoint =
                             PidController::GetSetpoint(pid_controller);
 
-                        //Report(mode, control_level, pid_setpoint);
+                        //Report(mode, pid_control_level, pid_setpoint);
 
                         // Run PID-control output through vehicle effector
                         // dynamics to get thrust, roll, pitch, yaw forces
@@ -145,7 +145,7 @@ namespace hf {
 
             static void Report(
                     const Mode mode,
-                    const PidController::ControlLevel control_level,
+                    const PidController::ControlLevel pid_control_level,
                     const Axes & setpoint)
             {
                 std::string mode_names[5] = {
@@ -162,9 +162,9 @@ namespace hf {
                     "POS-HOLD"
                 };
 
-                printf("mode=%s control=%s thrust=%3.3f\n",
+                printf("mode=%s pid_control=%s thrust=%3.3f\n",
                         mode_names[mode].c_str(),
-                        control_names[control_level].c_str(),
+                        control_names[pid_control_level].c_str(),
                         setpoint.thrust);
             }
 

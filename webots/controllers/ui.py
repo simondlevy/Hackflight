@@ -34,6 +34,10 @@ class UI:
     MODE_HOVER = 2
     MODE_AUTO = 3
 
+    # Should agree with levels in pidcontrol.hpp
+    PID_CONTROL_LEVEL_ALT_HOLD = 1
+    PID_CONTROL_LEVEL_POS_HOLD = 2
+
     #  Wind-speed GUI
     MAX_WIND_SPEED_KPH = 20
 
@@ -72,13 +76,13 @@ class UI:
             self._printKeyboardInstructions()
 
         self.buttons_down = {
-                key: False for key in ('takeoff', 'pos_hold', 'autopilot')
+            key: False for key in ('takeoff', 'pos_hold', 'autopilot')
         }
 
         self.message = (
                 self.MODE_ARMED,  # mode
+                0,                # PID control level
                 0, 0, 0, 0,       # setpoint
-                0,                # control level
                 0, 0)             # wind speed
 
         self._makeWindSpeedControl()
@@ -173,14 +177,14 @@ class UI:
                 joystick.getPressedButton(), self.TAKEOFF_BUTTON,
                 self.AUTOPILOT_BUTTON, buttons_down)
 
-        control_level = 2  # XXX
+        pid_control_level = 2  # XXX
 
         thrust = -self._readJoystickAxis(joystick, 1)
         roll = self._readJoystickAxis(joystick, 3)
         pitch = -self._readJoystickAxis(joystick, 4)
         yaw = self._readJoystickAxis(joystick, 0)
 
-        return mode, control_level, thrust, roll, pitch, yaw
+        return mode, pid_control_level, thrust, roll, pitch, yaw
 
     def _getCommandInfoFromRadio(self, joystick, buttons_down):
 
@@ -194,14 +198,14 @@ class UI:
                 button_from_axis, self.TAKEOFF_BUTTON, self.AUTOPILOT_BUTTON,
                 buttons_down)
 
-        control_level = 2  # XXX
+        pid_control_level = 2  # XXX
 
         thrust = self._readJoystickAxis(joystick, 2)
         roll = self._readJoystickAxis(joystick, 0)
         pitch = self._readJoystickAxis(joystick, 1)
         yaw = self._readJoystickAxis(joystick, 3)
 
-        return mode, control_level, thrust, roll, pitch, yaw
+        return mode, pid_control_level, thrust, roll, pitch, yaw
 
     def _getButtonFromAxis(self, joystick, index):
 
@@ -214,7 +218,7 @@ class UI:
         mode = self._getModeFromButtonOrKeyboard(
                 key, self.TAKEOFF_KEY, self.AUTOPILOT_KEY, keys_down)
 
-        control_level = 2  # XXX
+        pid_control_level = 2  # XXX
 
         thrust = +1 if key == ord('W') else -1 if key == ord('S') else 0
 
@@ -228,7 +232,7 @@ class UI:
 
         yaw = +0.5 if key == ord('E') else -0.5 if key == ord('Q') else 0
 
-        return mode, control_level, thrust, roll, pitch, yaw
+        return mode, pid_control_level, thrust, roll, pitch, yaw
 
     def _useKeyboard(self):
         return self.joystick_method is None
