@@ -149,10 +149,6 @@ namespace hf {
                         // dynamics to get thrust, roll, pitch, yaw forces
                         const auto forces = effector_fun(pid_setpoint);
 
-                        // XXX
-                        Dynamics::VehicleParams vp;
-                        memcpy(&vp, &vehicle_params, sizeof(vp));
-
                         // Run dynamics in inner loop -------------------------
                         for (uint32_t k=0; k<kDynamicsFreq/kPidFastFreq; ++k) {
 
@@ -163,7 +159,8 @@ namespace hf {
                                     d,
                                     world_params.rho,
                                     world_params.g,
-                                    vp,
+                                    vehicle_params.m,
+                                    vehicle_params.l,
                                     1/kDynamicsFreq, // dt
                                     forces);
                         }

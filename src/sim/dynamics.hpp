@@ -50,20 +50,6 @@ namespace hf {
 
         public:
 
-            typedef struct {
-
-                // Crucial values
-                float vbat; // volts
-                uint8_t n;   // number of motors
-                float kv;   // motor RPMS per volt
-                float m;    // mass [kg]
-                float l;    // arm length [m]
-
-                // Needed for display only
-                float leg_height; // m
-
-            } VehicleParams; 
-
             typedef Axes (*EffectorFun)(const Axes & setpoint);
 
             // Vehicle state (Equation 11)
@@ -90,13 +76,12 @@ namespace hf {
                     const float d,
                     const float rho,
                     const float g,
-                    const VehicleParams & vparams,
+                    const float m,
+                    const float l,
                     const float dt,
                     const Axes & forces) -> Dynamics
             {
                 // Useful abbreviations
-                const auto m = vparams.m;
-                const auto l = vparams.l;
                 const auto s = dyn.state_;
                 const auto ds = dyn.dstate_;
                 const auto cnphi = cos(-s.phi);
@@ -108,14 +93,9 @@ namespace hf {
                 // Scale forces by air density
                 const auto newforces = Axes::Scale(forces, rho);
 
-                // Equation 6 from Bouabdallah et al 2004
-                const auto u1 = b * newforces.thrust;
-                const auto u2 = b * newforces.roll;
-                const auto u3 = b * newforces.pitch;
-                const auto u4 = d * newforces.yaw;
-
                 // Equation 12 line 6 for dz/dt in inertial (earth) frame
-                const auto ddz = -g + (cos(s.phi) * cos(s.theta)) * u1 / m;
+                const auto ddz = -g + (cos(s.phi) * cos(s.theta)) *
+                    b * newforces.thrust / m;
 
                 // We're airborne once net dz/dt exceeds 0; no longer
                 // if vertical velocity is negative and altitude is no longer
@@ -140,6 +120,12 @@ namespace hf {
                         s.dtheta + (airborne ? dt * ds.dtheta : 0),
                         constrain_psi(s.psi + (airborne ? dt * ds.psi : 0)),
                         s.dpsi + (airborne ? dt * ds.dpsi : 0));
+
+                // Equation 6 from Bouabdallah et al 2004
+                const auto u1 = b * newforces.thrust;
+                const auto u2 = b * newforces.roll;
+                const auto u3 = b * newforces.pitch;
+                const auto u4 = d * newforces.yaw;
 
                 const auto newdstate = !airborne ? VehicleState() :
 
@@ -174,15 +160,6 @@ namespace hf {
                         Dynamics(newstate, newdstate, airborne); 
 
             } // update
-
-            static auto GetMotorThrust(
-                    const VehicleParams & vparams,
-                    const float motor) -> float
-            {
-                const auto rpm = motor * vparams.vbat * vparams.kv;
-                const auto omega = rpm * 2 * M_PI / 60;
-                return omega * omega;
-            }
 
         private:
 
