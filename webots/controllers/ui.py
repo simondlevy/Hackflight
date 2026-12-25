@@ -23,10 +23,10 @@ from comms import Comms
 
 class UI:
 
-    HOVER_BUTTON = 4  # Left button
+    TAKEOFF_BUTTON = 4  # Left button
     AUTOPILOT_BUTTON = 0  # 'A' button
 
-    HOVER_KEY = 4  # Enter
+    TAKEOFF_KEY = 4  # Enter
     AUTOPILOT_KEY = 65  # 'a' key
 
     # Should agree with modes in datatypes.hpp
@@ -158,36 +158,36 @@ class UI:
     def _getCommandInfoFromGamepad(self, joystick, buttons_down):
 
         mode = self._getModeFromButtonOrKeyboard(
-                joystick.getPressedButton(), self.HOVER_BUTTON,
+                joystick.getPressedButton(), self.TAKEOFF_BUTTON,
                 self.AUTOPILOT_BUTTON, buttons_down)
+
+        control_level = 2  # XXX
 
         thrust = -self._readJoystickAxis(joystick, 1)
         roll = self._readJoystickAxis(joystick, 3)
         pitch = -self._readJoystickAxis(joystick, 4)
         yaw = self._readJoystickAxis(joystick, 0)
 
-        control_level = 2  # XXX
-
         return mode, control_level, thrust, roll, pitch, yaw
 
     def _getCommandInfoFromRadio(self, joystick, buttons_down):
 
-        button_from_axis = (self.HOVER_BUTTON
+        button_from_axis = (self.TAKEOFF_BUTTON
                             if self._getButtonFromAxis(joystick, 5)
                             else self.AUTOPILOT_BUTTON
                             if self._getButtonFromAxis(joystick, 7)
                             else -1)
 
         mode = self._getModeFromButtonOrKeyboard(
-                button_from_axis, self.HOVER_BUTTON, self.AUTOPILOT_BUTTON,
+                button_from_axis, self.TAKEOFF_BUTTON, self.AUTOPILOT_BUTTON,
                 buttons_down)
+
+        control_level = 2  # XXX
 
         thrust = self._readJoystickAxis(joystick, 2)
         roll = self._readJoystickAxis(joystick, 0)
         pitch = self._readJoystickAxis(joystick, 1)
         yaw = self._readJoystickAxis(joystick, 3)
-
-        control_level = 2  # XXX
 
         return mode, control_level, thrust, roll, pitch, yaw
 
@@ -200,7 +200,9 @@ class UI:
         key = keyboard.getKey()
 
         mode = self._getModeFromButtonOrKeyboard(
-                key, self.HOVER_KEY, self.AUTOPILOT_KEY, keys_down)
+                key, self.TAKEOFF_KEY, self.AUTOPILOT_KEY, keys_down)
+
+        control_level = 2  # XXX
 
         thrust = +1 if key == ord('W') else -1 if key == ord('S') else 0
 
@@ -213,8 +215,6 @@ class UI:
                  0)
 
         yaw = +0.5 if key == ord('E') else -0.5 if key == ord('Q') else 0
- 
-        control_level = 2  # XXX
 
         return mode, control_level, thrust, roll, pitch, yaw
 
