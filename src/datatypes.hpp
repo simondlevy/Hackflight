@@ -74,7 +74,7 @@ namespace hf {
 
         kModeIdle,
         kModeArmed,
-        kModeHover,
+        kModeHover, // alt-hold (and pos-hold)
         kModeAutopilot,
         kModePanic
 

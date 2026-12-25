@@ -23,8 +23,11 @@ from comms import Comms
 
 class UI:
 
-    HOVER_BUTTON = 4
-    AUTOPILOT_BUTTON = 5
+    HOVER_BUTTON = 4  # Left button
+    AUTOPILOT_BUTTON = 0  # 'A' button
+
+    HOVER_KEY = 4  # Enter
+    AUTOPILOT_KEY = 65  # 'a' key
 
     # Should agree with modes in datatypes.hpp
     MODE_ARMED = 1
@@ -193,7 +196,8 @@ class UI:
 
         key = keyboard.getKey()
 
-        mode = self._getModeFromButtonOrKeyboard(key, 4, 32, keys_down)
+        mode = self._getModeFromButtonOrKeyboard(
+                key, self.HOVER_KEY, self.AUTOPILOT_KEY, keys_down)
 
         thrust = +1 if key == ord('W') else -1 if key == ord('S') else 0
 
