@@ -71,7 +71,7 @@ class UI:
         if self._useKeyboard():
             self._printKeyboardInstructions()
 
-        self.buttons_down = {'hover': False, 'auto': False}
+        self.buttons_down = {'takeoff': False, 'autopilot': False}
 
         self.message = (
                 self.MODE_ARMED,  # mode
@@ -120,11 +120,21 @@ class UI:
 
     def _switchMode(self, what, mode):
         '''A little state-transition machine'''
+
         return (
-            self.MODE_HOVER if mode == self.MODE_ARMED and what == 'hover' else
-            self.MODE_ARMED if mode == self.MODE_HOVER and what == 'hover' else
-            self.MODE_AUTO if mode == self.MODE_HOVER and what == 'auto' else
-            self.MODE_HOVER if mode == self.MODE_AUTO and what == 'auto' else
+
+            self.MODE_HOVER if (mode == self.MODE_ARMED
+                                and what == 'takeoff') else
+
+            self.MODE_ARMED if (mode == self.MODE_HOVER
+                                and what == 'takeoff') else
+
+            self.MODE_AUTO if (mode == self.MODE_HOVER
+                               and what == 'autopilot') else
+
+            self.MODE_HOVER if (mode == self.MODE_AUTO
+                                and what == 'autopilot') else
+
             mode)
 
     def checkPressed(self, button, target, what, buttons_down, mode):
@@ -146,14 +156,14 @@ class UI:
         return self._normalizeJoystickAxis(
                 self._readJoystickRaw(joystick, index))
 
-    def _getModeFromButtonOrKeyboard(self, button, hover_button, auto_button,
-                                     buttons_down):
+    def _getModeFromButtonOrKeyboard(self, button, takeoff_button,
+                                     autopilot_button, buttons_down):
 
         mode = self.message[0]
-        mode = self.checkPressed(button, hover_button, 'hover', buttons_down,
-                                 mode)
-        return self.checkPressed(button, auto_button, 'auto', buttons_down,
-                                 mode)
+        mode = self.checkPressed(button, takeoff_button, 'takeoff',
+                                 buttons_down, mode)
+        return self.checkPressed(button, autopilot_button, 'autopilot',
+                                 buttons_down, mode)
 
     def _getCommandInfoFromGamepad(self, joystick, buttons_down):
 
