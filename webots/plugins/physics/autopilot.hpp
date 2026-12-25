@@ -68,7 +68,7 @@ class AutopilotHelper {
             _collided = false;
             
             const auto p = world.robotPose;
-            helper_ = new PluginHelper({p.x, p.y, p.z, p.phi, p.theta, p.psi});
+            helper_ = new PluginHelper(p.x, p.y, p.z, p.phi, p.theta, p.psi);
         }
 
         ~AutopilotHelper()
@@ -77,7 +77,7 @@ class AutopilotHelper {
         }
 
         auto GetState(
-                const PluginHelper::message_t & message) -> hf::Dynamics::State
+                const PluginHelper::message_t & message) -> hf::VehicleState
         {
             return GetState(message, message.setpoint);
         }
@@ -112,7 +112,7 @@ class AutopilotHelper {
 
         auto GetState(
                 const PluginHelper::message_t & message,
-                const hf::Axes & setpoint) -> hf::Dynamics::State
+                const hf::Axes & setpoint) -> hf::VehicleState
         {
             return helper_->RunSimulator(
                     hf::ApexQuad::Run,

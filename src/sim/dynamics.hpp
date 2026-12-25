@@ -52,107 +52,42 @@ namespace hf {
 
             static constexpr float kRollPitchYawScale = 500;
 
-            class Pose {
-
-                public:
-
-                    double x;       // positive forward
-                    double y;       // positive rightward
-                    double z;       // positive upward
-                    double phi;     // positive roll right
-                    double theta;   // positive nose down
-                    double psi;     // positive nose right
-
-                    Pose() = default;
-
-                    Pose(const Pose & other) = default;
-
-                    Pose(
-                            const double x, 
-                            const double y,
-                            const double z, 
-                            const double phi, 
-                            const double theta,
-                            const double psi) 
-                        : x(x), y(y), z(z), phi(phi), theta(theta), psi(psi) {}
-            };
-
-            // From Eqn. (11) in Bouabdallah,  Murrieri, Siegwart (2004). 
-            // We use ENU coordinates based on 
-            // https://www.bitcraze.io/documentation/system/platform/
-            //   cf2-coordinate-system
-            // Position in meters, velocity in meters/second, angles in degrees,
-            // angular velocity in degrees/second.
-            class State {
-
-                public:
-
-                    double x;       // positive forward
-                    double dx;      // positive forward
-                    double y;       // positive rightward
-                    double dy;      // positive rightward
-                    double z;       // positive upward
-                    double dz;      // positive upward
-                    double phi;     // positive roll right
-                    double dphi;    // positive roll right
-                    double theta;   // positive nose down
-                    double dtheta;  // positive nose down
-                    double psi;     // positive nose right
-                    double dpsi;    // positive nose right
-
-                    State() = default;
-
-                    State(const Pose & p) 
-                        : x(p.x), dx(0), y(p.y), dy(0), z(p.z), dz(0),
-                        phi(p.phi), dphi(0), theta(p.theta), dtheta(0),
-                        psi(p.psi), dpsi(0) {}
-
-                    State(
-                            const double x, const double dx,
-                            const double y, const double dy,
-                            const double z, const double dz,
-                            const double phi, const double dphi,
-                            const double theta, const double dtheta,
-                            const double psi, const double dpsi)
-                        : x(x), dx(dx), y(y), dy(dy), z(z), dz(dz), phi(phi),
-                        dphi(dphi), theta(theta), dtheta(dtheta),
-                        psi(psi), dpsi(dpsi) {}
-            };
-
             typedef struct {
 
                 // Crucial values
-                double vbat; // volts
+                float vbat; // volts
                 uint8_t n;   // number of motors
-                double kv;   // motor RPMS per volt
-                double m;    // mass [kg]
-                double l;    // arm length [m]
+                float kv;   // motor RPMS per volt
+                float m;    // mass [kg]
+                float l;    // arm length [m]
 
                 // Needed for display only
-                double leg_height; // m
+                float leg_height; // m
 
             } VehicleParams; 
 
             typedef struct {
 
-                double g;   // gravitational constant [m/s/s]
-                double rho; // air density [kg/m^3]
+                float g;   // gravitational constant [m/s/s]
+                float rho; // air density [kg/m^3]
 
             } WorldParams; 
 
-           typedef Axes (*EffectorFun)(const Axes & setpoint);
+            typedef Axes (*EffectorFun)(const Axes & setpoint);
 
             Dynamics() = default;
 
             Dynamics& operator=(const Dynamics& other) = default;
 
-            Dynamics(const Pose & pose)
-                : state_(pose), airborne_(false) {}
+            Dynamics(const float x, const float y, const float z,
+                    const float phi, const float theta, const float psi)
+                : state_(VehicleState(
+                            x, 0, y, 0, z, 0, phi, 0, theta, 0, psi, 0)),
+                airborne_(false) {}
 
-            Dynamics(const State & state, const State & dstate,
+            Dynamics(const VehicleState & state, const VehicleState & dstate,
                     const bool airborne)
                 : state_(state), dstate_(dstate), airborne_(airborne) {}
-
 
             static auto Update(
                     const Dynamics & dyn,
@@ -190,10 +125,10 @@ namespace hf {
                 const auto newforces = Axes::Scale(forces, rho);
 
                 // Equation 6 from Bouabdallah et al 2004
-                const double u1 = b * newforces.thrust;
-                const double u2 = b * newforces.roll;
-                const double u3 = b * newforces.pitch;
-                const double u4 = d * newforces.yaw;
+                const auto u1 = b * newforces.thrust;
+                const auto u2 = b * newforces.roll;
+                const auto u3 = b * newforces.pitch;
+                const auto u4 = d * newforces.yaw;
 
                 // Equation 12 line 6 for dz/dt in inertial (earth) frame
                 const auto ddz = -wparams.g + (cphi * ctheta) * u1 / m;
@@ -208,7 +143,7 @@ namespace hf {
 
                 // Compute state as first temporal integral of first temporal
                 // derivative
-                const auto newstate = State(
+                const auto newstate = VehicleState(
                         s.x + (airborne ? dt * ds.x : 0),
                         s.dx + (airborne ? dt * ds.dx : 0),
                         s.y + (airborne ? dt * ds.y : 0),
@@ -222,11 +157,11 @@ namespace hf {
                         constrain_psi(s.psi + (airborne ? dt * ds.psi : 0)),
                         s.dpsi + (airborne ? dt * ds.dpsi : 0));
 
-                const auto newdstate = !airborne ? State() :
+                const auto newdstate = !airborne ? VehicleState() :
 
                     // Equation 12: compute new temporaral first derivative of
                     // state from forces on vehicle
-                    State(
+                    VehicleState(
                             s.dx,
                             (cnphi*stheta*cpsi + snphi*spsi) * u1/m ,
                             s.dy,
@@ -244,7 +179,12 @@ namespace hf {
                 return dyn.airborne_ && !airborne ?
 
                     // yes: reset dynamics, keeping current pose
-                    Dynamics(Pose(s.x, s.y, s.z, s.phi, s.theta, s.psi)) :
+                    Dynamics(
+                            VehicleState(
+                                s.x, 0, s.y, 0, s.z, 0,
+                                s.phi, 0, s.theta, 0, s.psi, 0),
+                            VehicleState(),
+                            false) :
 
                         // no: update dynamics as usual
                         Dynamics(newstate, newdstate, airborne); 
@@ -260,7 +200,7 @@ namespace hf {
                 return omega * omega;
             }
 
-            static State GetState(const Dynamics & d)
+            static VehicleState GetState(const Dynamics & d)
             {
                 return d.state_;
             }
@@ -268,15 +208,15 @@ namespace hf {
         private:
 
             // Vehicle state (Equation 11)
-            State state_;
+            VehicleState state_;
 
             // Vehicle state first derivative (Equation 12)
-            State dstate_;
+            VehicleState dstate_;
 
             // Flag for whether we're airborne and can update dynamics
             bool airborne_;
 
-            static auto constrain_psi(const double psi) -> float
+            static auto constrain_psi(const float psi) -> float
             {
                 const auto twopi = 2 * M_PI;
                 return psi + (psi > twopi ? -twopi : psi < -twopi ? twopi : 0);

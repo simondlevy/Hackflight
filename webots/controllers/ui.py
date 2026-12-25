@@ -23,6 +23,9 @@ from comms import Comms
 
 class UI:
 
+    HOVER_BUTTON = 4
+    AUTOPILOT_BUTTON = 5
+
     # Should agree with modes in datatypes.hpp
     MODE_ARMED = 1
     MODE_HOVER = 2
@@ -153,7 +156,8 @@ class UI:
     def _getCommandInfoFromGamepad(self, joystick, buttons_down):
 
         mode = self._getModeFromButtonOrKeyboard(
-                joystick.getPressedButton(), 4, 5, buttons_down)
+                joystick.getPressedButton(), self.HOVER_BUTTON,
+                self.AUTOPILOT_BUTTON, buttons_down)
 
         thrust = -self._readJoystickAxis(joystick, 1)
         roll = self._readJoystickAxis(joystick, 3)
@@ -164,12 +168,15 @@ class UI:
 
     def _getCommandInfoFromRadio(self, joystick, buttons_down):
 
-        button_from_axis = (4 if self._getButtonFromAxis(joystick, 5)
-                            else 5 if self._getButtonFromAxis(joystick, 7)
+        button_from_axis = (self.HOVER_BUTTON
+                            if self._getButtonFromAxis(joystick, 5)
+                            else self.AUTOPILOT_BUTTON
+                            if self._getButtonFromAxis(joystick, 7)
                             else -1)
 
         mode = self._getModeFromButtonOrKeyboard(
-                button_from_axis, 4, 5, buttons_down)
+                button_from_axis, self.HOVER_BUTTON, self.AUTOPILOT_BUTTON,
+                buttons_down)
 
         thrust = self._readJoystickAxis(joystick, 2)
         roll = self._readJoystickAxis(joystick, 0)

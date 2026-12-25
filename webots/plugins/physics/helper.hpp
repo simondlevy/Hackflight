@@ -55,11 +55,12 @@ class PluginHelper {
 
         dBodyID robot_body;
 
-        PluginHelper() : PluginHelper({0, 0, 0, 0, 0, 0}) {}
+        PluginHelper() : PluginHelper(0, 0, 0, 0, 0, 0) {}
 
-        PluginHelper(const hf::Dynamics::Pose & starting_pose)
+        PluginHelper(const float x, const float y, const float z,
+                const float phi, const float theta, const float psi)
         {
-            simulator_ = hf::Simulator(starting_pose);
+            simulator_ = hf::Simulator( x, y, z, phi, theta, psi);
 
             robot_body = InitBody(kRobotName);
 
@@ -92,7 +93,7 @@ class PluginHelper {
             }
 
             return body;
-         }
+        }
 
         // Get sim info from main program
         static auto GetMessage() -> message_t
@@ -119,7 +120,7 @@ class PluginHelper {
                 const hf::Mode mode,
                 const hf::Axes & setpoint,
                 const hf::PidController::ControlLevel control_level =
-                hf::PidController::kControlPosHold) -> hf::Dynamics::State
+                hf::PidController::kControlPosHold) -> hf::VehicleState
         {
             simulator_ = hf::Simulator::Step(
                     simulator_,
@@ -135,10 +136,10 @@ class PluginHelper {
 
         void SetDbody(
                 const hf::Dynamics::VehicleParams vparams,
-                const hf::Dynamics::State & state)
+                const hf::VehicleState & state)
         {
             // Add leg height to altitude to avoid sinking below floor
-            const auto z = std::max(0., state.z) + vparams.leg_height;
+            const auto z = std::max(0.f, state.z) + vparams.leg_height;
 
             // Negate Y to make leftward positive
             dBodySetPosition(robot_body, state.x, -state.y, z);
@@ -164,14 +165,14 @@ class PluginHelper {
         }
 
         void WriteLog(
-                const hf::Dynamics::State & state,
+                const hf::VehicleState & state,
                 const hf::Mode mode,
                 const hf::Axes cmd_setpoint,
                 const hf::Dynamics::VehicleParams vparams)
         {
             const auto pid_setpoint =
                 hf::Simulator::GetPidSetpoint(simulator_);
-            
+
             std::fprintf(logfile_,
                     "%f,%d,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f\n",
                     GetCurrentTime(), mode,

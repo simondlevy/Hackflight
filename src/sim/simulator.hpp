@@ -41,17 +41,18 @@ namespace hf {
 
         public:
 
-             typedef struct {
+            typedef struct {
 
-                 float north;
-                 float east;
+                float north;
+                float east;
 
             } WindSpeed; 
 
             Simulator() = default;
 
-            Simulator(const Dynamics::Pose & pose)
-                : dynamics_(Dynamics(pose)),
+            Simulator(const float x, const float y, const float z,
+                    const float phi, const float theta, const float psi)
+                : dynamics_(Dynamics(x, y, z, phi, theta, psi)),
                 pid_controller_(PidController()) {}
 
             Simulator(const Dynamics & dynamics,
@@ -83,8 +84,8 @@ namespace hf {
                     // Get vehicle state from dynamics 
                     const auto state = Dynamics::GetState(dynamics);
 
-                    // Convert state values from doubles/radians to
-                    // floats/degrees for PID controllers
+                    // Convert state values from radians to degrees for PID
+                    // controllers
                     const auto vstate = RadiansToDegrees(state);
 
                     // Add windspeed
@@ -167,20 +168,21 @@ namespace hf {
                         setpoint.thrust);
             }
 
-            static auto RadiansToDegrees(
-                    const Dynamics::State state) -> VehicleState 
+            static auto RadiansToDegrees(VehicleState state) -> VehicleState
             {
                 return VehicleState(
-                        (float)state.dx,
-                        (float)state.dy,
-                        (float)state.z,
-                        (float)state.dz,
-                        (float)(Num::kRad2Deg * state.phi),
-                        (float)(Num::kRad2Deg * state.dphi),
-                        (float)(Num::kRad2Deg * state.theta),
-                        (float)(Num::kRad2Deg * state.dtheta),
-                        (float)(Num::kRad2Deg * state.psi),
-                        (float)(Num::kRad2Deg * state.dpsi));
+                        state.x,
+                        state.dx,
+                        state.y,
+                        state.dy,
+                        state.z,
+                        state.dz,
+                        Num::kRad2Deg * state.phi,
+                        Num::kRad2Deg * state.dphi,
+                        Num::kRad2Deg * state.theta,
+                        Num::kRad2Deg * state.dtheta,
+                        Num::kRad2Deg * state.psi,
+                        Num::kRad2Deg * state.dpsi);
             }
 
             static auto AddWindSpeed(
@@ -188,7 +190,9 @@ namespace hf {
                     const WindSpeed & wind_speed) -> VehicleState
             {
                 return VehicleState(
+                        state.x,
                         state.dx + KphToMps(wind_speed.north),
+                        state.y,
                         state.dy - KphToMps(wind_speed.east),
                         state.z,
                         state.dz,
