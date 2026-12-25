@@ -37,8 +37,8 @@ class UI:
     MODE_AUTO = 3
 
     # Should agree with levels in pidcontrol.hpp
-    PID_CONTROL_LEVEL_ALT_HOLD = 1
-    PID_CONTROL_LEVEL_POS_HOLD = 2
+    PID_ALT_HOLD = 1
+    PID_POS_HOLD = 2
 
     #  Wind-speed GUI
     MAX_WIND_SPEED_KPH = 20
@@ -82,8 +82,8 @@ class UI:
         }
 
         self.message = (
-                self.MODE_ARMED,  # mode
-                0,                # PID control level
+                self.MODE_ARMED,
+                self.PID_ALT_HOLD,
                 0, 0, 0, 0,       # setpoint
                 0, 0)             # wind speed
 
@@ -145,7 +145,7 @@ class UI:
 
             mode)
 
-    def checkPressed(self, button, target, what, buttons_down, mode):
+    def checkPressedMode(self, button, target, what, buttons_down, mode):
         if button == target:
             if not buttons_down[what]:
                 mode = self._switchMode(what, mode)
@@ -153,6 +153,18 @@ class UI:
         else:
             buttons_down[what] = False
         return mode
+
+    def checkPressedPidControlLevel(
+            self, button, target, buttons_down, pid_control_level):
+        if button == target:
+            if not buttons_down['pid_control']:
+                pid_control_level = (self.PID_POS_HOLD
+                                     if pid_control_level == self.PID_ALT_HOLD
+                                     else self.PID_ALT_HOLD)
+            buttons_down['pid_control'] = True
+        else:
+            buttons_down['pid_control'] = False
+        return pid_control_level
 
     def _normalizeJoystickAxis(self, rawval):
         return 2 * rawval / (2**16)
@@ -164,17 +176,19 @@ class UI:
         return self._normalizeJoystickAxis(
                 self._readJoystickRaw(joystick, index))
 
-    def _getSettingsFromButtonOrKeyboard(
-            self, button, takeoff_button, autopilot_button, pos_hold_button,
-            buttons_down):
+    def _getSettingsFromButtonOrKeyboard(self, button, takeoff_button,
+                                         autopilot_button, pos_hold_button,
+                                         buttons_down):
 
         mode = self.message[0]
-        mode = self.checkPressed(button, takeoff_button, 'takeoff',
-                                 buttons_down, mode)
-        mode = self.checkPressed(button, autopilot_button, 'autopilot',
-                                 buttons_down, mode)
+        mode = self.checkPressedMode(button, takeoff_button, 'takeoff',
+                                     buttons_down, mode)
+        mode = self.checkPressedMode(button, autopilot_button, 'autopilot',
+                                     buttons_down, mode)
 
-        pid_control_level = 2  # XXX
+        pid_control_level = self.message[1]
+        pid_control_level = self.checkPressedPidControlLevel(
+                button, pos_hold_button, buttons_down, pid_control_level)
 
         return mode, pid_control_level
 

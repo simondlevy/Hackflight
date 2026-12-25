@@ -34,7 +34,7 @@ DLLEXPORT void webots_physics_step()
             message.wind_speed,
             message.mode,
             message.setpoint,
-            message.control_level);
+            message.pid_control_level);
 
     helper_->SetDbody(vparams, state);
 
