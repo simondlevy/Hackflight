@@ -82,9 +82,6 @@ namespace hf {
                 // Useful abbreviations
                 const auto s = dyn.state_;
 
-                // Scale forces by air density
-                const auto newforces = Axes::Scale(forces, rho);
-
                 const auto airborne = IsAirborne(s, forces, g, b, m, rho,
                         dyn.airborne_);
 
@@ -92,53 +89,13 @@ namespace hf {
 
                 // Compute state as first temporal integral of first temporal
                 // derivative
-                const auto newstate = VehicleState(
-                        s.x + (airborne ? dt * ds.x : 0),
-                        s.dx + (airborne ? dt * ds.dx : 0),
-                        s.y + (airborne ? dt * ds.y : 0),
-                        s.dy + (airborne ? dt * ds.dy : 0),
-                        s.z + (airborne ? dt * ds.z : 0),
-                        s.dz + (airborne ? dt * ds.dz : 0),
-                        s.phi + (airborne ? dt * ds.phi : 0),
-                        s.dphi + (airborne ? dt * ds.dphi : 0),
-                        s.theta + (airborne ? dt * ds.theta : 0),
-                        s.dtheta + (airborne ? dt * ds.dtheta : 0),
-                        constrain_psi(s.psi + (airborne ? dt * ds.psi : 0)),
-                        s.dpsi + (airborne ? dt * ds.dpsi : 0));
+                const auto newstate = GetNewState(s, ds, dt, airborne);
 
-                // Equation 12 line 6 for dz/dt in inertial (earth) frame
-                const auto ddz = -g + (cos(s.phi) * cos(s.theta)) *
-                    b * newforces.thrust / m;
-
-                // Equation 6 from Bouabdallah et al 2004
-                const auto u1 = b * newforces.thrust;
-                const auto u2 = b * newforces.roll;
-                const auto u3 = b * newforces.pitch;
-                const auto u4 = d * newforces.yaw;
-
-                const auto cnphi = cos(-s.phi);
-                const auto stheta = sin(s.theta);
-                const auto snphi = sin(-s.phi);
-                const auto cpsi = cos(s.psi);
-                const auto spsi = sin(s.psi);
+                // Scale forces by air density
+                const auto newforces = Axes::Scale(forces, rho);
 
                 const auto newdstate = !airborne ? VehicleState() :
-
-                    // Equation 12: compute new temporaral first derivative of
-                    // state from forces on vehicle
-                    VehicleState(
-                            s.dx,
-                            (cnphi*stheta*cpsi + snphi*spsi) * u1/m ,
-                            s.dy,
-                            (cnphi*stheta*spsi - snphi*cpsi) * u1/m,
-                            s.dz,
-                            ddz,
-                            s.dphi,
-                            l / I * u2,
-                            s.dtheta,
-                            l / I * u3,
-                            s.dpsi,
-                            -l / I * u4);
+                    GetNewStateDerivative(s, newforces, g, b, I, d, m, l);
 
                 // Just landed?
                 return dyn.airborne_ && !airborne ?
@@ -186,6 +143,67 @@ namespace hf {
                 return ddz > 0 ? true :
                     airborne && s.dz < 0 && s.z <= 0 ? false :
                     airborne;
+            }
+
+            static auto GetNewState(
+                    const VehicleState &s,
+                    const VehicleState &ds,
+                    const float dt, 
+                    const bool airborne) -> VehicleState
+            {
+                return VehicleState(
+                        s.x + (airborne ? dt * ds.x : 0),
+                        s.dx + (airborne ? dt * ds.dx : 0),
+                        s.y + (airborne ? dt * ds.y : 0),
+                        s.dy + (airborne ? dt * ds.dy : 0),
+                        s.z + (airborne ? dt * ds.z : 0),
+                        s.dz + (airborne ? dt * ds.dz : 0),
+                        s.phi + (airborne ? dt * ds.phi : 0),
+                        s.dphi + (airborne ? dt * ds.dphi : 0),
+                        s.theta + (airborne ? dt * ds.theta : 0),
+                        s.dtheta + (airborne ? dt * ds.dtheta : 0),
+                        constrain_psi(s.psi + (airborne ? dt * ds.psi : 0)),
+                        s.dpsi + (airborne ? dt * ds.dpsi : 0));
+            }
+
+            // Equation 12: compute new temporaral first derivative of
+            // state from forces on vehicle
+            static auto GetNewStateDerivative(
+                    const VehicleState & s,
+                    const Axes & newforces,
+                    const float g,
+                    const float b,
+                    const float I,
+                    const float d,
+                    const float m,
+                    const float l) -> VehicleState
+            {
+                // Equation 6 from Bouabdallah et al 2004
+                const auto u1 = b * newforces.thrust;
+                const auto u2 = b * newforces.roll;
+                const auto u3 = b * newforces.pitch;
+                const auto u4 = d * newforces.yaw;
+
+                const auto cnphi = cos(-s.phi);
+                const auto stheta = sin(s.theta);
+                const auto snphi = sin(-s.phi);
+                const auto cpsi = cos(s.psi);
+                const auto spsi = sin(s.psi);
+
+                return VehicleState(
+                        s.dx,
+                        (cnphi*stheta*cpsi + snphi*spsi) * u1/m ,
+                        s.dy,
+                        (cnphi*stheta*spsi - snphi*cpsi) * u1/m,
+                        s.dz,
+                        -g + (cos(s.phi) * cos(s.theta)) * b *
+                            newforces.thrust / m,
+                        s.dphi,
+                        l / I * u2,
+                        s.dtheta,
+                        l / I * u3,
+                        s.dpsi,
+                        -l / I * u4);
             }
 
             static auto constrain_psi(const float psi) -> float
