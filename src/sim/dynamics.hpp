@@ -64,13 +64,6 @@ namespace hf {
 
             } VehicleParams; 
 
-            typedef struct {
-
-                float g;   // gravitational constant [m/s/s]
-                float rho; // air density [kg/m^3]
-
-            } WorldParams; 
-
             typedef Axes (*EffectorFun)(const Axes & setpoint);
 
             // Vehicle state (Equation 11)
@@ -92,16 +85,18 @@ namespace hf {
 
             static auto Update(
                     const Dynamics & dyn,
-                    const float b, const float I, const float d,
+                    const float b,
+                    const float I,
+                    const float d,
+                    const float rho,
+                    const float g,
                     const VehicleParams & vparams,
                     const float dt,
-                    const Axes & forces,
-                    const WorldParams wparams = { 9.807, 1.225 }) -> Dynamics
+                    const Axes & forces) -> Dynamics
             {
                 // Useful abbreviations
                 const auto m = vparams.m;
                 const auto l = vparams.l;
-                const auto rho = wparams.rho;
                 const auto s = dyn.state_;
                 const auto ds = dyn.dstate_;
                 const auto cnphi = cos(-s.phi);
@@ -120,7 +115,7 @@ namespace hf {
                 const auto u4 = d * newforces.yaw;
 
                 // Equation 12 line 6 for dz/dt in inertial (earth) frame
-                const auto ddz = -wparams.g + (cos(s.phi) * cos(s.theta)) * u1 / m;
+                const auto ddz = -g + (cos(s.phi) * cos(s.theta)) * u1 / m;
 
                 // We're airborne once net dz/dt exceeds 0; no longer
                 // if vertical velocity is negative and altitude is no longer

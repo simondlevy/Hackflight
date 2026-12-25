@@ -158,7 +158,11 @@ namespace hf {
 
                             dynamics = Dynamics::Update(
                                     dynamics,
-                                    b, I, d,
+                                    b,
+                                    I,
+                                    d,
+                                    world_params.rho,
+                                    world_params.g,
                                     vp,
                                     1/kDynamicsFreq, // dt
                                     forces);
