@@ -38,7 +38,8 @@
 #include <mixers/quadx.hpp>
 
 static constexpr uint8_t kVoltageInputPin = A9;
-static const uint8_t kLedPin = 9;
+static const uint8_t kLedPin = 2;
+
 static const auto kControlLevel = hf::PidController::kControlStabilize;
 
 // ZRanger -------------------------------------------------------------------
@@ -234,7 +235,8 @@ static void SendTelemetry(const hf::FlightController & fc)
 static hf::QuadXMixer mixer_;
 
 //static std::vector<uint8_t> kMotorPins = {23, 0, 8, 7};
-static std::vector<uint8_t> kMotorPins = {4, 5, 2, 3};
+//static std::vector<uint8_t> kMotorPins = {4, 5, 2, 3};
+static std::vector<uint8_t> kMotorPins = {4, 5, 7, 6};
 
 DshotTeensy4 motors_ = DshotTeensy4(kMotorPins);
 
@@ -357,9 +359,6 @@ void loop()
     // Periodically send telemetry (receiver data + vehicle state) to the
     // dongle
     SendTelemetry(fc_);
-
-    static hf::Debugger debugger_;
-    debugger_.ReportBool("armed", hf::FlightController::IsArmed(fc_));
 
     RunLoopDelay(1900, current_time);
 }
