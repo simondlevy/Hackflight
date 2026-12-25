@@ -92,6 +92,7 @@ namespace hf {
 
             static auto Update(
                     const Dynamics & dyn,
+                    const float b,
                     const VehicleParams & vparams,
                     const float dt,
                     const Axes & forces,
@@ -115,12 +116,6 @@ namespace hf {
                 // [T=d*omega^2] from vehicle mass
                 const auto I = m * 4.55e-3;
                 const auto d = m * 9.09e-8;
-
-                // Solve for B (propeller thrust coefficient) using known
-                // vehicle constants and assumption that vehicle hovers
-                // at 50% throttle
-                const auto b = m * wparams.g /
-                    (vparams.n * rho * GetMotorThrust(vparams, 0.5));
 
                 // Scale forces by air density
                 const auto newforces = Axes::Scale(forces, rho);
