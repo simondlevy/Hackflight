@@ -81,22 +81,14 @@ namespace hf {
             {
                 // Useful abbreviations
                 const auto s = dyn.state_;
-                const auto ds = dyn.dstate_;
 
                 // Scale forces by air density
                 const auto newforces = Axes::Scale(forces, rho);
 
-                // Equation 12 line 6 for dz/dt in inertial (earth) frame
-                const auto ddz = -g + (cos(s.phi) * cos(s.theta)) *
-                    b * newforces.thrust / m;
+                const auto airborne = IsAirborne(s, forces, g, b, m, rho,
+                        dyn.airborne_);
 
-                // We're airborne once net dz/dt exceeds 0; no longer
-                // if vertical velocity is negative and altitude is no longer
-                // positive
-                const auto airborne =
-                    ddz > 0 ? true :
-                    dyn.airborne_ && s.dz < 0 && s.z <= 0 ? false :
-                    dyn.airborne_;
+                const auto ds = dyn.dstate_;
 
                 // Compute state as first temporal integral of first temporal
                 // derivative
@@ -113,6 +105,10 @@ namespace hf {
                         s.dtheta + (airborne ? dt * ds.dtheta : 0),
                         constrain_psi(s.psi + (airborne ? dt * ds.psi : 0)),
                         s.dpsi + (airborne ? dt * ds.dpsi : 0));
+
+                // Equation 12 line 6 for dz/dt in inertial (earth) frame
+                const auto ddz = -g + (cos(s.phi) * cos(s.theta)) *
+                    b * newforces.thrust / m;
 
                 // Equation 6 from Bouabdallah et al 2004
                 const auto u1 = b * newforces.thrust;
@@ -167,6 +163,30 @@ namespace hf {
 
             // Flag for whether we're airborne and can update dynamics
             bool airborne_;
+
+            static auto IsAirborne(
+                    const VehicleState & s,
+                    const Axes & forces,
+                    const float g,
+                    const float b,
+                    const float m,
+                    const float rho,
+                    const bool airborne) -> bool
+            {
+                // Scale forces by air density
+                const auto newforces = Axes::Scale(forces, rho);
+
+                // Equation 12 line 6 for dz/dt in inertial (earth) frame
+                const auto ddz = -g + (cos(s.phi) * cos(s.theta)) *
+                    b * newforces.thrust / m;
+
+                // We're airborne once net dz/dt exceeds 0; no longer
+                // if vertical velocity is negative and altitude is no longer
+                // positive
+                return ddz > 0 ? true :
+                    airborne && s.dz < 0 && s.z <= 0 ? false :
+                    airborne;
+            }
 
             static auto constrain_psi(const float psi) -> float
             {
