@@ -87,7 +87,7 @@ namespace hf {
                     const Simulator & sim,
                     const Mode mode,
                     const Axes & cmd_setpoint,
-                    Dynamics::EffectorFun effector_fun,
+                    EffectorFun effector_fun,
                     const VehicleParams & vehicle_params,
                     const WindSpeed & wind_speed,
                     const PidController::ControlLevel pid_control_level,

@@ -50,8 +50,6 @@ namespace hf {
 
         public:
 
-            typedef Axes (*EffectorFun)(const Axes & setpoint);
-
             // Vehicle state (Equation 11)
             VehicleState state_;
 
