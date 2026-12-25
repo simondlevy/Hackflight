@@ -19,7 +19,7 @@
 
 #include <datatypes.hpp>
 #include <mixers/quadx.hpp>
-#include <sim/dynamics.hpp>
+#include <sim/simulator.hpp>
 
 namespace hf {
 
@@ -28,7 +28,7 @@ namespace hf {
         public:
 
             static auto Run(
-                    const Dynamics::VehicleParams vparams,
+                    const Simulator::VehicleParams vparams,
                     const Axes & setpoint) -> Axes
             {
                 static QuadXMixer mixer_;
@@ -37,13 +37,13 @@ namespace hf {
                 mixer_ = hf::QuadXMixer::Run(setpoint);
 
                 // Turn motors spins into individual motor thrusts
-                const auto o_rr_cw  = Dynamics::GetMotorThrust(
+                const auto o_rr_cw  = Simulator::GetMotorThrust(
                         vparams, mixer_.rr_cw);
-                const auto o_rf_ccw = Dynamics::GetMotorThrust(
+                const auto o_rf_ccw = Simulator::GetMotorThrust(
                         vparams, mixer_.rf_ccw);
-                const auto o_lr_ccw = Dynamics::GetMotorThrust(
+                const auto o_lr_ccw = Simulator::GetMotorThrust(
                         vparams, mixer_.lr_ccw);
-                const auto o_lr_cw  = Dynamics::GetMotorThrust(
+                const auto o_lr_cw  = Simulator::GetMotorThrust(
                         vparams, mixer_.lf_cw);
 
                 // Return forces along each axis (thrust, roll, pitch, yaw)

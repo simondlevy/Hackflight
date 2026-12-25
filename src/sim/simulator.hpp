@@ -43,16 +43,40 @@ namespace hf {
 
             typedef struct {
 
+                // Crucial values
+                float vbat; // volts
+                uint8_t n;   // number of motors
+                float kv;   // motor RPMS per volt
+                float m;    // mass [kg]
+                float l;    // arm length [m]
+
+                // Needed for display only
+                float leg_height; // m
+
+            } VehicleParams; 
+
+            typedef struct {
+
                 float north;
                 float east;
 
             } WindSpeed; 
+
+            typedef struct {
+
+                float g;   // gravitational constant [m/s/s]
+                float rho; // air density [kg/m^3]
+
+            } WorldParams; 
+
+            typedef Axes (*EffectorFun)(const Axes & setpoint);
 
             Simulator() = default;
 
             Simulator(const float x, const float y, const float z,
                     const float phi, const float theta, const float psi)
                 : dynamics_(Dynamics(x, y, z, phi, theta, psi)),
+                state_(x, 0, y, 0, z, 0, phi, 0, theta, 0, psi, 0),
                 pid_controller_(PidController()) {}
 
             Simulator(const Dynamics & dynamics,
@@ -64,7 +88,7 @@ namespace hf {
                     const Mode mode,
                     const Axes & cmd_setpoint,
                     Dynamics::EffectorFun effector_fun,
-                    const Dynamics::VehicleParams & vehicle_params,
+                    const VehicleParams & vehicle_params,
                     const WindSpeed & wind_speed,
                     const PidController::ControlLevel
                     pid_control_level=PidController::kControlPosHold,
@@ -113,11 +137,14 @@ namespace hf {
                         // dynamics to get thrust, roll, pitch, yaw forces
                         const auto forces = effector_fun(pid_setpoint);
 
+                        Dynamics::VehicleParams vp;
+                        memcpy(&vp, &vehicle_params, sizeof(vp));
+
                         // Run dynamics in inner loop -------------------------
                         for (uint32_t k=0; k<kDynamicsFreq/kPidFastFreq; ++k) {
                             dynamics = Dynamics::Update(
                                     dynamics,
-                                    vehicle_params,
+                                    vp,
                                     1/kDynamicsFreq, // dt
                                     forces);
                         }
@@ -137,9 +164,26 @@ namespace hf {
                 return PidController::GetSetpoint(sim.pid_controller_);
             }
 
+            static auto GetMotorThrust(
+                    const VehicleParams & vparams,
+                    const float motor) -> float
+            {
+                const auto rpm = motor * vparams.vbat * vparams.kv;
+                const auto omega = rpm * 2 * M_PI / 60;
+                return omega * omega;
+            }
+
         private:
 
             Dynamics dynamics_;
+
+            VehicleState state_;
+
+            // Vehicle state first derivative (Equation 12)
+            VehicleState dstate_;
+
+            // Flag for whether we're airborne and can update dynamics
+            bool airborne_;
 
             PidController pid_controller_;
 
@@ -166,6 +210,111 @@ namespace hf {
                         mode_names[mode].c_str(),
                         control_names[pid_control_level].c_str(),
                         setpoint.thrust);
+            }
+
+            // Based on https://doi.org/10.1109/ROBOT.2004.1302409
+            static auto UpdateDynamics(
+                    const Simulator & sim,
+                    const VehicleParams & vparams,
+                    const float dt,
+                    const Axes & forces,
+                    const WorldParams wparams = { 9.807, 1.225 }) // -> Dynamics
+            {
+                // Useful abbreviations
+                const auto m = vparams.m;
+                const auto l = vparams.l;
+                const auto rho = wparams.rho;
+                const auto s = sim.state_;
+                const auto cphi = cos(s.phi);
+                const auto cnphi = cos(-s.phi);
+                const auto snphi = sin(-s.phi);
+                const auto ctheta = cos(s.theta);
+                const auto stheta = sin(s.theta);
+                const auto cpsi = cos(s.psi);
+                const auto spsi = sin(s.psi);
+                const auto ds = sim.dstate_;
+
+                // Estimate body inertia I [kg*m^2] and drag factor d
+                // [T=d*omega^2] from vehicle mass
+                const auto I = m * 4.55e-3;
+                const auto d = m * 9.09e-8;
+
+                // Solve for B (propeller thrust coefficient) using known
+                // vehicle constants and assumption that vehicle hovers
+                // at 50% throttle
+                const auto b = m * wparams.g /
+                    (vparams.n * rho * GetMotorThrust(vparams, 0.5));
+
+                // Scale forces by air density
+                const auto newforces = Axes::Scale(forces, rho);
+
+                // Equation 6 from Bouabdallah et al 2004
+                const auto u1 = b * newforces.thrust;
+                const auto u2 = b * newforces.roll;
+                const auto u3 = b * newforces.pitch;
+                const auto u4 = d * newforces.yaw;
+
+                // Equation 12 line 6 for dz/dt in inertial (earth) frame
+                const auto ddz = -wparams.g + (cphi * ctheta) * u1 / m;
+
+                // We're airborne once net dz/dt exceeds 0; no longer
+                // if vertical velocity is negative and altitude is no longer
+                // positive
+                const auto airborne =
+                    ddz > 0 ? true :
+                    sim.airborne_ && s.dz < 0 && s.z <= 0 ? false :
+                    sim.airborne_;
+
+                // Compute state as first temporal integral of first temporal
+                // derivative
+                const auto newstate = VehicleState(
+                        s.x + (airborne ? dt * ds.x : 0),
+                        s.dx + (airborne ? dt * ds.dx : 0),
+                        s.y + (airborne ? dt * ds.y : 0),
+                        s.dy + (airborne ? dt * ds.dy : 0),
+                        s.z + (airborne ? dt * ds.z : 0),
+                        s.dz + (airborne ? dt * ds.dz : 0),
+                        s.phi + (airborne ? dt * ds.phi : 0),
+                        s.dphi + (airborne ? dt * ds.dphi : 0),
+                        s.theta + (airborne ? dt * ds.theta : 0),
+                        s.dtheta + (airborne ? dt * ds.dtheta : 0),
+                        constrain_psi(s.psi + (airborne ? dt * ds.psi : 0)),
+                        s.dpsi + (airborne ? dt * ds.dpsi : 0));
+
+                const auto newdstate = !airborne ? VehicleState() :
+
+                    // Equation 12: compute new temporaral first derivative of
+                    // state from forces on vehicle
+                    VehicleState(
+                            s.dx,
+                            (cnphi*stheta*cpsi + snphi*spsi) * u1/m ,
+                            s.dy,
+                            (cnphi*stheta*spsi - snphi*cpsi) * u1/m,
+                            s.dz,
+                            ddz,
+                            s.dphi,
+                            l / I * u2,
+                            s.dtheta,
+                            l / I * u3,
+                            s.dpsi,
+                            -l / I * u4);
+
+                /*
+                // Just landed?
+                return dyn.airborne_ && !airborne ?
+
+                    // yes: reset dynamics, keeping current pose
+                    Dynamics(
+                            VehicleState(
+                                s.x, 0, s.y, 0, s.z, 0,
+                                s.phi, 0, s.theta, 0, s.psi, 0),
+                            VehicleState(),
+                            false) :
+
+                        // no: update dynamics as usual
+                        Dynamics(newstate, newdstate, airborne); 
+                        */
+
             }
 
             static auto RadiansToDegrees(VehicleState state) -> VehicleState
@@ -203,6 +352,13 @@ namespace hf {
                         state.psi,
                         state.dpsi);
             }
+
+            static auto constrain_psi(const float psi) -> float
+            {
+                const auto twopi = 2 * M_PI;
+                return psi + (psi > twopi ? -twopi : psi < -twopi ? twopi : 0);
+            }
+
 
             static auto KphToMps(const float kph) -> float
             {

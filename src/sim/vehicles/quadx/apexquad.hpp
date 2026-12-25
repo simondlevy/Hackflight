@@ -27,7 +27,7 @@ namespace hf {
 
         public:
 
-            static constexpr Dynamics::VehicleParams kVehicleParams = {
+            static constexpr Simulator::VehicleParams kVehicleParams = {
 
                 // Crucial values
                 7.4,   // battery voltage

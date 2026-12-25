@@ -114,8 +114,8 @@ class PluginHelper {
         }
 
         auto RunSimulator(
-                hf::Dynamics::EffectorFun effector_fun,
-                const hf::Dynamics::VehicleParams & vehicle_params,
+                hf::Simulator::EffectorFun effector_fun,
+                const hf::Simulator::VehicleParams & vehicle_params,
                 const hf::Simulator::WindSpeed & wind_speed,
                 const hf::Mode mode,
                 const hf::Axes & setpoint,
@@ -135,7 +135,7 @@ class PluginHelper {
         }
 
         void SetDbody(
-                const hf::Dynamics::VehicleParams vparams,
+                const hf::Simulator::VehicleParams vparams,
                 const hf::VehicleState & state)
         {
             // Add leg height to altitude to avoid sinking below floor
@@ -168,7 +168,7 @@ class PluginHelper {
                 const hf::VehicleState & state,
                 const hf::Mode mode,
                 const hf::Axes cmd_setpoint,
-                const hf::Dynamics::VehicleParams vparams)
+                const hf::Simulator::VehicleParams vparams)
         {
             const auto pid_setpoint =
                 hf::Simulator::GetPidSetpoint(simulator_);
