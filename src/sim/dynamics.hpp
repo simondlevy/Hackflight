@@ -82,11 +82,6 @@ namespace hf {
                 // Useful abbreviations
                 const auto s = dyn.state_;
                 const auto ds = dyn.dstate_;
-                const auto cnphi = cos(-s.phi);
-                const auto snphi = sin(-s.phi);
-                const auto stheta = sin(s.theta);
-                const auto cpsi = cos(s.psi);
-                const auto spsi = sin(s.psi);
 
                 // Scale forces by air density
                 const auto newforces = Axes::Scale(forces, rho);
@@ -124,6 +119,12 @@ namespace hf {
                 const auto u2 = b * newforces.roll;
                 const auto u3 = b * newforces.pitch;
                 const auto u4 = d * newforces.yaw;
+
+                const auto cnphi = cos(-s.phi);
+                const auto stheta = sin(s.theta);
+                const auto snphi = sin(-s.phi);
+                const auto cpsi = cos(s.psi);
+                const auto spsi = sin(s.psi);
 
                 const auto newdstate = !airborne ? VehicleState() :
 
