@@ -50,8 +50,6 @@ namespace hf {
 
         public:
 
-            static constexpr float kRollPitchYawScale = 500;
-
             typedef struct {
 
                 // Crucial values
@@ -74,6 +72,9 @@ namespace hf {
             } WorldParams; 
 
             typedef Axes (*EffectorFun)(const Axes & setpoint);
+
+            // Vehicle state (Equation 11)
+            VehicleState state_;
 
             Dynamics() = default;
 
@@ -200,15 +201,7 @@ namespace hf {
                 return omega * omega;
             }
 
-            static VehicleState GetState(const Dynamics & d)
-            {
-                return d.state_;
-            }
-
         private:
-
-            // Vehicle state (Equation 11)
-            VehicleState state_;
 
             // Vehicle state first derivative (Equation 12)
             VehicleState dstate_;

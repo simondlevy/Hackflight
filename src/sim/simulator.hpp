@@ -82,7 +82,7 @@ namespace hf {
                 for (uint32_t i=0; i<kPidSlowFreq/framerate; ++i) {
 
                     // Get vehicle state from dynamics 
-                    const auto state = Dynamics::GetState(dynamics);
+                    const auto state = dynamics.state_;
 
                     // Convert state values from radians to degrees for PID
                     // controllers
@@ -129,7 +129,7 @@ namespace hf {
 
             static auto GetState(const Simulator & sim)
             {
-                return Dynamics::GetState(sim.dynamics_);
+                return sim.dynamics_.state_;
             }
 
             static auto GetPidSetpoint(const Simulator & sim)
