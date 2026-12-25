@@ -71,7 +71,9 @@ class UI:
         if self._useKeyboard():
             self._printKeyboardInstructions()
 
-        self.buttons_down = {'takeoff': False, 'autopilot': False}
+        self.buttons_down = {
+                key: False for key in ('takeoff', 'pos_hold', 'autopilot')
+        }
 
         self.message = (
                 self.MODE_ARMED,  # mode
