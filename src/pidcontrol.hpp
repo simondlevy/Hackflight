@@ -95,7 +95,7 @@ namespace hf {
                         kAltitudeMinM, kAltitudemaxM);
 
                 const auto hovering =
-                    mode == kModeHover || mode == kModeAutonomous;
+                    mode == kModeHover || mode == kModeAutopilot;
 
                 const auto altitude_pid =
                     AxisPid::Run(
