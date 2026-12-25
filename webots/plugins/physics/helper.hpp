@@ -47,8 +47,8 @@ class PluginHelper {
         typedef struct {
 
             hf::Mode mode;
-            hf::Axes setpoint;
             hf::PidController::ControlLevel control_level;
+            hf::Axes setpoint;
             hf::Simulator::WindSpeed wind_speed;
 
         } message_t;

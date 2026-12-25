@@ -90,15 +90,13 @@ class UI:
 
     def step(self, support_windspeed=False):
 
-        CONTROL_LEVEL = 2  # XXX should get this from UI
-
         cmdinfo = (
                 self._getCommandInfoFromKeyboard(
                     self.keyboard, self.buttons_down)
                 if self._useKeyboard()
                 else self.joystick_method(self.joystick, self.buttons_down))
 
-        self.message = (*cmdinfo, CONTROL_LEVEL, *self._wind_speed)
+        self.message = (*cmdinfo, *self._wind_speed)
 
         if self.comms.step(self.message) == -1:
             return False
@@ -168,7 +166,9 @@ class UI:
         pitch = -self._readJoystickAxis(joystick, 4)
         yaw = self._readJoystickAxis(joystick, 0)
 
-        return mode, thrust, roll, pitch, yaw
+        control_level = 2  # XXX
+
+        return mode, control_level, thrust, roll, pitch, yaw
 
     def _getCommandInfoFromRadio(self, joystick, buttons_down):
 
@@ -187,7 +187,9 @@ class UI:
         pitch = self._readJoystickAxis(joystick, 1)
         yaw = self._readJoystickAxis(joystick, 3)
 
-        return mode, thrust, roll, pitch, yaw
+        control_level = 2  # XXX
+
+        return mode, control_level, thrust, roll, pitch, yaw
 
     def _getButtonFromAxis(self, joystick, index):
 
@@ -211,8 +213,10 @@ class UI:
                  0)
 
         yaw = +0.5 if key == ord('E') else -0.5 if key == ord('Q') else 0
+ 
+        control_level = 2  # XXX
 
-        return mode, thrust, roll, pitch, yaw
+        return mode, control_level, thrust, roll, pitch, yaw
 
     def _useKeyboard(self):
         return self.joystick_method is None

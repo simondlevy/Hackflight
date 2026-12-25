@@ -39,7 +39,8 @@ class Comms:
         if self.robot.step(self.timestep) == -1:
             return False
 
-        # Send siminfo to fast thread
-        self.emitter.send(struct.pack('IffffIff', *message))
+        # Send siminfo to fast thread:
+        # flight mode, control level, sticks, wind speed
+        self.emitter.send(struct.pack('IIffffff', *message))
 
         return True
