@@ -92,10 +92,11 @@ class UI:
 
         CONTROL_LEVEL = 2  # XXX should get this from UI
 
-        cmdinfo = (self._getCommandInfoFromKeyboard(
-           self.keyboard, self.buttons_down)
-                   if self._useKeyboard()
-                   else self.joystick_method(self.joystick, self.buttons_down))
+        cmdinfo = (
+                self._getCommandInfoFromKeyboard(
+                    self.keyboard, self.buttons_down)
+                if self._useKeyboard()
+                else self.joystick_method(self.joystick, self.buttons_down))
 
         self.message = (*cmdinfo, CONTROL_LEVEL, *self._wind_speed)
 
