@@ -154,7 +154,7 @@ namespace hf {
                     printf("%5d | ", helper_.count);
 
                     for (uint8_t k=0; k<motorvals.size(); ++k) {
-                        printf("m%d=%f ", k, motorvals[k]);
+                        printf("m%d=%f ", k+1, motorvals[k]);
                     }
 
                     printf("\n");
