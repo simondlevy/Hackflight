@@ -109,6 +109,11 @@ namespace hf {
                     (vehicle_params.n * world_params.rho *
                      GetMotorThrust(vehicle_params, 0.5));
 
+                // Estimate body inertia I [kg*m^2] and drag factor d
+                // [T=d*omega^2] from vehicle mass
+                const auto I = vehicle_params.m * 4.55e-3;
+                const auto d = vehicle_params.m * 9.09e-8;
+
                 // Run slow PID control in outer loop -------------------------
                 for (uint32_t i=0; i<kPidSlowFreq/framerate; ++i) {
 
@@ -153,7 +158,7 @@ namespace hf {
 
                             dynamics = Dynamics::Update(
                                     dynamics,
-                                    b,
+                                    b, I, d,
                                     vp,
                                     1/kDynamicsFreq, // dt
                                     forces);

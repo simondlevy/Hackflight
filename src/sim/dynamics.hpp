@@ -92,7 +92,7 @@ namespace hf {
 
             static auto Update(
                     const Dynamics & dyn,
-                    const float b,
+                    const float b, const float I, const float d,
                     const VehicleParams & vparams,
                     const float dt,
                     const Axes & forces,
@@ -102,20 +102,13 @@ namespace hf {
                 const auto m = vparams.m;
                 const auto l = vparams.l;
                 const auto rho = wparams.rho;
-                const auto cphi = cos(dyn.state_.phi);
-                const auto cnphi = cos(-dyn.state_.phi);
-                const auto snphi = sin(-dyn.state_.phi);
-                const auto ctheta = cos(dyn.state_.theta);
-                const auto stheta = sin(dyn.state_.theta);
-                const auto cpsi = cos(dyn.state_.psi);
-                const auto spsi = sin(dyn.state_.psi);
                 const auto s = dyn.state_;
                 const auto ds = dyn.dstate_;
-
-                // Estimate body inertia I [kg*m^2] and drag factor d
-                // [T=d*omega^2] from vehicle mass
-                const auto I = m * 4.55e-3;
-                const auto d = m * 9.09e-8;
+                const auto cnphi = cos(-s.phi);
+                const auto snphi = sin(-s.phi);
+                const auto stheta = sin(s.theta);
+                const auto cpsi = cos(s.psi);
+                const auto spsi = sin(s.psi);
 
                 // Scale forces by air density
                 const auto newforces = Axes::Scale(forces, rho);
@@ -127,7 +120,7 @@ namespace hf {
                 const auto u4 = d * newforces.yaw;
 
                 // Equation 12 line 6 for dz/dt in inertial (earth) frame
-                const auto ddz = -wparams.g + (cphi * ctheta) * u1 / m;
+                const auto ddz = -wparams.g + (cos(s.phi) * cos(s.theta)) * u1 / m;
 
                 // We're airborne once net dz/dt exceeds 0; no longer
                 // if vertical velocity is negative and altitude is no longer
