@@ -126,7 +126,7 @@ class UI:
         print('- Use arrow keys to move horizontally\n')
         print('- Use Q and E to change heading\n')
 
-    def _switchMode(self, what, mode):
+    def _switchMode(self, mode, what):
         '''A little state-transition machine'''
 
         return (
@@ -145,26 +145,33 @@ class UI:
 
             mode)
 
-    def checkPressedMode(self, button, target, what, buttons_down, mode):
+    def _switchPidControl(self, level, _):
+        '''Another little state-transition machine'''
+
+        return (
+
+            self.PID_POS_HOLD if level == self.PID_ALT_HOLD else
+
+            self.PID_ALT_HOLD if level == self.PID_POS_HOLD else
+
+            level)
+
+    def _checkPressedMode(self, button, target, what, buttons_down, mode):
+
+        return self._checkPressed(button, target, what, buttons_down, mode,
+                                  self._switchMode)
+
+    def _checkPressed(self, button, target, what, buttons_down, value,
+                      switchfun):
+
         if button == target:
             if not buttons_down[what]:
-                mode = self._switchMode(what, mode)
+                value = switchfun(value, what)
             buttons_down[what] = True
         else:
             buttons_down[what] = False
-        return mode
 
-    def checkPressedPidControlLevel(
-            self, button, target, buttons_down, pid_control_level):
-        if button == target:
-            if not buttons_down['pid_control']:
-                pid_control_level = (self.PID_POS_HOLD
-                                     if pid_control_level == self.PID_ALT_HOLD
-                                     else self.PID_ALT_HOLD)
-            buttons_down['pid_control'] = True
-        else:
-            buttons_down['pid_control'] = False
-        return pid_control_level
+        return value
 
     def _normalizeJoystickAxis(self, rawval):
         return 2 * rawval / (2**16)
@@ -181,14 +188,16 @@ class UI:
                                          buttons_down):
 
         mode = self.message[0]
-        mode = self.checkPressedMode(button, takeoff_button, 'takeoff',
-                                     buttons_down, mode)
-        mode = self.checkPressedMode(button, autopilot_button, 'autopilot',
-                                     buttons_down, mode)
+        mode = self._checkPressedMode(button, takeoff_button, 'takeoff',
+                                      buttons_down, mode)
+        mode = self._checkPressedMode(button, autopilot_button, 'autopilot',
+                                      buttons_down, mode)
 
         pid_control_level = self.message[1]
-        pid_control_level = self.checkPressedPidControlLevel(
-                button, pos_hold_button, buttons_down, pid_control_level)
+        pid_control_level = self._checkPressed(button, pos_hold_button,
+                                               'pos_hold', buttons_down,
+                                               pid_control_level,
+                                               self._switchPidControl)
 
         return mode, pid_control_level
 
