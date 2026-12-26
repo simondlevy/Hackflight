@@ -88,7 +88,7 @@ namespace hf {
                     const PidController & pid_controller)
             { 
                 state_ = state;
-                dynamics_.dstate = dstate;
+                dstate_ = dstate;
                 dynamics_.airborne = airborne;
                 pid_controller_ = pid_controller;
             }
@@ -125,6 +125,7 @@ namespace hf {
                 const auto d = vehicle_params.m * 9.09e-8;
 
                 auto state = sim.state_;
+                auto dstate = sim.dstate_;
 
                 // Run slow PID control in outer loop -------------------------
                 for (uint32_t i=0; i<kPidSlowFreq/framerate; ++i) {
@@ -167,7 +168,7 @@ namespace hf {
                             const auto airborne = IsAirborne(s, forces, g, b,
                                     m, rho, dynamics.airborne);
 
-                            const auto ds = dynamics.dstate;
+                            const auto ds = dstate;
 
                             const auto dt = 1 / kDynamicsFreq;
 
@@ -187,16 +188,14 @@ namespace hf {
                                         s.phi, 0, s.theta, 0, s.psi, 0) :
                                 newstate;
 
-                            dynamics.dstate = 
-                                just_landed ?  VehicleState() : newdstate;
+                            dstate = just_landed ?  VehicleState() : newdstate;
 
                             dynamics.airborne = just_landed ? false : airborne;
                         }
                     }
                 }
 
-                return Simulator(
-                        state, dynamics.dstate, dynamics.airborne,
+                return Simulator(state, dstate, dynamics.airborne,
                         pid_controller);
             }
 
@@ -223,6 +222,7 @@ namespace hf {
 
             Dynamics dynamics_;
 
+            // Vehicle state (Equation 11)
             VehicleState state_;
 
             // Vehicle state first derivative (Equation 12)

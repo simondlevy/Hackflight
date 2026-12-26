@@ -8,9 +8,6 @@ namespace hf {
 
         public:
 
-            // Vehicle state first derivative (Equation 12)
-            VehicleState dstate;
-
             // Flag for whether we're airborne and can update dynamics
             bool airborne;
 
