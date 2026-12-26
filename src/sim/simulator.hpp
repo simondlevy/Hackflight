@@ -126,7 +126,9 @@ namespace hf {
                                 dynamics.airborne_, forces, g, b, m, rho);
 
                         const auto state =
-                            GetNewState(dynamics, dt, airborne);
+                            airborne ?
+                            ComputeNewState(dynamics, dt) :
+                            dynamics.state_;
 
                         const auto dstate = !airborne ? VehicleState() :
                             GetNewStateDerivative(dynamics,
@@ -199,27 +201,26 @@ namespace hf {
 
                     // Compute state as first temporal integral of first temporal
                     // derivative
-                    static auto GetNewState(
+                    static auto ComputeNewState(
                             const Dynamics & dynamics,
-                            const float dt, 
-                            const bool airborne) -> VehicleState
+                            const float dt) -> VehicleState
                     {
                         const auto s = dynamics.state_;
                         const auto ds = dynamics.dstate_;
 
                         return VehicleState(
-                                s.x + (airborne ? dt * ds.x : 0),
-                                s.dx + (airborne ? dt * ds.dx : 0),
-                                s.y + (airborne ? dt * ds.y : 0),
-                                s.dy + (airborne ? dt * ds.dy : 0),
-                                s.z + (airborne ? dt * ds.z : 0),
-                                s.dz + (airborne ? dt * ds.dz : 0),
-                                s.phi + (airborne ? dt * ds.phi : 0),
-                                s.dphi + (airborne ? dt * ds.dphi : 0),
-                                s.theta + (airborne ? dt * ds.theta : 0),
-                                s.dtheta + (airborne ? dt * ds.dtheta : 0),
-                                constrain_psi(s.psi + (airborne ? dt * ds.psi : 0)),
-                                s.dpsi + (airborne ? dt * ds.dpsi : 0));
+                                s.x + ( dt * ds.x ),
+                                s.dx + ( dt * ds.dx ),
+                                s.y + ( dt * ds.y ),
+                                s.dy + ( dt * ds.dy ),
+                                s.z + ( dt * ds.z ),
+                                s.dz + ( dt * ds.dz ),
+                                s.phi + ( dt * ds.phi ),
+                                s.dphi + ( dt * ds.dphi ),
+                                s.theta + ( dt * ds.theta ),
+                                s.dtheta + ( dt * ds.dtheta ),
+                                constrain_psi(s.psi + ( dt * ds.psi )),
+                                s.dpsi + ( dt * ds.dpsi ));
                     }
 
                     // Equation 12: compute new temporaral first derivative of
