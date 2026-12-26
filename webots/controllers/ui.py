@@ -116,8 +116,6 @@ class UI:
         newwindn = self._addWind(6, windn, windr)
         newwinde = self._addWind(7, winde, windr)
 
-        print(newwindn, newwinde)
-
         self.message = (cmd[0], cmd[1], *cmd[2], newwindn, newwinde)
 
         return self.comms.step(self.message) != -1
