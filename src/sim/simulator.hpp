@@ -175,8 +175,20 @@ namespace hf {
                             const auto just_landed =
                                 dynamics.airborne_ && !airborne;
 
-                            dynamics = Dynamics::Update(s, newstate,
-                                    newdstate, airborne, just_landed);
+                            const auto return_state =
+                                just_landed ? 
+                                VehicleState(s.x, 0, s.y, 0, s.z, 0,
+                                        s.phi, 0, s.theta, 0, s.psi, 0) :
+                                newstate;
+
+                            const auto return_dstate =
+                                just_landed ?  VehicleState() : newdstate;
+
+                            const auto return_airborne =
+                                just_landed ? false : airborne;
+                            
+                            dynamics = Dynamics(
+                                    return_state, return_dstate, return_airborne);
                         }
                     }
                 }
