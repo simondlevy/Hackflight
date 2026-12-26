@@ -19,9 +19,6 @@
 // C
 #include <stdlib.h>
 
-// Hackflight
-#include <sim/dynamics.hpp>
-
 #include "../autopilot.hpp"
 #include "../helper.hpp"
 

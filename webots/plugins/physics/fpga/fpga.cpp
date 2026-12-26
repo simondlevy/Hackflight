@@ -21,7 +21,6 @@
 #include <time.h>
 
 // Hackflight
-#include <sim/dynamics.hpp>
 #include <helper.hpp>
 #include "../autopilot.hpp"
 

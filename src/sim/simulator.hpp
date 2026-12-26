@@ -29,7 +29,6 @@
 #include <datatypes.hpp>
 #include <num.hpp>
 #include <pidcontrol.hpp>
-#include <sim/dynamics.hpp>
 
 namespace hf {
 
@@ -78,7 +77,7 @@ namespace hf {
             Simulator(const float x, const float y, const float z,
                     const float phi, const float theta, const float psi)
             {
-                dynamics_.airborne = false;
+                airborne_ = false;
 
                 state_ = {x, 0, y, 0, z, 0, phi, 0, theta, 0, psi, 0};
 
@@ -93,7 +92,7 @@ namespace hf {
             { 
                 state_ = state;
                 dstate_ = dstate;
-                dynamics_.airborne = airborne;
+                airborne_ = airborne;
                 pid_controller_ = pid_controller;
             }
 
@@ -114,8 +113,6 @@ namespace hf {
 
                 auto pid_controller = sim.pid_controller_;
 
-                auto dynamics = sim.dynamics_;
-
                 // Solve for B (propeller thrust coefficient) using known
                 // vehicle constants and assumption that vehicle hovers
                 // at 50% throttle
@@ -130,6 +127,7 @@ namespace hf {
 
                 auto state = sim.state_;
                 auto dstate = sim.dstate_;
+                auto airborne = sim.airborne_;
 
                 // Run slow PID control in outer loop -------------------------
                 for (uint32_t i=0; i<kPidSlowFreq/framerate; ++i) {
@@ -170,7 +168,7 @@ namespace hf {
                             const auto l = vehicle_params.l;
 
                             const auto newairborne = IsAirborne(s, forces, g, b,
-                                    m, rho, dynamics.airborne);
+                                    m, rho, airborne);
 
                             const auto ds = dstate;
 
@@ -185,7 +183,7 @@ namespace hf {
                                         g, b, I, d, m, l);
 
                             const auto just_landed =
-                                dynamics.airborne && !newairborne;
+                                airborne && !newairborne;
 
                             state =
                                 just_landed ? 
@@ -195,12 +193,12 @@ namespace hf {
 
                             dstate = just_landed ?  VehicleState() : newdstate;
 
-                            dynamics.airborne = just_landed ? false : newairborne;
+                            airborne = just_landed ? false : newairborne;
                         }
                     }
                 }
 
-                return Simulator(state, dstate, dynamics.airborne,
+                return Simulator(state, dstate, airborne,
                         pid_controller);
             }
 
@@ -224,8 +222,6 @@ namespace hf {
             }
 
         private:
-
-            Dynamics dynamics_;
 
             // Vehicle state (Equation 11)
             VehicleState state_;
