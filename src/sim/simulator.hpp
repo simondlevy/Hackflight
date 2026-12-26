@@ -109,22 +109,9 @@ namespace hf {
             {
                 (void)wind_speed;  // XXX
 
-                const auto dt = 1/(float)kPidFastFreq;
-
                 auto pid_controller = sim.pid_controller_;
 
-                // Solve for B (propeller thrust coefficient) using known
-                // vehicle constants and assumption that vehicle hovers
-                // at 50% throttle
-                const auto b = vehicle_params.m * world_params.g /
-                    (vehicle_params.n * world_params.rho *
-                     GetMotorThrust(vehicle_params, 0.5));
-
-                // Estimate body inertia I [kg*m^2] and drag factor d
-                // [T=d*omega^2] from vehicle mass
-                const auto I = vehicle_params.m * 4.55e-3;
-                const auto d = vehicle_params.m * 9.09e-8;
-
+                // The following loop will update these
                 auto state = sim.state_;
                 auto dstate = sim.dstate_;
                 auto airborne = sim.airborne_;
@@ -140,13 +127,10 @@ namespace hf {
 
                         // Run PID control to get new setpoint
                         pid_controller = PidController::Run(
-                                pid_controller,
-                                mode>kModeArmed, // airborne?
-                                dt,
-                                mode,
-                                RadiansToDegrees(state),
-                                cmd_setpoint,
-                                pid_control_level);
+                                pid_controller, mode>kModeArmed, // airborne?
+                                1/(float)kPidFastFreq, // dt
+                                mode, RadiansToDegrees(state),
+                                cmd_setpoint, pid_control_level);
 
                         const auto pid_setpoint =
                             PidController::GetSetpoint(pid_controller);
@@ -160,25 +144,33 @@ namespace hf {
                         // Run dynamics in inner loop -------------------------
                         for (uint32_t k=0; k<kDynamicsFreq/kPidFastFreq; ++k) {
 
-                            const auto s = state;
-
+                            // Useful abbreviations
                             const auto g = world_params.g;
                             const auto rho = world_params.rho;
                             const auto m = vehicle_params.m;
                             const auto l = vehicle_params.l;
 
-                            const auto newairborne = IsAirborne(s, forces, g, b,
-                                    m, rho, airborne);
+                            // Solve for B (propeller thrust coefficient) using known
+                            // vehicle constants and assumption that vehicle hovers
+                            // at 50% throttle
+                            const auto b = m * g / (vehicle_params.n * rho *
+                                    GetMotorThrust(vehicle_params, 0.5));
 
-                            const auto ds = dstate;
+                            // Estimate body inertia I [kg*m^2] and drag factor d
+                            // [T=d*omega^2] from vehicle mass
+                            const auto I = m * 4.55e-3;
+                            const auto d = m * 9.09e-8;
+
+                            const auto newairborne = IsAirborne(state, forces,
+                                    g, b, m, rho, airborne);
 
                             const auto dt = 1 / kDynamicsFreq;
 
                             const auto newstate =
-                                GetNewState(s, ds, dt, newairborne);
+                                GetNewState(state, dstate, dt, newairborne);
 
                             const auto newdstate = !newairborne ? VehicleState() :
-                                GetNewStateDerivative(s,
+                                GetNewStateDerivative(state,
                                         Axes::Scale(forces, rho),
                                         g, b, I, d, m, l);
 
@@ -187,8 +179,9 @@ namespace hf {
 
                             state =
                                 just_landed ? 
-                                VehicleState(s.x, 0, s.y, 0, s.z, 0,
-                                        s.phi, 0, s.theta, 0, s.psi, 0) :
+                                VehicleState(state.x, 0, state.y, 0, state.z,
+                                        0, state.phi, 0, state.theta, 0,
+                                        state.psi, 0) :
                                 newstate;
 
                             dstate = just_landed ?  VehicleState() : newdstate;
@@ -354,7 +347,7 @@ namespace hf {
                         (cnphi*stheta*spsi - snphi*cpsi) * u1/m,
                         s.dz,
                         -g + (cos(s.phi) * cos(s.theta)) * b *
-                            newforces.thrust / m,
+                        newforces.thrust / m,
                         s.dphi,
                         l / I * u2,
                         s.dtheta,
@@ -363,7 +356,7 @@ namespace hf {
                         -l / I * u4);
             }
 
- 
+
             static auto AddWindSpeed(
                     const VehicleState & state,
                     const WindSpeed & wind_speed) -> VehicleState
