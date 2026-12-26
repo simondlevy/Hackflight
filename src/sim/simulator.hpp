@@ -87,12 +87,18 @@ namespace hf {
 
                 public:
 
+                    // Vehicle state (Equation 11)
+                    VehicleState state;
+
+                    // Vehicle state first derivative (Equation 12)
+                    VehicleState dstate;
+
                     Dynamics() = default;
 
                     Dynamics(const float x, const float y, const float z,
                             const float phi, const float theta, const float psi)
-                        : state_(x, y, z, phi, theta, psi),
-                        dstate_({}),
+                        : state(x, y, z, phi, theta, psi),
+                        dstate({}),
                         airborne_(false) {}
 
                     static auto Update(
@@ -120,7 +126,7 @@ namespace hf {
                         const auto I = m * 4.55e-3;
                         const auto d = m * 9.09e-8;
 
-                        const auto oldstate = dynamics.state_;
+                        const auto oldstate = dynamics.state;
 
                         const auto airborne = IsAirborne(oldstate,
                                 dynamics.airborne_, forces, g, b, m, rho);
@@ -129,8 +135,8 @@ namespace hf {
                         // derivative
                         const auto state =
                             airborne ?
-                            ComputeNewState(dynamics, dt) :
-                            dynamics.state_;
+                            dynamics.state + dynamics.dstate * dt :
+                            dynamics.state;
 
                         const auto dstate = !airborne ? VehicleState() :
                             GetNewStateDerivative(dynamics, forces * rho, g, b,
@@ -156,7 +162,7 @@ namespace hf {
                     static auto AddWindSpeed(const Dynamics & dynamics,
                             const WindSpeed & wind_speed)
                     {
-                        const auto state = dynamics.state_;
+                        const auto state = dynamics.state;
 
                         const auto new_state = VehicleState(
                                 state.x,
@@ -172,22 +178,11 @@ namespace hf {
                                 state.psi,
                                 state.dpsi);
 
-                        return Dynamics(new_state, dynamics.dstate_,
+                        return Dynamics(new_state, dynamics.dstate,
                                 dynamics.airborne_);
                     }
 
-                    static auto GetState(const Dynamics & dynamics) -> VehicleState
-                    {
-                        return dynamics.state_;
-                    }
-
                 private:
-
-                    // Vehicle state (Equation 11)
-                    VehicleState state_;
-
-                    // Vehicle state first derivative (Equation 12)
-                    VehicleState dstate_;
 
                     // Flag for whether we're airborne and can update dynamics
                     bool airborne_;
@@ -196,16 +191,9 @@ namespace hf {
                             const VehicleState & state, 
                             const VehicleState & dstate, 
                             const bool airborne)
-                        : state_(state),
-                        dstate_(dstate),
+                        : state(state),
+                        dstate(dstate),
                         airborne_(airborne) {}
-
-                    static auto ComputeNewState(
-                            const Dynamics & dynamics,
-                            const float dt) -> VehicleState
-                    {
-                        return dynamics.state_ + dynamics.dstate_ * dt;
-                    }
 
                     // Equation 12: compute new temporaral first derivative of
                     // state from forces on vehicle
@@ -225,7 +213,7 @@ namespace hf {
                         const auto u3 = b * newforces.pitch;
                         const auto u4 = d * newforces.yaw;
 
-                        const auto s = dynamics.state_;
+                        const auto s = dynamics.state;
 
                         const auto cnphi = cos(-s.phi);
                         const auto stheta = sin(s.theta);
@@ -306,7 +294,7 @@ namespace hf {
                         pid_controller = PidController::Run(
                                 pid_controller, mode>kModeArmed, // airborne?
                                 1/(float)kPidFastFreq, // dt
-                                mode, RadiansToDegrees(GetState(sim)),
+                                mode, RadiansToDegrees(sim.dynamics_.state),
                                 cmd_setpoint, pid_control_level);
 
                         const auto pid_setpoint =
@@ -334,8 +322,7 @@ namespace hf {
 
             static auto GetState(const Simulator & sim) -> VehicleState
             {
-                // return sim.state_;
-                return Dynamics::GetState(sim.dynamics_);
+                return sim.dynamics_.state;
             }
 
             static auto GetPidSetpoint(const Simulator & sim)
