@@ -31,11 +31,11 @@ class UI:
     POS_HOLD_KEY = 32  # spacebar
     AUTOPILOT_KEY = 65  # 'a'
 
-    WIND_NORTH_KEY = 315  # numeric keypad 8
-    WIND_EAST_KEY = 316  # numeric keypad 6
-    WIND_SOUTH_KEY = 317  # numeric keypad 2
-    WIND_WEST_KEY = 314  # numeric keypad 4
-    WIND_RESET_KEY = 11  # numeric keypad 5
+    WIND_NORTH_KEY = 56  # numeric keypad 8
+    WIND_SOUTH_KEY = 50  # numeric keypad 2
+    WIND_EAST_KEY = 54  # numeric keypad 6
+    WIND_WEST_KEY = 52  # numeric keypad 4
+    WIND_RESET_KEY = 53  # numeric keypad 5
 
     # Should agree with modes in datatypes.hpp
     MODE_ARMED = 1
@@ -252,7 +252,15 @@ class UI:
         pit = self._keyToDirection(key, keyboard.UP, keyboard.DOWN)
         yaw = self._keyToDirection(key, ord('E'), ord('Q')) * 0.5
 
-        return mode, pid_level, (thr, rol, pit, yaw), (0, 0)
+        winde = self._keyToDirection(
+                key, self.WIND_EAST_KEY, self.WIND_WEST_KEY)
+
+        windn = self._keyToDirection(
+                key, self.WIND_NORTH_KEY, self.WIND_SOUTH_KEY)
+
+        print('%+d %+d' % (winde, windn))
+
+        return mode, pid_level, (thr, rol, pit, yaw), (winde, windn)
 
     def _keyToDirection(self, key, more, less):
         return +1 if key == more else -1 if key == less else 0
