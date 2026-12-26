@@ -81,16 +81,14 @@ namespace hf {
 
         private:
 
-            // Vehicle dynamics based on
-            // https://doi.org/10.1109/ROBOT.2004.1302409
+            // A data structure storing vehicle state and its first temporal
+            // derivative
             class Dynamics {
 
                 public:
 
-                    // Vehicle state (Equation 11)
                     VehicleState state;
 
-                    // Vehicle state first derivative (Equation 12)
                     VehicleState dstate;
 
                     // Flag for whether we're airborne and can update dynamics
@@ -161,7 +159,6 @@ namespace hf {
                     }
                 }
 
-                // return Simulator(state, dstate, airborne, dynamics, pid_controller);
                 return Simulator(dynamics, pid_controller);
             }
 
@@ -220,7 +217,9 @@ namespace hf {
                         setpoint.thrust);
             }
 
-            static auto GetNewStateDerivative(
+            // Equation 12: compute new temporaral first derivative of
+            // state from forces on vehicle
+            static auto Equation12(
                     const VehicleState & state,
                     const Axes & newforces,
                     const float g,
@@ -298,7 +297,7 @@ namespace hf {
 
                 const auto oldstate = dynamics.state;
 
-                const auto airborne = IsAirborne( oldstate, forces, g, b, m,
+                const auto airborne = IsAirborne(oldstate, forces, g, b, m,
                         rho, dynamics.airborne);
 
                 // Compute state as first temporal integral of first temporal
@@ -308,11 +307,11 @@ namespace hf {
                     dynamics.state + dynamics.dstate * dt :
                     dynamics.state;
 
-                // Equation 12: compute new temporaral first derivative of
-                // state from forces on vehicle
+                // Compute new temporaral first derivative of state from forces
+                // on vehicle
                 const auto dstate = 
                     airborne ?
-                    GetNewStateDerivative(dynamics.state, forces * rho,
+                    Equation12(dynamics.state, forces * rho,
                             g, b, I, d, m, l) :
                     VehicleState();
 
