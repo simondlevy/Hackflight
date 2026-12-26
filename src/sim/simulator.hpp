@@ -81,9 +81,14 @@ namespace hf {
                 state_(x, 0, y, 0, z, 0, phi, 0, theta, 0, psi, 0),
                 pid_controller_(PidController()) {}
 
-            Simulator(const Dynamics & dynamics,
+            Simulator(
+                    const VehicleState & state,
+                    const VehicleState & dstate,
+                    const bool airborne,
                     const PidController & pid_controller)
-                : dynamics_(dynamics), pid_controller_(pid_controller) {}
+                :
+                    dynamics_(state, dstate, airborne),
+                    pid_controller_(pid_controller) {}
 
             static auto Step(
                     const Simulator & sim,
@@ -158,7 +163,7 @@ namespace hf {
                             const auto m = vehicle_params.m;
                             const auto l = vehicle_params.l;
 
-                            const auto airborne = IsAirborne( s, forces, g, b,
+                            const auto airborne = IsAirborne(s, forces, g, b,
                                     m, rho, dynamics.airborne_);
 
                             const auto ds = dynamics.dstate_;
@@ -193,7 +198,9 @@ namespace hf {
                     }
                 }
 
-                return Simulator(dynamics, pid_controller);
+                return Simulator(
+                        dynamics.state_, dynamics.dstate_, dynamics.airborne_,
+                        pid_controller);
             }
 
             static auto GetState(const Simulator & sim)
