@@ -29,7 +29,13 @@ class UI:
 
     TAKEOFF_KEY = 4  # Enter
     POS_HOLD_KEY = 32  # spacebar
-    AUTOPILOT_KEY = 65  # 'a' key
+    AUTOPILOT_KEY = 65  # 'a'
+
+    WIND_NORTH_KEY = 315  # numeric keypad 8
+    WIND_EAST_KEY = 316  # numeric keypad 6
+    WIND_SOUTH_KEY = 317  # numeric keypad 2
+    WIND_WEST_KEY = 314  # numeric keypad 4
+    WIND_RESET_KEY = 11  # numeric keypad 5
 
     # Should agree with modes in datatypes.hpp
     MODE_ARMED = 1
@@ -96,7 +102,7 @@ class UI:
     def startMotorCounterClockwise(self, name):
         self.comms.startMotorCounterClockwise(name)
 
-    def step(self, windspeed=False):
+    def step(self):
 
         cmdinfo = (
                 self._getCommandInfoFromKeyboard(
@@ -105,17 +111,9 @@ class UI:
                 else self.joystick_method(
                     self.joystick, self.buttons_down))
 
-        print(cmdinfo)
+        self.message = (*cmdinfo, ) 
 
-        self.message = (*cmdinfo, *self._wind_speed)
-
-        if self.comms.step(self.message) == -1:
-            return False
-
-        if windspeed:
-            self._updateWindSpeedControl()
-
-        return True
+        return self.comms.step(self.message) != -1
 
     def getYawCommand(self):
         return self.message[4]
@@ -216,7 +214,7 @@ class UI:
         pitch = -self._readJoystickAxis(joystick, 4)
         yaw = self._readJoystickAxis(joystick, 0)
 
-        return mode, pid_control_level, thrust, roll, pitch, yaw
+        return mode, pid_control_level, thrust, roll, pitch, yaw, 0, 0
 
     def _getCommandInfoFromRadio(self, joystick, buttons_down):
 
@@ -235,7 +233,7 @@ class UI:
         pitch = self._readJoystickAxis(joystick, 1)
         yaw = self._readJoystickAxis(joystick, 3)
 
-        return mode, pid_control_level, thrust, roll, pitch, yaw
+        return mode, pid_control_level, thrust, roll, pitch, yaw, 0, 0
 
     def _getButtonFromAxis(self, joystick, index):
 
@@ -244,6 +242,9 @@ class UI:
     def _getCommandInfoFromKeyboard(self, keyboard, keys_down):
 
         key = keyboard.getKey()
+
+        if key != -1:
+            print(key)
 
         mode, pid_control_level = self._getSettingsFromButtonOrKeyboard(
                 key, self.TAKEOFF_KEY, self.AUTOPILOT_KEY,
@@ -261,7 +262,7 @@ class UI:
 
         yaw = +0.5 if key == ord('E') else -0.5 if key == ord('Q') else 0
 
-        return mode, pid_control_level, thrust, roll, pitch, yaw
+        return mode, pid_control_level, thrust, roll, pitch, yaw, 0, 0
 
     def _useKeyboard(self):
         return self.joystick_method is None

@@ -17,7 +17,7 @@
    along with this program. If not, see <http:--www.gnu.org/licenses/>.
 '''
 
-from sys import path, argv
+from sys import path
 
 path.append('..')
 from ui import UI
@@ -31,7 +31,7 @@ def main():
     start_propellers(ui.robot)
 
     while True:
-        if not ui.step(argv[1].strip().lower() == "true"):
+        if not ui.step():
             break
 
 
