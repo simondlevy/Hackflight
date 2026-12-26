@@ -77,9 +77,13 @@ namespace hf {
 
             Simulator(const float x, const float y, const float z,
                     const float phi, const float theta, const float psi)
-                : dynamics_(Dynamics()),
-                state_(x, 0, y, 0, z, 0, phi, 0, theta, 0, psi, 0),
-                pid_controller_(PidController()) {}
+            {
+                dynamics_.airborne = false;
+
+                state_ = {x, 0, y, 0, z, 0, phi, 0, theta, 0, psi, 0};
+
+                pid_controller_ = PidController();
+            }
 
             Simulator(
                     const VehicleState & state,
