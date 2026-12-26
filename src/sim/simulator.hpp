@@ -100,6 +100,11 @@ namespace hf {
                         dstate_({}),
                         airborne_(false) {}
 
+                    static auto GetState(const Dynamics & dynamics) -> VehicleState
+                    {
+                        return dynamics.state_;
+                    }
+
                 private:
 
                     // Vehicle state (Equation 11)
