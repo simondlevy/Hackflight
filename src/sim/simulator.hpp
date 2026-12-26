@@ -131,9 +131,8 @@ namespace hf {
                             dynamics.state_;
 
                         const auto dstate = !airborne ? VehicleState() :
-                            GetNewStateDerivative(dynamics,
-                                    Axes::Scale(forces, rho),
-                                    g, b, I, d, m, l);
+                            GetNewStateDerivative(dynamics, forces * rho, g, b,
+                                    I, d, m, l);
 
                         const auto just_landed =
                             dynamics.airborne_ && !airborne;

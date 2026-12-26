@@ -119,6 +119,11 @@ namespace hf {
 
             Axes& operator=(const Axes& other) = default;
 
+            Axes operator*(const float s) const
+            {
+                return {s * thrust, s * roll, s * pitch, s * yaw};
+            }
+
             static auto Scale(const Axes & a, const float s) -> Axes
             {
                 return Axes(
