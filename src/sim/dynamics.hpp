@@ -1,13 +1,12 @@
 #pragma once
 
+#include <datatypes.hpp>
+
 namespace hf {
 
     class Dynamics {
 
         public:
-
-            // Vehicle state (Equation 11)
-            VehicleState state;
 
             // Vehicle state first derivative (Equation 12)
             VehicleState dstate;

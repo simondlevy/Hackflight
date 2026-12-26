@@ -87,7 +87,7 @@ namespace hf {
                     const bool airborne,
                     const PidController & pid_controller)
             { 
-                dynamics_.state = state;
+                state_ = state;
                 dynamics_.dstate = dstate;
                 dynamics_.airborne = airborne;
                 pid_controller_ = pid_controller;
@@ -124,6 +124,8 @@ namespace hf {
                 const auto I = vehicle_params.m * 4.55e-3;
                 const auto d = vehicle_params.m * 9.09e-8;
 
+                auto state = sim.state_;
+
                 // Run slow PID control in outer loop -------------------------
                 for (uint32_t i=0; i<kPidSlowFreq/framerate; ++i) {
 
@@ -139,7 +141,7 @@ namespace hf {
                                 mode>kModeArmed, // airborne?
                                 dt,
                                 mode,
-                                RadiansToDegrees(dynamics.state),
+                                RadiansToDegrees(state),
                                 cmd_setpoint,
                                 pid_control_level);
 
@@ -155,7 +157,7 @@ namespace hf {
                         // Run dynamics in inner loop -------------------------
                         for (uint32_t k=0; k<kDynamicsFreq/kPidFastFreq; ++k) {
 
-                            const auto s = dynamics.state;
+                            const auto s = state;
 
                             const auto g = world_params.g;
                             const auto rho = world_params.rho;
@@ -179,7 +181,7 @@ namespace hf {
                             const auto just_landed =
                                 dynamics.airborne && !airborne;
 
-                            dynamics.state =
+                            state =
                                 just_landed ? 
                                 VehicleState(s.x, 0, s.y, 0, s.z, 0,
                                         s.phi, 0, s.theta, 0, s.psi, 0) :
@@ -194,13 +196,13 @@ namespace hf {
                 }
 
                 return Simulator(
-                        dynamics.state, dynamics.dstate, dynamics.airborne,
+                        state, dynamics.dstate, dynamics.airborne,
                         pid_controller);
             }
 
             static auto GetState(const Simulator & sim)
             {
-                return sim.dynamics_.state;
+                return sim.state_;
             }
 
             static auto GetPidSetpoint(const Simulator & sim)
