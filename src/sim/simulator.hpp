@@ -84,18 +84,6 @@ namespace hf {
                 pid_controller_ = PidController();
             }
 
-            Simulator(
-                    const VehicleState & state,
-                    const VehicleState & dstate,
-                    const bool airborne,
-                    const PidController & pid_controller)
-            { 
-                state_ = state;
-                dstate_ = dstate;
-                airborne_ = airborne;
-                pid_controller_ = pid_controller;
-            }
-
             static auto Step(
                     const Simulator & sim,
                     const Mode mode,
@@ -226,6 +214,16 @@ namespace hf {
             bool airborne_;
 
             PidController pid_controller_;
+
+            Simulator(
+                    const VehicleState & state,
+                    const VehicleState & dstate,
+                    const bool airborne,
+                    const PidController & pid_controller)
+                : state_(state),
+                dstate_(dstate),
+                airborne_(airborne),
+                pid_controller_(pid_controller) {}
 
             static void Report(
                     const Mode mode,
