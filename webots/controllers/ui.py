@@ -104,14 +104,14 @@ class UI:
 
     def step(self):
 
-        cmdinfo = (
+        cmd = (
                 self._getCommandInfoFromKeyboard(
                     self.keyboard, self.buttons_down)
                 if self._useKeyboard()
                 else self.joystick_method(
                     self.joystick, self.buttons_down))
 
-        self.message = (*cmdinfo, ) 
+        self.message = (cmd[0], cmd[1], *cmd[2], *cmd[3])
 
         return self.comms.step(self.message) != -1
 
@@ -214,7 +214,7 @@ class UI:
         pitch = -self._readJoystickAxis(joystick, 4)
         yaw = self._readJoystickAxis(joystick, 0)
 
-        return mode, pid_control_level, thrust, roll, pitch, yaw, 0, 0
+        return mode, pid_control_level, (thrust, roll, pitch, yaw), (0, 0)
 
     def _getCommandInfoFromRadio(self, joystick, buttons_down):
 
@@ -233,7 +233,7 @@ class UI:
         pitch = self._readJoystickAxis(joystick, 1)
         yaw = self._readJoystickAxis(joystick, 3)
 
-        return mode, pid_control_level, thrust, roll, pitch, yaw, 0, 0
+        return mode, pid_control_level, (thrust, roll, pitch, yaw), (0, 0)
 
     def _getButtonFromAxis(self, joystick, index):
 
@@ -262,7 +262,7 @@ class UI:
 
         yaw = +0.5 if key == ord('E') else -0.5 if key == ord('Q') else 0
 
-        return mode, pid_control_level, thrust, roll, pitch, yaw, 0, 0
+        return mode, pid_control_level, (thrust, roll, pitch, yaw), (0, 0)
 
     def _useKeyboard(self):
         return self.joystick_method is None
