@@ -159,9 +159,16 @@ namespace hf {
                             const auto airborne = IsAirborne( s, forces, g, b,
                                     m, rho, dynamics.airborne_);
 
+                            const auto ds = dynamics.dstate_;
+
+                            const auto dt = 1 / kDynamicsFreq;
+
+                            const auto newstate = GetNewState(s, ds, dt, airborne);
+
                             dynamics = Dynamics::Update(
                                     dynamics,
                                     s,
+                                    newstate,
                                     airborne,
                                     b,
                                     I,
@@ -170,7 +177,6 @@ namespace hf {
                                     g,
                                     m,
                                     l,
-                                    1/kDynamicsFreq, // dt
                                     forces);
                         }
                     }
@@ -379,7 +385,30 @@ namespace hf {
                     airborne;
             }
 
-             static auto AddWindSpeed(
+            // Compute state as first temporal integral of first temporal
+            // derivative
+            static auto GetNewState(
+                    const VehicleState &s,
+                    const VehicleState &ds,
+                    const float dt, 
+                    const bool airborne) -> VehicleState
+            {
+                return VehicleState(
+                        s.x + (airborne ? dt * ds.x : 0),
+                        s.dx + (airborne ? dt * ds.dx : 0),
+                        s.y + (airborne ? dt * ds.y : 0),
+                        s.dy + (airborne ? dt * ds.dy : 0),
+                        s.z + (airborne ? dt * ds.z : 0),
+                        s.dz + (airborne ? dt * ds.dz : 0),
+                        s.phi + (airborne ? dt * ds.phi : 0),
+                        s.dphi + (airborne ? dt * ds.dphi : 0),
+                        s.theta + (airborne ? dt * ds.theta : 0),
+                        s.dtheta + (airborne ? dt * ds.dtheta : 0),
+                        constrain_psi(s.psi + (airborne ? dt * ds.psi : 0)),
+                        s.dpsi + (airborne ? dt * ds.dpsi : 0));
+            }
+
+            static auto AddWindSpeed(
                     const VehicleState & state,
                     const WindSpeed & wind_speed) -> VehicleState
             {

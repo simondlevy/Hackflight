@@ -70,6 +70,7 @@ namespace hf {
             static auto Update(
                     const Dynamics & dyn,
                     const VehicleState & s,
+                    const VehicleState & newstate,
                     const bool airborne,
                     const float b,
                     const float I,
@@ -78,15 +79,8 @@ namespace hf {
                     const float g,
                     const float m,
                     const float l,
-                    const float dt,
                     const Axes & forces) -> Dynamics
             {
-                const auto ds = dyn.dstate_;
-
-                // Compute state as first temporal integral of first temporal
-                // derivative
-                const auto newstate = GetNewState(s, ds, dt, airborne);
-
                 const auto newdstate = !airborne ? VehicleState() :
                     GetNewStateDerivative(s, Axes::Scale(forces, rho), g, b,
                             I, d, m, l);
@@ -113,27 +107,6 @@ namespace hf {
 
             // Flag for whether we're airborne and can update dynamics
             bool airborne_;
-
-           static auto GetNewState(
-                    const VehicleState &s,
-                    const VehicleState &ds,
-                    const float dt, 
-                    const bool airborne) -> VehicleState
-            {
-                return VehicleState(
-                        s.x + (airborne ? dt * ds.x : 0),
-                        s.dx + (airborne ? dt * ds.dx : 0),
-                        s.y + (airborne ? dt * ds.y : 0),
-                        s.dy + (airborne ? dt * ds.dy : 0),
-                        s.z + (airborne ? dt * ds.z : 0),
-                        s.dz + (airborne ? dt * ds.dz : 0),
-                        s.phi + (airborne ? dt * ds.phi : 0),
-                        s.dphi + (airborne ? dt * ds.dphi : 0),
-                        s.theta + (airborne ? dt * ds.theta : 0),
-                        s.dtheta + (airborne ? dt * ds.dtheta : 0),
-                        constrain_psi(s.psi + (airborne ? dt * ds.psi : 0)),
-                        s.dpsi + (airborne ? dt * ds.dpsi : 0));
-            }
 
             // Equation 12: compute new temporaral first derivative of
             // state from forces on vehicle
