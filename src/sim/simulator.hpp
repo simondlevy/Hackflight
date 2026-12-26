@@ -274,7 +274,7 @@ namespace hf {
                             const float rho) -> bool
                     {
                         // Scale forces by air density
-                        const auto newforces = Axes::Scale(forces, rho);
+                        const auto newforces = forces * rho;
 
                         // Equation 12 line 6 for dz/dt in inertial (earth) frame
                         const auto ddz = -g + (cos(state.phi) * cos(state.theta)) *
@@ -431,7 +431,7 @@ namespace hf {
                     const bool airborne) -> bool
             {
                 // Scale forces by air density
-                const auto newforces = Axes::Scale(forces, rho);
+                const auto newforces = forces * rho;
 
                 // Equation 12 line 6 for dz/dt in inertial (earth) frame
                 const auto ddz = -g + (cos(s.phi) * cos(s.theta)) *

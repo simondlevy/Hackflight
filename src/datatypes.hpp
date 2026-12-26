@@ -40,54 +40,18 @@ namespace hf {
 
             VehicleState() = default;
 
-            VehicleState
-                (const float x,
-                 const float dx,
-                 const float y,
-                 const float dy,
-                 const float z,
-                 const float dz,
-                 const float phi,
-                 const float dphi,
-                 const float theta,
-                 const float dtheta,
-                 const float psi,
-                 const float dpsi) 
-                : 
-                    x(x),
-                    dx(dx),
-                    y(y),
-                    dy(dy),
-                    z(z),
-                    dz(dz),
-                    phi(phi),
-                    dphi(dphi),
-                    theta(theta),
-                    dtheta(dtheta),
-                    psi(psi),
-                    dpsi(dpsi) {}
+            VehicleState (const float x, const float dx, const float y, const
+                    float dy, const float z, const float dz, const float phi,
+                    const float dphi, const float theta, const float dtheta,
+                    const float psi, const float dpsi) :
+                x(x), dx(dx), y(y), dy(dy), z(z), dz(dz), phi(phi), dphi(dphi),
+                theta(theta), dtheta(dtheta), psi(psi), dpsi(dpsi) {}
 
             // For initializing pose
-            VehicleState
-                (const float x,
-                 const float y,
-                 const float z,
-                 const float phi,
-                 const float theta,
-                 const float psi)
-                : 
-                    x(x),
-                    dx(0),
-                    y(y),
-                    dy(0),
-                    z(z),
-                    dz(0),
-                    phi(phi),
-                    dphi(0),
-                    theta(theta),
-                    dtheta(0),
-                    psi(psi),
-                    dpsi(0) {}
+            VehicleState(const float x, const float y, const float z, const
+                    float phi, const float theta, const float psi)
+                : x(x), dx(0), y(y), dy(0), z(z), dz(0), phi(phi), dphi(0),
+                theta(theta), dtheta(0), psi(psi), dpsi(0) {}
 
             VehicleState& operator=(const VehicleState& other) = default;
     };
@@ -122,15 +86,6 @@ namespace hf {
             Axes operator*(const float s) const
             {
                 return {s * thrust, s * roll, s * pitch, s * yaw};
-            }
-
-            static auto Scale(const Axes & a, const float s) -> Axes
-            {
-                return Axes(
-                        a.thrust * s, 
-                        a.roll * s, 
-                        a.pitch * s, 
-                        a.yaw * s);
             }
     };
 }
