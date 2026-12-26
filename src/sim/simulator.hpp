@@ -76,15 +76,8 @@ namespace hf {
 
             Simulator(const float x, const float y, const float z,
                     const float phi, const float theta, const float psi)
-            {
-                //airborne_ = false;
-
-                //state_ = {x, 0, y, 0, z, 0, phi, 0, theta, 0, psi, 0};
-
-                dynamics_ = Dynamics(x, y, z, phi, theta, psi);
-
-                pid_controller_ = PidController();
-            }
+                : dynamics_(x, y, z, phi, theta, psi),
+                pid_controller_(PidController()) {}
 
         private:
 
@@ -329,50 +322,6 @@ namespace hf {
                             dynamics = Dynamics::Update(dynamics, forces,
                                     vehicle_params, world_params,
                                     1 / kDynamicsFreq); // dt
-
-                            /*
-                            // Useful abbreviations
-                            const auto g = world_params.g;
-                            const auto rho = world_params.rho;
-                            const auto m = vehicle_params.m;
-                            const auto l = vehicle_params.l;
-
-                            // Solve for B (propeller thrust coefficient) using known
-                            // vehicle constants and assumption that vehicle hovers
-                            // at 50% throttle
-                            const auto b = m * g / (vehicle_params.n * rho *
-                                    GetMotorThrust(vehicle_params, 0.5));
-
-                            // Estimate body inertia I [kg*m^2] and drag factor d
-                            // [T=d*omega^2] from vehicle mass
-                            const auto I = m * 4.55e-3;
-                            const auto d = m * 9.09e-8;
-
-                            const auto newairborne = IsAirborne(state, forces,
-                                    g, b, m, rho, airborne);
-
-                            const auto dt = 1 / kDynamicsFreq;
-
-                            const auto newstate =
-                                GetNewState(state, dstate, dt, newairborne);
-
-                            const auto newdstate = !newairborne ? VehicleState() :
-                                GetNewStateDerivative(state,
-                                        Axes::Scale(forces, rho),
-                                        g, b, I, d, m, l);
-
-                            const auto just_landed = airborne && !newairborne;
-
-                            state =
-                                just_landed ? 
-                                VehicleState(state.x, 0, state.y, 0, state.z,
-                                        0, state.phi, 0, state.theta, 0,
-                                        state.psi, 0) :
-                                newstate;
-
-                            dstate = just_landed ?  VehicleState() : newdstate;
-
-                            airborne = just_landed ? false : newairborne;*/
                         }
                     }
                 }
