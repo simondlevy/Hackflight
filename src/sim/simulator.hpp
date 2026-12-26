@@ -111,6 +111,14 @@ namespace hf {
                     // Flag for whether we're airborne and can update dynamics
                     bool airborne_;
 
+                    Dynamics(
+                            const VehicleState & state, 
+                            const VehicleState & dstate, 
+                            const bool airborne)
+                        : state_(state),
+                        dstate_(dstate),
+                        airborne_(airborne) {}
+
                     // Compute state as first temporal integral of first temporal
                     // derivative
                     static auto GetNewState(
@@ -188,8 +196,7 @@ namespace hf {
 
                         const auto airborne = just_landed ? false : newairborne;
 
-
-                        return dynamics;
+                        return Dynamics(state, dstate, airborne);
                     }
 
                     // Equation 12: compute new temporaral first derivative of
