@@ -184,6 +184,10 @@ namespace hf {
                                     oldstate.theta, 0, oldstate.psi, 0) :
                             newstate;
 
+                        const auto dstate = just_landed ?  VehicleState() : newdstate;
+
+                        const auto airborne = just_landed ? false : newairborne;
+
 
                         return dynamics;
                     }
