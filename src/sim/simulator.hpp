@@ -102,56 +102,7 @@ namespace hf {
                         dstate_({}),
                         airborne_(false) {}
 
-                    static auto GetState(const Dynamics & dynamics) -> VehicleState
-                    {
-                        return dynamics.state_;
-                    }
-
-                private:
-
-                    // Vehicle state (Equation 11)
-                    VehicleState state_;
-
-                    // Vehicle state first derivative (Equation 12)
-                    VehicleState dstate_;
-
-                    // Flag for whether we're airborne and can update dynamics
-                    bool airborne_;
-
-                    Dynamics(
-                            const VehicleState & state, 
-                            const VehicleState & dstate, 
-                            const bool airborne)
-                        : state_(state),
-                        dstate_(dstate),
-                        airborne_(airborne) {}
-
-                    // Compute state as first temporal integral of first temporal
-                    // derivative
-                    static auto GetNewState(
-                            const Dynamics & dynamics,
-                            const float dt, 
-                            const bool airborne) -> VehicleState
-                    {
-                        const auto s = dynamics.state_;
-                        const auto ds = dynamics.dstate_;
-
-                        return VehicleState(
-                                s.x + (airborne ? dt * ds.x : 0),
-                                s.dx + (airborne ? dt * ds.dx : 0),
-                                s.y + (airborne ? dt * ds.y : 0),
-                                s.dy + (airborne ? dt * ds.dy : 0),
-                                s.z + (airborne ? dt * ds.z : 0),
-                                s.dz + (airborne ? dt * ds.dz : 0),
-                                s.phi + (airborne ? dt * ds.phi : 0),
-                                s.dphi + (airborne ? dt * ds.dphi : 0),
-                                s.theta + (airborne ? dt * ds.theta : 0),
-                                s.dtheta + (airborne ? dt * ds.dtheta : 0),
-                                constrain_psi(s.psi + (airborne ? dt * ds.psi : 0)),
-                                s.dpsi + (airborne ? dt * ds.dpsi : 0));
-                    }
-
-                    auto Update(
+                    static auto Update(
                             const Dynamics & dynamics,
                             const Axes & forces,
                             const VehicleParams & vehicle_params,
@@ -204,6 +155,55 @@ namespace hf {
                         const auto airborne = just_landed ? false : newairborne;
 
                         return Dynamics(state, dstate, airborne);
+                    }
+
+                    static auto GetState(const Dynamics & dynamics) -> VehicleState
+                    {
+                        return dynamics.state_;
+                    }
+
+                private:
+
+                    // Vehicle state (Equation 11)
+                    VehicleState state_;
+
+                    // Vehicle state first derivative (Equation 12)
+                    VehicleState dstate_;
+
+                    // Flag for whether we're airborne and can update dynamics
+                    bool airborne_;
+
+                    Dynamics(
+                            const VehicleState & state, 
+                            const VehicleState & dstate, 
+                            const bool airborne)
+                        : state_(state),
+                        dstate_(dstate),
+                        airborne_(airborne) {}
+
+                    // Compute state as first temporal integral of first temporal
+                    // derivative
+                    static auto GetNewState(
+                            const Dynamics & dynamics,
+                            const float dt, 
+                            const bool airborne) -> VehicleState
+                    {
+                        const auto s = dynamics.state_;
+                        const auto ds = dynamics.dstate_;
+
+                        return VehicleState(
+                                s.x + (airborne ? dt * ds.x : 0),
+                                s.dx + (airborne ? dt * ds.dx : 0),
+                                s.y + (airborne ? dt * ds.y : 0),
+                                s.dy + (airborne ? dt * ds.dy : 0),
+                                s.z + (airborne ? dt * ds.z : 0),
+                                s.dz + (airborne ? dt * ds.dz : 0),
+                                s.phi + (airborne ? dt * ds.phi : 0),
+                                s.dphi + (airborne ? dt * ds.dphi : 0),
+                                s.theta + (airborne ? dt * ds.theta : 0),
+                                s.dtheta + (airborne ? dt * ds.dtheta : 0),
+                                constrain_psi(s.psi + (airborne ? dt * ds.psi : 0)),
+                                s.dpsi + (airborne ? dt * ds.dpsi : 0));
                     }
 
                     // Equation 12: compute new temporaral first derivative of
@@ -324,6 +324,10 @@ namespace hf {
 
                         // Run dynamics in inner loop -------------------------
                         for (uint32_t k=0; k<kDynamicsFreq/kPidFastFreq; ++k) {
+
+                            dynamics = Dynamics::Update(dynamics, forces,
+                                    vehicle_params, world_params,
+                                    1 / kDynamicsFreq); // dt
 
                             // Useful abbreviations
                             const auto g = world_params.g;
