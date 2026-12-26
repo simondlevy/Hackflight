@@ -93,13 +93,16 @@ namespace hf {
                     // Vehicle state first derivative (Equation 12)
                     VehicleState dstate;
 
+                    // Flag for whether we're airborne and can update dynamics
+                    bool airborne;
+
                     Dynamics() = default;
 
                     Dynamics(const float x, const float y, const float z,
                             const float phi, const float theta, const float psi)
                         : state(x, y, z, phi, theta, psi),
                         dstate({}),
-                        airborne_(false) {}
+                        airborne(false) {}
 
                     static auto Update(
                             const Dynamics & dynamics,
@@ -129,7 +132,7 @@ namespace hf {
                         const auto oldstate = dynamics.state;
 
                         const auto airborne = IsAirborne(oldstate,
-                                dynamics.airborne_, forces, g, b, m, rho);
+                                dynamics.airborne, forces, g, b, m, rho);
 
                         // Compute state as first temporal integral of first temporal
                         // derivative
@@ -147,7 +150,7 @@ namespace hf {
                             VehicleState();
 
                         const auto just_landed =
-                            dynamics.airborne_ && !airborne;
+                            dynamics.airborne && !airborne;
 
                         const auto newstate =
                             just_landed ? 
@@ -166,16 +169,9 @@ namespace hf {
 
                 private:
 
-                    // Flag for whether we're airborne and can update dynamics
-                    bool airborne_;
-
-                    Dynamics(
-                            const VehicleState & state, 
-                            const VehicleState & dstate, 
-                            const bool airborne)
-                        : state(state),
-                        dstate(dstate),
-                        airborne_(airborne) {}
+                    Dynamics(const VehicleState & state,
+                            const VehicleState & dstate, const bool airborne)
+                        : state(state), dstate(dstate), airborne(airborne) {}
 
                    static auto IsAirborne(
                             const VehicleState & state,
