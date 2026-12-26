@@ -45,7 +45,7 @@ under 3,000 lines of code.
 
 # Hardware
 
-<img src="media/hardware.jpg">
+<img src="media/hardware.jpg" width=600>
 
 * MCU: [Teensy4.0](https://www.pjrc.com/store/teensy40.html)
 
