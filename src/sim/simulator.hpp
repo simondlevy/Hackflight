@@ -86,9 +86,12 @@ namespace hf {
                     const VehicleState & dstate,
                     const bool airborne,
                     const PidController & pid_controller)
-                :
-                    dynamics_(state, dstate, airborne),
-                    pid_controller_(pid_controller) {}
+            { 
+                dynamics_.state_ = state;
+                dynamics_.dstate_ = dstate;
+                dynamics_.airborne_ = airborne;
+                pid_controller_ = pid_controller;
+            }
 
             static auto Step(
                     const Simulator & sim,
