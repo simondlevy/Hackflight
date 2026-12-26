@@ -403,17 +403,6 @@ namespace hf {
 
         private:
 
-            /*
-            // Vehicle state (Equation 11)
-            VehicleState state_;
-
-            // Vehicle state first derivative (Equation 12)
-            VehicleState dstate_;
-
-            // Flag for whether we're airborne and can update dynamics
-            bool airborne_;
-            */
-
             Dynamics dynamics_;
 
             PidController pid_controller_;
@@ -422,19 +411,6 @@ namespace hf {
                     const Dynamics & dynamics,
                     const PidController & pid_controller)
                 : dynamics_(dynamics), pid_controller_(pid_controller) {}
-
-            /*
-            Simulator(
-                    const VehicleState & state,
-                    const VehicleState & dstate,
-                    const bool airborne,
-                    const Dynamics & dynamics,
-                    const PidController & pid_controller)
-                : state_(state),
-                dstate_(dstate),
-                airborne_(airborne),
-                dynamics_(dynamics),
-                pid_controller_(pid_controller) {}*/
 
             static void Report(
                     const Mode mode,
