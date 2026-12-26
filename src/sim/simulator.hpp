@@ -180,20 +180,17 @@ namespace hf {
                             const auto just_landed =
                                 dynamics.airborne_ && !airborne;
 
-                            const auto return_state =
+                            dynamics.state_ =
                                 just_landed ? 
                                 VehicleState(s.x, 0, s.y, 0, s.z, 0,
                                         s.phi, 0, s.theta, 0, s.psi, 0) :
                                 newstate;
 
-                            const auto return_dstate =
+                            dynamics.dstate_ = 
                                 just_landed ?  VehicleState() : newdstate;
 
-                            const auto return_airborne =
+                            dynamics.airborne_ = 
                                 just_landed ? false : airborne;
-                            
-                            dynamics = Dynamics(
-                                    return_state, return_dstate, return_airborne);
                         }
                     }
                 }
