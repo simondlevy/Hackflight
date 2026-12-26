@@ -77,9 +77,9 @@ namespace hf {
             Simulator(const float x, const float y, const float z,
                     const float phi, const float theta, const float psi)
             {
-                airborne_ = false;
+                //airborne_ = false;
 
-                state_ = {x, 0, y, 0, z, 0, phi, 0, theta, 0, psi, 0};
+                //state_ = {x, 0, y, 0, z, 0, phi, 0, theta, 0, psi, 0};
 
                 dynamics_ = Dynamics(x, y, z, phi, theta, psi);
 
@@ -292,9 +292,9 @@ namespace hf {
                 auto pid_controller = sim.pid_controller_;
 
                 // The following loop will update these
-                auto state = sim.state_;
-                auto dstate = sim.dstate_;
-                auto airborne = sim.airborne_;
+                //auto state = sim.state_;
+                //auto dstate = sim.dstate_;
+                //auto airborne = sim.airborne_;
                 auto dynamics = sim.dynamics_;
 
                 // Run slow PID control in outer loop -------------------------
@@ -310,7 +310,8 @@ namespace hf {
                         pid_controller = PidController::Run(
                                 pid_controller, mode>kModeArmed, // airborne?
                                 1/(float)kPidFastFreq, // dt
-                                mode, RadiansToDegrees(state),
+                                //mode, RadiansToDegrees(state),
+                                mode, RadiansToDegrees(GetState(sim)),
                                 cmd_setpoint, pid_control_level);
 
                         const auto pid_setpoint =
@@ -329,6 +330,7 @@ namespace hf {
                                     vehicle_params, world_params,
                                     1 / kDynamicsFreq); // dt
 
+                            /*
                             // Useful abbreviations
                             const auto g = world_params.g;
                             const auto rho = world_params.rho;
@@ -370,17 +372,19 @@ namespace hf {
 
                             dstate = just_landed ?  VehicleState() : newdstate;
 
-                            airborne = just_landed ? false : newairborne;
+                            airborne = just_landed ? false : newairborne;*/
                         }
                     }
                 }
 
-                return Simulator(state, dstate, airborne, dynamics, pid_controller);
+                // return Simulator(state, dstate, airborne, dynamics, pid_controller);
+                return Simulator(dynamics, pid_controller);
             }
 
-            static auto GetState(const Simulator & sim)
+            static auto GetState(const Simulator & sim) -> VehicleState
             {
-                return sim.state_;
+                // return sim.state_;
+                return Dynamics::GetState(sim.dynamics_);
             }
 
             static auto GetPidSetpoint(const Simulator & sim)
@@ -399,6 +403,7 @@ namespace hf {
 
         private:
 
+            /*
             // Vehicle state (Equation 11)
             VehicleState state_;
 
@@ -407,11 +412,18 @@ namespace hf {
 
             // Flag for whether we're airborne and can update dynamics
             bool airborne_;
+            */
 
             Dynamics dynamics_;
 
             PidController pid_controller_;
 
+            Simulator(
+                    const Dynamics & dynamics,
+                    const PidController & pid_controller)
+                : dynamics_(dynamics), pid_controller_(pid_controller) {}
+
+            /*
             Simulator(
                     const VehicleState & state,
                     const VehicleState & dstate,
@@ -422,7 +434,7 @@ namespace hf {
                 dstate_(dstate),
                 airborne_(airborne),
                 dynamics_(dynamics),
-                pid_controller_(pid_controller) {}
+                pid_controller_(pid_controller) {}*/
 
             static void Report(
                     const Mode mode,
