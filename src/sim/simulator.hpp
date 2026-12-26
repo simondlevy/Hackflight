@@ -122,32 +122,32 @@ namespace hf {
 
                         const auto oldstate = dynamics.state_;
 
-                        const auto newairborne = IsAirborne(oldstate,
+                        const auto airborne = IsAirborne(oldstate,
                                 dynamics.airborne_, forces, g, b, m, rho);
 
-                        const auto newstate =
-                            GetNewState(dynamics, dt, newairborne);
+                        const auto state =
+                            GetNewState(dynamics, dt, airborne);
 
-                        const auto newdstate = !newairborne ? VehicleState() :
+                        const auto dstate = !airborne ? VehicleState() :
                             GetNewStateDerivative(dynamics,
                                     Axes::Scale(forces, rho),
                                     g, b, I, d, m, l);
 
                         const auto just_landed =
-                            dynamics.airborne_ && !newairborne;
+                            dynamics.airborne_ && !airborne;
 
-                        const auto state =
+                        const auto newstate =
                             just_landed ? 
                             VehicleState(oldstate.x, 0, oldstate.y, 0,
                                     oldstate.z, 0, oldstate.phi, 0,
                                     oldstate.theta, 0, oldstate.psi, 0) :
-                            newstate;
+                            state;
 
-                        const auto dstate = just_landed ?  VehicleState() : newdstate;
+                        const auto newdstate = just_landed ?  VehicleState() : dstate;
 
-                        const auto airborne = just_landed ? false : newairborne;
+                        const auto newairborne = just_landed ? false : airborne;
 
-                        return Dynamics(state, dstate, airborne);
+                        return Dynamics(newstate, newdstate, newairborne);
                     }
 
                     static auto GetState(const Dynamics & dynamics) -> VehicleState
