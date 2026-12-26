@@ -360,6 +360,21 @@ namespace hf {
                         Num::kRad2Deg * state.dpsi);
             }
 
+            static auto UpdateDynamics(
+                    const Dynamics & dynamics,
+                    const Axes & forces,
+                    const VehicleParams & vehicle_params,
+                    const WorldParams & world_params,
+                    const float dt
+                    ) -> Dynamics
+            {
+                (void)forces;
+                (void)vehicle_params;
+                (void)world_params;
+                (void)dt;
+                return dynamics;
+            }
+
             static auto IsAirborne(
                     const VehicleState & s,
                     const Axes & forces,
