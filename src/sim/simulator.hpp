@@ -87,9 +87,9 @@ namespace hf {
                     const bool airborne,
                     const PidController & pid_controller)
             { 
-                dynamics_.state_ = state;
-                dynamics_.dstate_ = dstate;
-                dynamics_.airborne_ = airborne;
+                dynamics_.state = state;
+                dynamics_.dstate = dstate;
+                dynamics_.airborne = airborne;
                 pid_controller_ = pid_controller;
             }
 
@@ -127,10 +127,6 @@ namespace hf {
                 // Run slow PID control in outer loop -------------------------
                 for (uint32_t i=0; i<kPidSlowFreq/framerate; ++i) {
 
-                    // Convert state values from radians to degrees for PID
-                    // controllers
-                    //const auto state = RadiansToDegrees(dynamics.state_);
-
                     // Add windspeed
                     //const auto wstate = AddWindSpeed(state, wind_speed);
 
@@ -143,7 +139,7 @@ namespace hf {
                                 mode>kModeArmed, // airborne?
                                 dt,
                                 mode,
-                                RadiansToDegrees(dynamics.state_),
+                                RadiansToDegrees(dynamics.state),
                                 cmd_setpoint,
                                 pid_control_level);
 
@@ -159,7 +155,7 @@ namespace hf {
                         // Run dynamics in inner loop -------------------------
                         for (uint32_t k=0; k<kDynamicsFreq/kPidFastFreq; ++k) {
 
-                            const auto s = dynamics.state_;
+                            const auto s = dynamics.state;
 
                             const auto g = world_params.g;
                             const auto rho = world_params.rho;
@@ -167,9 +163,9 @@ namespace hf {
                             const auto l = vehicle_params.l;
 
                             const auto airborne = IsAirborne(s, forces, g, b,
-                                    m, rho, dynamics.airborne_);
+                                    m, rho, dynamics.airborne);
 
-                            const auto ds = dynamics.dstate_;
+                            const auto ds = dynamics.dstate;
 
                             const auto dt = 1 / kDynamicsFreq;
 
@@ -181,31 +177,30 @@ namespace hf {
                                         g, b, I, d, m, l);
 
                             const auto just_landed =
-                                dynamics.airborne_ && !airborne;
+                                dynamics.airborne && !airborne;
 
-                            dynamics.state_ =
+                            dynamics.state =
                                 just_landed ? 
                                 VehicleState(s.x, 0, s.y, 0, s.z, 0,
                                         s.phi, 0, s.theta, 0, s.psi, 0) :
                                 newstate;
 
-                            dynamics.dstate_ = 
+                            dynamics.dstate = 
                                 just_landed ?  VehicleState() : newdstate;
 
-                            dynamics.airborne_ = 
-                                just_landed ? false : airborne;
+                            dynamics.airborne = just_landed ? false : airborne;
                         }
                     }
                 }
 
                 return Simulator(
-                        dynamics.state_, dynamics.dstate_, dynamics.airborne_,
+                        dynamics.state, dynamics.dstate, dynamics.airborne,
                         pid_controller);
             }
 
             static auto GetState(const Simulator & sim)
             {
-                return sim.dynamics_.state_;
+                return sim.dynamics_.state;
             }
 
             static auto GetPidSetpoint(const Simulator & sim)

@@ -7,13 +7,13 @@ namespace hf {
         public:
 
             // Vehicle state (Equation 11)
-            VehicleState state_;
+            VehicleState state;
 
             // Vehicle state first derivative (Equation 12)
-            VehicleState dstate_;
+            VehicleState dstate;
 
             // Flag for whether we're airborne and can update dynamics
-            bool airborne_;
+            bool airborne;
 
     }; // class Dynamics
 
