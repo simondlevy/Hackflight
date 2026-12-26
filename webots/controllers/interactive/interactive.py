@@ -24,10 +24,6 @@ from ui import UI
 from quadprops import start_propellers
 
 
-def istrue(s):
-    return s.strip().lower() == "true"
-
-
 def main():
 
     ui = UI()
@@ -35,7 +31,7 @@ def main():
     start_propellers(ui.robot)
 
     while True:
-        if not ui.step(istrue(argv[1]), istrue(argv[2])):
+        if not ui.step(argv[1].strip().lower() == "true"):
             break
 
 

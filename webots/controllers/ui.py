@@ -83,7 +83,7 @@ class UI:
 
         self.message = (
                 self.MODE_ARMED,
-                self.PID_ALT_HOLD,
+                self.PID_POS_HOLD,
                 0, 0, 0, 0,       # setpoint
                 0, 0)             # wind speed
 
@@ -96,14 +96,16 @@ class UI:
     def startMotorCounterClockwise(self, name):
         self.comms.startMotorCounterClockwise(name)
 
-    def step(self, poshold=True, windspeed=False):
+    def step(self, windspeed=False):
 
         cmdinfo = (
                 self._getCommandInfoFromKeyboard(
-                    self.keyboard, self.buttons_down, poshold)
+                    self.keyboard, self.buttons_down)
                 if self._useKeyboard()
                 else self.joystick_method(
-                    self.joystick, self.buttons_down, poshold))
+                    self.joystick, self.buttons_down))
+
+        print(cmdinfo)
 
         self.message = (*cmdinfo, *self._wind_speed)
 
@@ -186,7 +188,7 @@ class UI:
 
     def _getSettingsFromButtonOrKeyboard(self, button, takeoff_button,
                                          autopilot_button, pos_hold_button,
-                                         buttons_down, poshold):
+                                         buttons_down):
 
         mode = self.message[0]
         mode = self._checkPressedMode(button, takeoff_button, 'takeoff',
@@ -195,9 +197,7 @@ class UI:
                                       buttons_down, mode)
 
         pid_control_level = self.message[1]
-
         pid_control_level = (
-                self.PID_POS_HOLD if poshold else
                 self._checkPressed(button, pos_hold_button,
                                    'pos_hold', buttons_down,
                                    pid_control_level,
@@ -205,12 +205,11 @@ class UI:
 
         return mode, pid_control_level
 
-    def _getCommandInfoFromGamepad(self, joystick, buttons_down, poshold):
+    def _getCommandInfoFromGamepad(self, joystick, buttons_down):
 
         mode, pid_control_level = self._getSettingsFromButtonOrKeyboard(
                 joystick.getPressedButton(), self.TAKEOFF_BUTTON,
-                self.AUTOPILOT_BUTTON, self.POS_HOLD_BUTTON, buttons_down,
-                poshold)
+                self.AUTOPILOT_BUTTON, self.POS_HOLD_BUTTON, buttons_down)
 
         thrust = -self._readJoystickAxis(joystick, 1)
         roll = self._readJoystickAxis(joystick, 3)
@@ -219,7 +218,7 @@ class UI:
 
         return mode, pid_control_level, thrust, roll, pitch, yaw
 
-    def _getCommandInfoFromRadio(self, joystick, buttons_down, poshold):
+    def _getCommandInfoFromRadio(self, joystick, buttons_down):
 
         button_from_axis = (self.TAKEOFF_BUTTON
                             if self._getButtonFromAxis(joystick, 5)
@@ -229,7 +228,7 @@ class UI:
 
         mode, pid_control_level = self._getSettingsFromButtonOrKeyboard(
                 button_from_axis, self.TAKEOFF_BUTTON, self.AUTOPILOT_BUTTON,
-                self.POS_HOLD_KEY, buttons_down, poshold)
+                self.POS_HOLD_KEY, buttons_down)
 
         thrust = self._readJoystickAxis(joystick, 2)
         roll = self._readJoystickAxis(joystick, 0)
@@ -242,13 +241,13 @@ class UI:
 
         return self._readJoystickRaw(joystick, index) > 0
 
-    def _getCommandInfoFromKeyboard(self, keyboard, keys_down, poshold):
+    def _getCommandInfoFromKeyboard(self, keyboard, keys_down):
 
         key = keyboard.getKey()
 
         mode, pid_control_level = self._getSettingsFromButtonOrKeyboard(
                 key, self.TAKEOFF_KEY, self.AUTOPILOT_KEY,
-                self.POS_HOLD_KEY, keys_down, poshold)
+                self.POS_HOLD_KEY, keys_down)
 
         thrust = +1 if key == ord('W') else -1 if key == ord('S') else 0
 
