@@ -113,9 +113,12 @@ class UI:
 
         windn, winde, windr = cmd[3]
 
-        print('n=%+d e=%+d r=%d' % (windn, winde, windr))
+        newwindn = self._addWind(6, windn, windr)
+        newwinde = self._addWind(7, winde, windr)
 
-        self.message = (cmd[0], cmd[1], *cmd[2], 0, 0)
+        print(newwindn, newwinde)
+
+        self.message = (cmd[0], cmd[1], *cmd[2], newwindn, newwinde)
 
         return self.comms.step(self.message) != -1
 
@@ -123,6 +126,9 @@ class UI:
         return self.message[4]
 
     # ------------------------------------------------------------------------
+
+    def _addWind(self, index, incval, reset):
+        return 0 if reset else self.message[index] + incval
 
     def _printKeyboardInstructions(self):
         print('Using keyboard instead:\n')
