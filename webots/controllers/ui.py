@@ -194,18 +194,18 @@ class UI:
         mode = self._checkPressedMode(button, autopilot_button, 'autopilot',
                                       buttons_down, mode)
 
-        pid_control_level = self.message[1]
-        pid_control_level = (
+        pid_level = self.message[1]
+        pid_level = (
                 self._checkPressed(button, pos_hold_button,
                                    'pos_hold', buttons_down,
-                                   pid_control_level,
+                                   pid_level,
                                    self._switchPidControl))
 
-        return mode, pid_control_level
+        return mode, pid_level
 
     def _getCommandInfoFromGamepad(self, joystick, buttons_down):
 
-        mode, pid_control_level = self._getSettingsFromButtonOrKeyboard(
+        mode, pid_level = self._getSettingsFromButtonOrKeyboard(
                 joystick.getPressedButton(), self.TAKEOFF_BUTTON,
                 self.AUTOPILOT_BUTTON, self.POS_HOLD_BUTTON, buttons_down)
 
@@ -214,7 +214,7 @@ class UI:
         pitch = -self._readJoystickAxis(joystick, 4)
         yaw = self._readJoystickAxis(joystick, 0)
 
-        return mode, pid_control_level, (thrust, roll, pitch, yaw), (0, 0)
+        return mode, pid_level, (thrust, roll, pitch, yaw), (0, 0)
 
     def _getCommandInfoFromRadio(self, joystick, buttons_down):
 
@@ -224,7 +224,7 @@ class UI:
                             if self._getButtonFromAxis(joystick, 7)
                             else -1)
 
-        mode, pid_control_level = self._getSettingsFromButtonOrKeyboard(
+        mode, pid_level = self._getSettingsFromButtonOrKeyboard(
                 button_from_axis, self.TAKEOFF_BUTTON, self.AUTOPILOT_BUTTON,
                 self.POS_HOLD_KEY, buttons_down)
 
@@ -233,7 +233,7 @@ class UI:
         pitch = self._readJoystickAxis(joystick, 1)
         yaw = self._readJoystickAxis(joystick, 3)
 
-        return mode, pid_control_level, (thrust, roll, pitch, yaw), (0, 0)
+        return mode, pid_level, (thrust, roll, pitch, yaw), (0, 0)
 
     def _getButtonFromAxis(self, joystick, index):
 
@@ -243,16 +243,16 @@ class UI:
 
         key = keyboard.getKey()
 
-        mode, pid_control_level = self._getSettingsFromButtonOrKeyboard(
+        mode, pid_level = self._getSettingsFromButtonOrKeyboard(
                 key, self.TAKEOFF_KEY, self.AUTOPILOT_KEY,
                 self.POS_HOLD_KEY, keys_down)
 
-        thrust = self._keyToDirection(key, ord('W'), ord('S'))
-        roll = self._keyToDirection(key, keyboard.RIGHT, keyboard.LEFT)
-        pitch = self._keyToDirection(key, keyboard.UP, keyboard.DOWN)
-        yaw = 0.5 * self._keyToDirection(key, ord('E'), ord('Q'))
+        thr = self._keyToDirection(key, ord('W'), ord('S'))
+        rol = self._keyToDirection(key, keyboard.RIGHT, keyboard.LEFT)
+        pit = self._keyToDirection(key, keyboard.UP, keyboard.DOWN)
+        yaw = self._keyToDirection(key, ord('E'), ord('Q')) * 0.5
 
-        return mode, pid_control_level, (thrust, roll, pitch, yaw), (0, 0)
+        return mode, pid_level, (thr, rol, pit, yaw), (0, 0)
 
     def _keyToDirection(self, key, more, less):
         return +1 if key == more else -1 if key == less else 0
