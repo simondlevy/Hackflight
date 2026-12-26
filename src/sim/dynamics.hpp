@@ -67,29 +67,6 @@ namespace hf {
                     const bool airborne)
                 : state_(state), dstate_(dstate), airborne_(airborne) {}
 
-            static auto Update(
-                    const VehicleState & s,
-                    const VehicleState & newstate,
-                    const VehicleState & newdstate,
-                    const bool airborne,
-                    const bool just_landed) -> Dynamics
-            {
-
-                const auto return_state =
-                    just_landed ? 
-                    VehicleState(s.x, 0, s.y, 0, s.z, 0,
-                            s.phi, 0, s.theta, 0, s.psi, 0) :
-                    newstate;
-
-                const auto return_dstate =
-                    just_landed ?  VehicleState() : newdstate;
-
-                const auto return_airborne = just_landed ? false : airborne;
-
-                return Dynamics(return_state, return_dstate, return_airborne);
-
-            } // update
-
             // Vehicle state first derivative (Equation 12)
             VehicleState dstate_;
 
