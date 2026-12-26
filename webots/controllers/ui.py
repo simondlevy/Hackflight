@@ -243,26 +243,19 @@ class UI:
 
         key = keyboard.getKey()
 
-        if key != -1:
-            print(key)
-
         mode, pid_control_level = self._getSettingsFromButtonOrKeyboard(
                 key, self.TAKEOFF_KEY, self.AUTOPILOT_KEY,
                 self.POS_HOLD_KEY, keys_down)
 
-        thrust = +1 if key == ord('W') else -1 if key == ord('S') else 0
-
-        roll = (+1 if key == keyboard.RIGHT else
-                -1 if key == keyboard.LEFT else
-                0)
-
-        pitch = (+1 if key == keyboard.UP else
-                 -1 if key == keyboard.DOWN else
-                 0)
-
-        yaw = +0.5 if key == ord('E') else -0.5 if key == ord('Q') else 0
+        thrust = self._keyToDirection(key, ord('W'), ord('S'))
+        roll = self._keyToDirection(key, keyboard.RIGHT, keyboard.LEFT)
+        pitch = self._keyToDirection(key, keyboard.UP, keyboard.DOWN)
+        yaw = 0.5 * self._keyToDirection(key, ord('E'), ord('Q'))
 
         return mode, pid_control_level, (thrust, roll, pitch, yaw), (0, 0)
+
+    def _keyToDirection(self, key, more, less):
+        return +1 if key == more else -1 if key == less else 0
 
     def _useKeyboard(self):
         return self.joystick_method is None
