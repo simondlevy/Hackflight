@@ -84,6 +84,180 @@ namespace hf {
                 pid_controller_ = PidController();
             }
 
+        private:
+
+            // Vehicle dynamics based on
+            // https://doi.org/10.1109/ROBOT.2004.1302409
+            class Dynamics {
+
+                public:
+
+                    Dynamics() = default;
+
+                    Dynamics(const float x, const float y, const float z,
+                            const float phi, const float theta, const float psi)
+                        : state_(x, 0, y, 0, z, 0, phi, 0, theta, 0, psi, 0),
+                        dstate_({}),
+                        airborne_(false) {}
+
+                private:
+
+                    // Vehicle state (Equation 11)
+                    VehicleState state_;
+
+                    // Vehicle state first derivative (Equation 12)
+                    VehicleState dstate_;
+
+                    // Flag for whether we're airborne and can update dynamics
+                    bool airborne_;
+
+                    // Compute state as first temporal integral of first temporal
+                    // derivative
+                    static auto GetNewState(
+                            const Dynamics & dynamics,
+                            const float dt, 
+                            const bool airborne) -> VehicleState
+                    {
+                        const auto s = dynamics.state_;
+                        const auto ds = dynamics.dstate_;
+
+                        return VehicleState(
+                                s.x + (airborne ? dt * ds.x : 0),
+                                s.dx + (airborne ? dt * ds.dx : 0),
+                                s.y + (airborne ? dt * ds.y : 0),
+                                s.dy + (airborne ? dt * ds.dy : 0),
+                                s.z + (airborne ? dt * ds.z : 0),
+                                s.dz + (airborne ? dt * ds.dz : 0),
+                                s.phi + (airborne ? dt * ds.phi : 0),
+                                s.dphi + (airborne ? dt * ds.dphi : 0),
+                                s.theta + (airborne ? dt * ds.theta : 0),
+                                s.dtheta + (airborne ? dt * ds.dtheta : 0),
+                                constrain_psi(s.psi + (airborne ? dt * ds.psi : 0)),
+                                s.dpsi + (airborne ? dt * ds.dpsi : 0));
+                    }
+
+                    auto Update(
+                            const Dynamics & dynamics,
+                            const Axes & forces,
+                            const VehicleParams & vehicle_params,
+                            const WorldParams & world_params,
+                            const float dt
+                            ) -> Dynamics
+                    {
+                        // Useful abbreviations
+                        const auto g = world_params.g;
+                        const auto rho = world_params.rho;
+                        const auto m = vehicle_params.m;
+                        const auto l = vehicle_params.l;
+
+                        // Solve for B (propeller thrust coefficient) using known
+                        // vehicle constants and assumption that vehicle hovers
+                        // at 50% throttle
+                        const auto b = m * g / (vehicle_params.n * rho *
+                                GetMotorThrust(vehicle_params, 0.5));
+
+                        // Estimate body inertia I [kg*m^2] and drag factor d
+                        // [T=d*omega^2] from vehicle mass
+                        const auto I = m * 4.55e-3;
+                        const auto d = m * 9.09e-8;
+
+                        const auto oldstate = dynamics.state_;
+
+                        const auto newairborne = IsAirborne(oldstate,
+                                dynamics.airborne_, forces, g, b, m, rho);
+
+                        const auto newstate =
+                            GetNewState(dynamics, dt, newairborne);
+
+                        const auto newdstate = !newairborne ? VehicleState() :
+                            GetNewStateDerivative(dynamics,
+                                    Axes::Scale(forces, rho),
+                                    g, b, I, d, m, l);
+
+                        const auto just_landed =
+                            dynamics.airborne_ && !newairborne;
+
+                        const auto state =
+                            just_landed ? 
+                            VehicleState(oldstate.x, 0, oldstate.y, 0,
+                                    oldstate.z, 0, oldstate.phi, 0,
+                                    oldstate.theta, 0, oldstate.psi, 0) :
+                            newstate;
+
+
+                        return dynamics;
+                    }
+
+                    // Equation 12: compute new temporaral first derivative of
+                    // state from forces on vehicle
+                    static auto GetNewStateDerivative(
+                            const Dynamics & dynamics,
+                            const Axes & newforces,
+                            const float g,
+                            const float b,
+                            const float I,
+                            const float d,
+                            const float m,
+                            const float l) -> VehicleState
+                    {
+                        // Equation 6 from Bouabdallah et al 2004
+                        const auto u1 = b * newforces.thrust;
+                        const auto u2 = b * newforces.roll;
+                        const auto u3 = b * newforces.pitch;
+                        const auto u4 = d * newforces.yaw;
+
+                        const auto s = dynamics.state_;
+
+                        const auto cnphi = cos(-s.phi);
+                        const auto stheta = sin(s.theta);
+                        const auto snphi = sin(-s.phi);
+                        const auto cpsi = cos(s.psi);
+                        const auto spsi = sin(s.psi);
+
+                        return VehicleState(
+                                s.dx,
+                                (cnphi*stheta*cpsi + snphi*spsi) * u1/m ,
+                                s.dy,
+                                (cnphi*stheta*spsi - snphi*cpsi) * u1/m,
+                                s.dz,
+                                -g + (cos(s.phi) * cos(s.theta)) * b *
+                                newforces.thrust / m,
+                                s.dphi,
+                                l / I * u2,
+                                s.dtheta,
+                                l / I * u3,
+                                s.dpsi,
+                                -l / I * u4);
+                    }
+
+                    static auto IsAirborne(
+                            const VehicleState & state,
+                            const bool airborne,
+                            const Axes & forces,
+                            const float g,
+                            const float b,
+                            const float m,
+                            const float rho) -> bool
+                    {
+                        // Scale forces by air density
+                        const auto newforces = Axes::Scale(forces, rho);
+
+                        // Equation 12 line 6 for dz/dt in inertial (earth) frame
+                        const auto ddz = -g + (cos(state.phi) * cos(state.theta)) *
+                            b * newforces.thrust / m;
+
+                        // We're airborne once net dz/dt exceeds 0; no longer
+                        // if vertical velocity is negative and altitude is no longer
+                        // positive
+                        return ddz > 0 ? true :
+                            airborne && state.dz < 0 && state.z <= 0 ? false :
+                            airborne;
+                    }
+
+            };
+
+        public:
+
             static auto Step(
                     const Simulator & sim,
                     const Mode mode,
@@ -162,8 +336,7 @@ namespace hf {
                                         Axes::Scale(forces, rho),
                                         g, b, I, d, m, l);
 
-                            const auto just_landed =
-                                airborne && !newairborne;
+                            const auto just_landed = airborne && !newairborne;
 
                             state =
                                 just_landed ? 
@@ -353,7 +526,6 @@ namespace hf {
                         s.dpsi,
                         -l / I * u4);
             }
-
 
             static auto AddWindSpeed(
                     const VehicleState & state,
