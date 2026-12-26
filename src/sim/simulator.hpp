@@ -104,6 +104,10 @@ namespace hf {
                         dstate({}),
                         airborne(false) {}
 
+                    Dynamics(const VehicleState & state,
+                            const VehicleState & dstate, const bool airborne)
+                        : state(state), dstate(dstate), airborne(airborne) {}
+
                     static auto Update(
                             const Dynamics & dynamics,
                             const Axes & forces,
@@ -168,10 +172,6 @@ namespace hf {
 
 
                 private:
-
-                    Dynamics(const VehicleState & state,
-                            const VehicleState & dstate, const bool airborne)
-                        : state(state), dstate(dstate), airborne(airborne) {}
 
                    static auto IsAirborne(
                             const VehicleState & state,
@@ -243,7 +243,7 @@ namespace hf {
                         // Run dynamics in inner loop -------------------------
                         for (uint32_t k=0; k<kDynamicsFreq/kPidFastFreq; ++k) {
 
-                            dynamics = Dynamics::Update(dynamics, forces,
+                            dynamics = UpdateDynamics(dynamics, forces,
                                     vehicle_params, world_params,
                                     1 / kDynamicsFreq); // dt
                         }
@@ -368,11 +368,58 @@ namespace hf {
                     const float dt
                     ) -> Dynamics
             {
-                (void)forces;
-                (void)vehicle_params;
-                (void)world_params;
-                (void)dt;
-                return dynamics;
+                // Useful abbreviations
+                const auto g = world_params.g;
+                const auto rho = world_params.rho;
+                const auto m = vehicle_params.m;
+                const auto l = vehicle_params.l;
+
+                // Solve for B (propeller thrust coefficient) using known
+                // vehicle constants and assumption that vehicle hovers
+                // at 50% throttle
+                const auto b = m * g / (vehicle_params.n * rho *
+                        GetMotorThrust(vehicle_params, 0.5));
+
+                // Estimate body inertia I [kg*m^2] and drag factor d
+                // [T=d*omega^2] from vehicle mass
+                const auto I = m * 4.55e-3;
+                const auto d = m * 9.09e-8;
+
+                const auto oldstate = dynamics.state;
+
+                const auto airborne = IsAirborne( oldstate, forces, g, b, m,
+                        rho, dynamics.airborne);
+
+                // Compute state as first temporal integral of first temporal
+                // derivative
+                const auto state =
+                    airborne ?
+                    dynamics.state + dynamics.dstate * dt :
+                    dynamics.state;
+
+                // Equation 12: compute new temporaral first derivative of
+                // state from forces on vehicle
+                const auto dstate = 
+                    airborne ?
+                    GetNewStateDerivative(dynamics.state, forces * rho,
+                            g, b, I, d, m, l) :
+                    VehicleState();
+
+                const auto just_landed =
+                    dynamics.airborne && !airborne;
+
+                const auto newstate =
+                    just_landed ? 
+                    VehicleState(oldstate.x, oldstate.y,
+                            oldstate.z, oldstate.phi, 
+                            oldstate.theta, oldstate.psi) :
+                    state;
+
+                const auto newdstate = just_landed ?  VehicleState() : dstate;
+
+                const auto newairborne = just_landed ? false : airborne;
+
+                return Dynamics(newstate, newdstate, newairborne);
             }
 
             static auto IsAirborne(
