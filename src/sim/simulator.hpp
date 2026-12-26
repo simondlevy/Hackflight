@@ -163,28 +163,6 @@ namespace hf {
                         return Dynamics(newstate, newdstate, newairborne);
                     }
 
-                    static auto AddWindSpeed(const Dynamics & dynamics,
-                            const WindSpeed & wind_speed)
-                    {
-                        const auto state = dynamics.state;
-
-                        const auto new_state = VehicleState(
-                                state.x,
-                                state.dx + 0,
-                                state.y,
-                                state.dy + KphToMps(wind_speed.east),
-                                state.z,
-                                state.dz,
-                                state.phi,
-                                state.dphi,
-                                state.theta,
-                                state.dtheta,
-                                state.psi,
-                                state.dpsi);
-
-                        return Dynamics(new_state, dynamics.dstate,
-                                dynamics.airborne_);
-                    }
 
                 private:
 
@@ -223,7 +201,7 @@ namespace hf {
                             airborne;
                     }
 
-            };
+            }; // class Dynamics
 
         public:
 
@@ -238,16 +216,14 @@ namespace hf {
                     const WorldParams world_params = { 9.807, 1.225 },
                     const float framerate=32) -> Simulator 
             {
+                (void)wind_speed; // XXX
+
                 // The loops below will update these
                 auto pid_controller = sim.pid_controller_;
-                auto dynamics = Dynamics::AddWindSpeed(
-                        sim.dynamics_, wind_speed);
+                auto dynamics = sim.dynamics_;
 
                 // Run slow PID control in outer loop -------------------------
                 for (uint32_t i=0; i<kPidSlowFreq/framerate; ++i) {
-
-                    // Add windspeed
-                    //const auto wstate = AddWindSpeed(state, wind_speed);
 
                     // Run fast PID control and mixer in middle loop ----------
                     for (uint32_t j=0; j<kPidFastFreq/kPidSlowFreq; ++j) {
@@ -412,14 +388,6 @@ namespace hf {
                     airborne;
             }
 
-            static auto AddWindSpeed(
-                    const VehicleState & state,
-                    const WindSpeed & wind_speed) -> VehicleState
-            {
-                (void)wind_speed;
-                return state;
-            }
-
             static auto constrain_psi(const float psi) -> float
             {
                 const auto twopi = 2 * M_PI;
@@ -431,5 +399,7 @@ namespace hf {
             {
                 return kph * 1000 / 3600;
             }
-    };
-}
+
+    }; // class Simulator
+
+} // namespace hf
