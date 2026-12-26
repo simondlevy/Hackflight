@@ -45,6 +45,8 @@ under 3,000 lines of code.
 
 # Hardware
 
+<img src="media/hardware.jpg">
+
 * MCU: [Teensy4.0](https://www.pjrc.com/store/teensy40.html)
 
 * IMU: [BMI088 I^2C breakout board](https://www.tindie.com/products/bobbiebots/bmi088-i2c-breakout)
