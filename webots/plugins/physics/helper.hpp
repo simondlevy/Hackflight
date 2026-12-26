@@ -107,8 +107,6 @@ class PluginHelper {
 
             if (ready) {
                 memcpy(&message, buffer, sizeof(message));
-                const auto ws = message.wind_speed;
-                printf("n=%+3.3f e=%+3.3f\n", ws.north, ws.east);
             }
 
             return message;
