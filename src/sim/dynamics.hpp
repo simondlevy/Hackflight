@@ -96,12 +96,6 @@ namespace hf {
             // Flag for whether we're airborne and can update dynamics
             bool airborne_;
 
-           static auto constrain_psi(const float psi) -> float
-            {
-                const auto twopi = 2 * M_PI;
-                return psi + (psi > twopi ? -twopi : psi < -twopi ? twopi : 0);
-            }
-
     }; // class Dynamics
 
 } // namespace hf
