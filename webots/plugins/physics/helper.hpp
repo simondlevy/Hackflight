@@ -28,7 +28,6 @@
 // Hackflight
 #define _MAIN
 #include <num.hpp>
-#include <sim/dynamics.hpp>
 #include <sim/simulator.hpp>
 
 class PluginHelper {
@@ -47,8 +46,8 @@ class PluginHelper {
         typedef struct {
 
             hf::Mode mode;
+            hf::PidController::ControlLevel pid_control_level;
             hf::Axes setpoint;
-            hf::PidController::ControlLevel control_level;
             hf::Simulator::WindSpeed wind_speed;
 
         } message_t;
@@ -114,12 +113,12 @@ class PluginHelper {
         }
 
         auto RunSimulator(
-                hf::Dynamics::EffectorFun effector_fun,
-                const hf::Dynamics::VehicleParams & vehicle_params,
+                hf::Simulator::EffectorFun effector_fun,
+                const hf::Simulator::VehicleParams & vehicle_params,
                 const hf::Simulator::WindSpeed & wind_speed,
                 const hf::Mode mode,
                 const hf::Axes & setpoint,
-                const hf::PidController::ControlLevel control_level =
+                const hf::PidController::ControlLevel pid_control_level =
                 hf::PidController::kControlPosHold) -> hf::VehicleState
         {
             simulator_ = hf::Simulator::Step(
@@ -129,13 +128,13 @@ class PluginHelper {
                     effector_fun,
                     vehicle_params,
                     wind_speed,
-                    control_level);
+                    pid_control_level);
 
             return hf::Simulator::GetState(simulator_);
         }
 
         void SetDbody(
-                const hf::Dynamics::VehicleParams vparams,
+                const hf::Simulator::VehicleParams vparams,
                 const hf::VehicleState & state)
         {
             // Add leg height to altitude to avoid sinking below floor
@@ -168,7 +167,7 @@ class PluginHelper {
                 const hf::VehicleState & state,
                 const hf::Mode mode,
                 const hf::Axes cmd_setpoint,
-                const hf::Dynamics::VehicleParams vparams)
+                const hf::Simulator::VehicleParams vparams)
         {
             const auto pid_setpoint =
                 hf::Simulator::GetPidSetpoint(simulator_);

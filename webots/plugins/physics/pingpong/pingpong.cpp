@@ -19,9 +19,6 @@
 // C
 #include <stdlib.h>
 
-// Hackflight
-#include <sim/dynamics.hpp>
-
 #include "../autopilot.hpp"
 #include "../helper.hpp"
 
@@ -87,7 +84,7 @@ DLLEXPORT void webots_physics_step()
 
     // Replace open-loop setpoint with setpoint from autopilot if
     // available
-    const auto setpoint = message.mode == hf::kModeAutonomous ?
+    const auto setpoint = message.mode == hf::kModeAutopilot ?
         getSetpoint(_distance_forward_mm, 
                 _distance_backward_mm, state.dy) :
         message.setpoint;

@@ -535,7 +535,7 @@ namespace hf {
                     kModeIdle,
                     kModeArmed,
                     kModeHover,
-                    kModeAutonomous,
+                    kModeAutopilot,
                     kModePanic
                 };
 
