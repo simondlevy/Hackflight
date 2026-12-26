@@ -121,7 +121,7 @@ namespace hf {
 
                     // Convert state values from radians to degrees for PID
                     // controllers
-                    const auto state = RadiansToDegrees(dynamics.state_);
+                    //const auto state = RadiansToDegrees(dynamics.state_);
 
                     // Add windspeed
                     //const auto wstate = AddWindSpeed(state, wind_speed);
@@ -135,7 +135,7 @@ namespace hf {
                                 mode>kModeArmed, // airborne?
                                 dt,
                                 mode,
-                                state,
+                                RadiansToDegrees(dynamics.state_),
                                 cmd_setpoint,
                                 pid_control_level);
 
