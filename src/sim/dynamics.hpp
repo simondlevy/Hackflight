@@ -69,6 +69,7 @@ namespace hf {
 
             static auto Update(
                     const Dynamics & dyn,
+                    const VehicleState & s,
                     const float b,
                     const float I,
                     const float d,
@@ -80,7 +81,7 @@ namespace hf {
                     const Axes & forces) -> Dynamics
             {
                 // Useful abbreviations
-                const auto s = dyn.state_;
+                //const auto s = dyn.state_;
 
                 const auto airborne = IsAirborne(s, forces, g, b, m, rho,
                         dyn.airborne_);

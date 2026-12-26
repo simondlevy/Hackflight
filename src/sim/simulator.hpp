@@ -149,8 +149,11 @@ namespace hf {
                         // Run dynamics in inner loop -------------------------
                         for (uint32_t k=0; k<kDynamicsFreq/kPidFastFreq; ++k) {
 
+                            const auto s = dynamics.state_;
+
                             dynamics = Dynamics::Update(
                                     dynamics,
+                                    s,
                                     b,
                                     I,
                                     d,
