@@ -1,49 +1,5 @@
 #pragma once
 
-/*
- * Standalone multirotor flight dynamics class for simulators
- *
- * Based on:
- *
- *   @inproceedings{DBLP:conf/icra/BouabdallahMS04,
- *     author    = {Samir Bouabdallah and Pierpaolo Murrieri and Roland
- *                  Siegwart},
- *     title     = {Design and Control of an Indoor Micro Quadrotor},
- *     booktitle = {Proceedings of the 2004 {IEEE} International Conference on
- *                  Robotics and Automation, {ICRA} 2004, April 26 - May 1,
- *                  2004, New Orleans, LA, {USA}},
- *     pages     = {4393--4398},
- *     year      = {2004},
- *     crossref  = {DBLP:conf/icra/2004},
- *     url       = {https://doi.org/10.1109/ROBOT.2004.1302409},
- *     doi       = {10.1109/ROBOT.2004.1302409},
- *     timestamp = {Sun, 04 Jun 2017 01:00:00 +0200},
- *     biburl    = {https://dblp.org/rec/bib/conf/icra/BouabdallahMS04},
- *     bibsource = {dblp computer science bibliography, https://dblp.org}
- *   }
- *
- *   Copyright (C) 2025 Simon D. Levy
- *
- *  This program is free software: you can redistribute it and/or modify
- *  it under the terms of the GNU General Public License as published by
- *  the Free Software Foundation, in version 3.
- *
- *   This program is distributed in the hope that it will be useful,
- *   but WITHOUT ANY WARRANTY without even the implied warranty of
- *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
- *   GNU General Public License for more details.
- *
- *   You should have received a copy of the GNU General Public License
- *   along with this program. If not, see <http:--www.gnu.org/licenses/>.
- */
-
-#include <math.h>
-#include <stdint.h>
-#include <stdio.h>
-#include <string.h>
-
-#include <datatypes.hpp>
-
 namespace hf {
 
     class Dynamics {
@@ -53,25 +9,19 @@ namespace hf {
             // Vehicle state (Equation 11)
             VehicleState state_;
 
-            Dynamics() = default;
-
-            Dynamics& operator=(const Dynamics& other) = default;
-
-            Dynamics(const float x, const float y, const float z,
-                    const float phi, const float theta, const float psi)
-                : state_(VehicleState(
-                            x, 0, y, 0, z, 0, phi, 0, theta, 0, psi, 0)),
-                airborne_(false) {}
-
-            Dynamics(const VehicleState & state, const VehicleState & dstate,
-                    const bool airborne)
-                : state_(state), dstate_(dstate), airborne_(airborne) {}
-
             // Vehicle state first derivative (Equation 12)
             VehicleState dstate_;
 
             // Flag for whether we're airborne and can update dynamics
             bool airborne_;
+
+            Dynamics() = default;
+
+            Dynamics& operator=(const Dynamics& other) = default;
+
+            Dynamics(const VehicleState & state, const VehicleState & dstate,
+                    const bool airborne)
+                : state_(state), dstate_(dstate), airborne_(airborne) {}
 
     }; // class Dynamics
 
