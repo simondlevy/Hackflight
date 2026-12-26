@@ -91,25 +91,24 @@ namespace hf {
                 // derivative
                 const auto newstate = GetNewState(s, ds, dt, airborne);
 
-                // Scale forces by air density
-                const auto newforces = Axes::Scale(forces, rho);
-
                 const auto newdstate = !airborne ? VehicleState() :
-                    GetNewStateDerivative(s, newforces, g, b, I, d, m, l);
+                    GetNewStateDerivative(s, Axes::Scale(forces, rho), g, b,
+                            I, d, m, l);
 
-                // Just landed?
-                return dyn.airborne_ && !airborne ?
+                const auto just_landed = dyn.airborne_ && !airborne;
 
-                    // yes: reset dynamics, keeping current pose
-                    Dynamics(
-                            VehicleState(
-                                s.x, 0, s.y, 0, s.z, 0,
-                                s.phi, 0, s.theta, 0, s.psi, 0),
-                            VehicleState(),
-                            false) :
+                const auto return_state =
+                    just_landed ? 
+                    VehicleState(s.x, 0, s.y, 0, s.z, 0,
+                            s.phi, 0, s.theta, 0, s.psi, 0) :
+                    newstate;
 
-                        // no: update dynamics as usual
-                        Dynamics(newstate, newdstate, airborne); 
+                const auto return_dstate =
+                    just_landed ?  VehicleState() : newdstate;
+
+                const auto return_airborne = just_landed ? false : airborne;
+
+                return Dynamics(return_state, return_dstate, return_airborne);
 
             } // update
 
