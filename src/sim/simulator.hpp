@@ -81,6 +81,8 @@ namespace hf {
 
                 state_ = {x, 0, y, 0, z, 0, phi, 0, theta, 0, psi, 0};
 
+                dynamics_ = Dynamics(x, y, z, phi, theta, psi);
+
                 pid_controller_ = PidController();
             }
 
@@ -293,6 +295,7 @@ namespace hf {
                 auto state = sim.state_;
                 auto dstate = sim.dstate_;
                 auto airborne = sim.airborne_;
+                auto dynamics = sim.dynamics_;
 
                 // Run slow PID control in outer loop -------------------------
                 for (uint32_t i=0; i<kPidSlowFreq/framerate; ++i) {
@@ -368,8 +371,7 @@ namespace hf {
                     }
                 }
 
-                return Simulator(state, dstate, airborne,
-                        pid_controller);
+                return Simulator(state, dstate, airborne, dynamics, pid_controller);
             }
 
             static auto GetState(const Simulator & sim)
@@ -402,16 +404,20 @@ namespace hf {
             // Flag for whether we're airborne and can update dynamics
             bool airborne_;
 
+            Dynamics dynamics_;
+
             PidController pid_controller_;
 
             Simulator(
                     const VehicleState & state,
                     const VehicleState & dstate,
                     const bool airborne,
+                    const Dynamics & dynamics,
                     const PidController & pid_controller)
                 : state_(state),
                 dstate_(dstate),
                 airborne_(airborne),
+                dynamics_(dynamics),
                 pid_controller_(pid_controller) {}
 
             static void Report(
