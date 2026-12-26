@@ -54,7 +54,22 @@ namespace hf {
                 theta(theta), dtheta(0), psi(psi), dpsi(0) {}
 
             VehicleState& operator=(const VehicleState& other) = default;
-    };
+
+            VehicleState operator*(const float scalar) const
+            {
+                return {scalar*x, scalar*dx, scalar*y, scalar*dy, scalar*z,
+                    scalar*dz, scalar*phi, scalar*dphi, scalar*theta,
+                    scalar*dtheta, scalar*psi, scalar*dpsi};
+            }
+
+            VehicleState operator+(const VehicleState & other) const
+            {
+                return {x+other.x, dx+other.dx, y+other.y, dy+other.dy,
+                    z+other.z, dz+other.dz, phi+other.phi, dphi+other.dphi,
+                    theta+other.theta, dtheta+other.dtheta, psi+other.psi,
+                    dpsi+other.dpsi};
+             }
+     };
 
     typedef enum {
 
@@ -85,7 +100,7 @@ namespace hf {
 
             Axes operator*(const float s) const
             {
-                return {s * thrust, s * roll, s * pitch, s * yaw};
+                return {s*thrust, s*roll, s*pitch, s*yaw};
             }
     };
 }

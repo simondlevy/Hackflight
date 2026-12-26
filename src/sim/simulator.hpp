@@ -125,6 +125,8 @@ namespace hf {
                         const auto airborne = IsAirborne(oldstate,
                                 dynamics.airborne_, forces, g, b, m, rho);
 
+                        // Compute state as first temporal integral of first temporal
+                        // derivative
                         const auto state =
                             airborne ?
                             ComputeNewState(dynamics, dt) :
@@ -198,28 +200,11 @@ namespace hf {
                         dstate_(dstate),
                         airborne_(airborne) {}
 
-                    // Compute state as first temporal integral of first temporal
-                    // derivative
                     static auto ComputeNewState(
                             const Dynamics & dynamics,
                             const float dt) -> VehicleState
                     {
-                        const auto s = dynamics.state_;
-                        const auto ds = dynamics.dstate_;
-
-                        return VehicleState(
-                                s.x + ( dt * ds.x ),
-                                s.dx + ( dt * ds.dx ),
-                                s.y + ( dt * ds.y ),
-                                s.dy + ( dt * ds.dy ),
-                                s.z + ( dt * ds.z ),
-                                s.dz + ( dt * ds.dz ),
-                                s.phi + ( dt * ds.phi ),
-                                s.dphi + ( dt * ds.dphi ),
-                                s.theta + ( dt * ds.theta ),
-                                s.dtheta + ( dt * ds.dtheta ),
-                                constrain_psi(s.psi + ( dt * ds.psi )),
-                                s.dpsi + ( dt * ds.dpsi ));
+                        return dynamics.state_ + dynamics.dstate_ * dt;
                     }
 
                     // Equation 12: compute new temporaral first derivative of
@@ -321,7 +306,6 @@ namespace hf {
                         pid_controller = PidController::Run(
                                 pid_controller, mode>kModeArmed, // airborne?
                                 1/(float)kPidFastFreq, // dt
-                                //mode, RadiansToDegrees(state),
                                 mode, RadiansToDegrees(GetState(sim)),
                                 cmd_setpoint, pid_control_level);
 
@@ -406,13 +390,8 @@ namespace hf {
 
             static auto RadiansToDegrees(VehicleState state) -> VehicleState
             {
-                return VehicleState(
-                        state.x,
-                        state.dx,
-                        state.y,
-                        state.dy,
-                        state.z,
-                        state.dz,
+                return VehicleState(state.x, state.dx, state.y, state.dy,
+                        state.z, state.dz,
                         Num::kRad2Deg * state.phi,
                         Num::kRad2Deg * state.dphi,
                         Num::kRad2Deg * state.theta,
@@ -489,19 +468,8 @@ namespace hf {
                     const VehicleState & state,
                     const WindSpeed & wind_speed) -> VehicleState
             {
-                return VehicleState(
-                        state.x,
-                        state.dx + KphToMps(wind_speed.north),
-                        state.y,
-                        state.dy - KphToMps(wind_speed.east),
-                        state.z,
-                        state.dz,
-                        state.phi,
-                        state.dphi,
-                        state.theta,
-                        state.dtheta,
-                        state.psi,
-                        state.dpsi);
+                (void)wind_speed;
+                return state;
             }
 
             static auto constrain_psi(const float psi) -> float
