@@ -165,22 +165,23 @@ namespace hf {
                             const auto m = vehicle_params.m;
                             const auto l = vehicle_params.l;
 
-                            const auto airborne = IsAirborne(s, forces, g, b,
+                            const auto newairborne = IsAirborne(s, forces, g, b,
                                     m, rho, dynamics.airborne);
 
                             const auto ds = dstate;
 
                             const auto dt = 1 / kDynamicsFreq;
 
-                            const auto newstate = GetNewState(s, ds, dt, airborne);
+                            const auto newstate =
+                                GetNewState(s, ds, dt, newairborne);
 
-                            const auto newdstate = !airborne ? VehicleState() :
+                            const auto newdstate = !newairborne ? VehicleState() :
                                 GetNewStateDerivative(s,
                                         Axes::Scale(forces, rho),
                                         g, b, I, d, m, l);
 
                             const auto just_landed =
-                                dynamics.airborne && !airborne;
+                                dynamics.airborne && !newairborne;
 
                             state =
                                 just_landed ? 
@@ -190,7 +191,7 @@ namespace hf {
 
                             dstate = just_landed ?  VehicleState() : newdstate;
 
-                            dynamics.airborne = just_landed ? false : airborne;
+                            dynamics.airborne = just_landed ? false : newairborne;
                         }
                     }
                 }
