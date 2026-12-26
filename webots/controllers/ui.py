@@ -111,7 +111,11 @@ class UI:
                 else self.joystick_method(
                     self.joystick, self.buttons_down))
 
-        self.message = (cmd[0], cmd[1], *cmd[2], *cmd[3])
+        windn, winde, windr = cmd[3]
+
+        print('n=%+d e=%+d r=%d' % (windn, winde, windr))
+
+        self.message = (cmd[0], cmd[1], *cmd[2], 0, 0)
 
         return self.comms.step(self.message) != -1
 
@@ -214,7 +218,7 @@ class UI:
         pitch = -self._readJoystickAxis(joystick, 4)
         yaw = self._readJoystickAxis(joystick, 0)
 
-        return mode, pid_level, (thrust, roll, pitch, yaw), (0, 0)
+        return mode, pid_level, (thrust, roll, pitch, yaw), (0, 0, 0)
 
     def _getCommandInfoFromRadio(self, joystick, buttons_down):
 
@@ -233,7 +237,7 @@ class UI:
         pitch = self._readJoystickAxis(joystick, 1)
         yaw = self._readJoystickAxis(joystick, 3)
 
-        return mode, pid_level, (thrust, roll, pitch, yaw), (0, 0)
+        return mode, pid_level, (thrust, roll, pitch, yaw), (0, 0, 0)
 
     def _getButtonFromAxis(self, joystick, index):
 
@@ -258,9 +262,9 @@ class UI:
         windn = self._keyToDirection(
                 key, self.WIND_NORTH_KEY, self.WIND_SOUTH_KEY)
 
-        print('%+d %+d' % (winde, windn))
+        windr = key == self.WIND_RESET_KEY
 
-        return mode, pid_level, (thr, rol, pit, yaw), (winde, windn)
+        return mode, pid_level, (thr, rol, pit, yaw), (windn, winde, windr)
 
     def _keyToDirection(self, key, more, less):
         return +1 if key == more else -1 if key == less else 0
