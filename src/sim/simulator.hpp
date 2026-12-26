@@ -151,16 +151,25 @@ namespace hf {
 
                             const auto s = dynamics.state_;
 
+                            const auto g = world_params.g;
+                            const auto rho = world_params.rho;
+                            const auto m = vehicle_params.m;
+                            const auto l = vehicle_params.l;
+
+                            const auto airborne = IsAirborne( s, forces, g, b,
+                                    m, rho, dynamics.airborne_);
+
                             dynamics = Dynamics::Update(
                                     dynamics,
                                     s,
+                                    airborne,
                                     b,
                                     I,
                                     d,
-                                    world_params.rho,
-                                    world_params.g,
-                                    vehicle_params.m,
-                                    vehicle_params.l,
+                                    rho,
+                                    g,
+                                    m,
+                                    l,
                                     1/kDynamicsFreq, // dt
                                     forces);
                         }
@@ -346,7 +355,31 @@ namespace hf {
                         Num::kRad2Deg * state.dpsi);
             }
 
-            static auto AddWindSpeed(
+            static auto IsAirborne(
+                    const VehicleState & s,
+                    const Axes & forces,
+                    const float g,
+                    const float b,
+                    const float m,
+                    const float rho,
+                    const bool airborne) -> bool
+            {
+                // Scale forces by air density
+                const auto newforces = Axes::Scale(forces, rho);
+
+                // Equation 12 line 6 for dz/dt in inertial (earth) frame
+                const auto ddz = -g + (cos(s.phi) * cos(s.theta)) *
+                    b * newforces.thrust / m;
+
+                // We're airborne once net dz/dt exceeds 0; no longer
+                // if vertical velocity is negative and altitude is no longer
+                // positive
+                return ddz > 0 ? true :
+                    airborne && s.dz < 0 && s.z <= 0 ? false :
+                    airborne;
+            }
+
+             static auto AddWindSpeed(
                     const VehicleState & state,
                     const WindSpeed & wind_speed) -> VehicleState
             {

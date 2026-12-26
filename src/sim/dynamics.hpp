@@ -70,6 +70,7 @@ namespace hf {
             static auto Update(
                     const Dynamics & dyn,
                     const VehicleState & s,
+                    const bool airborne,
                     const float b,
                     const float I,
                     const float d,
@@ -80,12 +81,6 @@ namespace hf {
                     const float dt,
                     const Axes & forces) -> Dynamics
             {
-                // Useful abbreviations
-                //const auto s = dyn.state_;
-
-                const auto airborne = IsAirborne(s, forces, g, b, m, rho,
-                        dyn.airborne_);
-
                 const auto ds = dyn.dstate_;
 
                 // Compute state as first temporal integral of first temporal
@@ -113,39 +108,13 @@ namespace hf {
 
             } // update
 
-        private:
-
             // Vehicle state first derivative (Equation 12)
             VehicleState dstate_;
 
             // Flag for whether we're airborne and can update dynamics
             bool airborne_;
 
-            static auto IsAirborne(
-                    const VehicleState & s,
-                    const Axes & forces,
-                    const float g,
-                    const float b,
-                    const float m,
-                    const float rho,
-                    const bool airborne) -> bool
-            {
-                // Scale forces by air density
-                const auto newforces = Axes::Scale(forces, rho);
-
-                // Equation 12 line 6 for dz/dt in inertial (earth) frame
-                const auto ddz = -g + (cos(s.phi) * cos(s.theta)) *
-                    b * newforces.thrust / m;
-
-                // We're airborne once net dz/dt exceeds 0; no longer
-                // if vertical velocity is negative and altitude is no longer
-                // positive
-                return ddz > 0 ? true :
-                    airborne && s.dz < 0 && s.z <= 0 ? false :
-                    airborne;
-            }
-
-            static auto GetNewState(
+           static auto GetNewState(
                     const VehicleState &s,
                     const VehicleState &ds,
                     const float dt, 
