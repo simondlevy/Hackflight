@@ -165,19 +165,16 @@ namespace hf {
 
                             const auto newstate = GetNewState(s, ds, dt, airborne);
 
-                            dynamics = Dynamics::Update(
-                                    dynamics,
-                                    s,
-                                    newstate,
-                                    airborne,
-                                    b,
-                                    I,
-                                    d,
-                                    rho,
-                                    g,
-                                    m,
-                                    l,
-                                    forces);
+                            const auto newdstate = !airborne ? VehicleState() :
+                                GetNewStateDerivative(s,
+                                        Axes::Scale(forces, rho),
+                                        g, b, I, d, m, l);
+
+                            const auto just_landed =
+                                dynamics.airborne_ && !airborne;
+
+                            dynamics = Dynamics::Update(s, newstate,
+                                    newdstate, airborne, just_landed);
                         }
                     }
                 }
@@ -408,6 +405,47 @@ namespace hf {
                         s.dpsi + (airborne ? dt * ds.dpsi : 0));
             }
 
+            // Equation 12: compute new temporaral first derivative of
+            // state from forces on vehicle
+            static auto GetNewStateDerivative(
+                    const VehicleState & s,
+                    const Axes & newforces,
+                    const float g,
+                    const float b,
+                    const float I,
+                    const float d,
+                    const float m,
+                    const float l) -> VehicleState
+            {
+                // Equation 6 from Bouabdallah et al 2004
+                const auto u1 = b * newforces.thrust;
+                const auto u2 = b * newforces.roll;
+                const auto u3 = b * newforces.pitch;
+                const auto u4 = d * newforces.yaw;
+
+                const auto cnphi = cos(-s.phi);
+                const auto stheta = sin(s.theta);
+                const auto snphi = sin(-s.phi);
+                const auto cpsi = cos(s.psi);
+                const auto spsi = sin(s.psi);
+
+                return VehicleState(
+                        s.dx,
+                        (cnphi*stheta*cpsi + snphi*spsi) * u1/m ,
+                        s.dy,
+                        (cnphi*stheta*spsi - snphi*cpsi) * u1/m,
+                        s.dz,
+                        -g + (cos(s.phi) * cos(s.theta)) * b *
+                            newforces.thrust / m,
+                        s.dphi,
+                        l / I * u2,
+                        s.dtheta,
+                        l / I * u3,
+                        s.dpsi,
+                        -l / I * u4);
+            }
+
+ 
             static auto AddWindSpeed(
                     const VehicleState & state,
                     const WindSpeed & wind_speed) -> VehicleState

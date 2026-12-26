@@ -68,24 +68,12 @@ namespace hf {
                 : state_(state), dstate_(dstate), airborne_(airborne) {}
 
             static auto Update(
-                    const Dynamics & dyn,
                     const VehicleState & s,
                     const VehicleState & newstate,
+                    const VehicleState & newdstate,
                     const bool airborne,
-                    const float b,
-                    const float I,
-                    const float d,
-                    const float rho,
-                    const float g,
-                    const float m,
-                    const float l,
-                    const Axes & forces) -> Dynamics
+                    const bool just_landed) -> Dynamics
             {
-                const auto newdstate = !airborne ? VehicleState() :
-                    GetNewStateDerivative(s, Axes::Scale(forces, rho), g, b,
-                            I, d, m, l);
-
-                const auto just_landed = dyn.airborne_ && !airborne;
 
                 const auto return_state =
                     just_landed ? 
@@ -108,47 +96,7 @@ namespace hf {
             // Flag for whether we're airborne and can update dynamics
             bool airborne_;
 
-            // Equation 12: compute new temporaral first derivative of
-            // state from forces on vehicle
-            static auto GetNewStateDerivative(
-                    const VehicleState & s,
-                    const Axes & newforces,
-                    const float g,
-                    const float b,
-                    const float I,
-                    const float d,
-                    const float m,
-                    const float l) -> VehicleState
-            {
-                // Equation 6 from Bouabdallah et al 2004
-                const auto u1 = b * newforces.thrust;
-                const auto u2 = b * newforces.roll;
-                const auto u3 = b * newforces.pitch;
-                const auto u4 = d * newforces.yaw;
-
-                const auto cnphi = cos(-s.phi);
-                const auto stheta = sin(s.theta);
-                const auto snphi = sin(-s.phi);
-                const auto cpsi = cos(s.psi);
-                const auto spsi = sin(s.psi);
-
-                return VehicleState(
-                        s.dx,
-                        (cnphi*stheta*cpsi + snphi*spsi) * u1/m ,
-                        s.dy,
-                        (cnphi*stheta*spsi - snphi*cpsi) * u1/m,
-                        s.dz,
-                        -g + (cos(s.phi) * cos(s.theta)) * b *
-                            newforces.thrust / m,
-                        s.dphi,
-                        l / I * u2,
-                        s.dtheta,
-                        l / I * u3,
-                        s.dpsi,
-                        -l / I * u4);
-            }
-
-            static auto constrain_psi(const float psi) -> float
+           static auto constrain_psi(const float psi) -> float
             {
                 const auto twopi = 2 * M_PI;
                 return psi + (psi > twopi ? -twopi : psi < -twopi ? twopi : 0);
