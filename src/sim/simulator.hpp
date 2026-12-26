@@ -91,7 +91,7 @@ namespace hf {
 
                     Dynamics(const float x, const float y, const float z,
                             const float phi, const float theta, const float psi)
-                        : state_(x, 0, y, 0, z, 0, phi, 0, theta, 0, psi, 0),
+                        : state_(x, y, z, phi, theta, psi),
                         dstate_({}),
                         airborne_(false) {}
 
@@ -138,9 +138,9 @@ namespace hf {
 
                         const auto newstate =
                             just_landed ? 
-                            VehicleState(oldstate.x, 0, oldstate.y, 0,
-                                    oldstate.z, 0, oldstate.phi, 0,
-                                    oldstate.theta, 0, oldstate.psi, 0) :
+                            VehicleState(oldstate.x, oldstate.y,
+                                    oldstate.z, oldstate.phi, 
+                                    oldstate.theta, oldstate.psi) :
                             state;
 
                         const auto newdstate = just_landed ?  VehicleState() : dstate;

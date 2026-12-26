@@ -67,6 +67,28 @@ namespace hf {
                     psi(psi),
                     dpsi(dpsi) {}
 
+            // For initializing pose
+            VehicleState
+                (const float x,
+                 const float y,
+                 const float z,
+                 const float phi,
+                 const float theta,
+                 const float psi)
+                : 
+                    x(x),
+                    dx(0),
+                    y(y),
+                    dy(0),
+                    z(z),
+                    dz(0),
+                    phi(phi),
+                    dphi(0),
+                    theta(theta),
+                    dtheta(0),
+                    psi(psi),
+                    dpsi(0) {}
+
             VehicleState& operator=(const VehicleState& other) = default;
     };
 
