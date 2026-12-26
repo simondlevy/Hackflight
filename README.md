@@ -54,7 +54,6 @@ under 3,000 lines of code.
 * Receiver: [OMGS3 ESP32](https://unexpectedmaker.com/shop.html#!/OMGS3/p/687192227)
 
 * Voltage Regulator: [Pololu S7V7F5](https://www.pololu.com/product/2119)
-5V Step-Up/Step-Down Voltage Regulator
 
 * Transmitter: Radiomaster T8L modified with [custom circuit board](kicad/tx) using
 [TinyS3 ESP32](https://www.adafruit.com/product/5398)
