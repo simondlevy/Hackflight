@@ -40,6 +40,9 @@ namespace hf {
             static constexpr float kPidFastFreq = 500; // 1024 Plank 
             static constexpr float kPidSlowFreq = 100;
 
+            static constexpr float kInertialScale = 4.55e-3;
+            static constexpr float kDragScale = 9.09e-8;
+
         public:
 
             typedef struct {
@@ -229,8 +232,8 @@ namespace hf {
             {
                 // Estimate body inertia const I [kg*m^2] and drag factor const
                 // d [T=d*omega^2] from vehicle mass
-                const auto I = m * 4.55e-3;
-                const auto d = m * 9.09e-8;
+                const auto I = m * kInertialScale;
+                const auto d = m * kDragScale;
 
                 // Use these constants to compute angular acceleration factors
                 // for our vehicle
