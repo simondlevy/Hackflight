@@ -224,12 +224,18 @@ namespace hf {
                     const Axes & forces,
                     const float g,
                     const float b,
-                    const float I,
-                    const float d,
                     const float m,
                     const float l) -> VehicleState
             {
+                // Estimate body inertia const I [kg*m^2] and drag factor const
+                // d [T=d*omega^2] from vehicle mass
+                const auto I = m * 4.55e-3;
+                const auto d = m * 9.09e-8;
+
+                // Normalize these constants for our vehicle
                 const auto thrust = b * forces.thrust / m;
+                const auto twist = l / I;
+                const auto tilt = b * twist;
 
                 const auto cnphi = cos(-state.phi);
                 const auto stheta = sin(state.theta);
@@ -245,11 +251,11 @@ namespace hf {
                         state.dz,
                         -g + (cos(state.phi) * cos(state.theta)) * thrust,
                         state.dphi,
-                        l / I * b * forces.roll,
+                        tilt * forces.roll,
                         state.dtheta,
-                        l / I * b * forces.pitch,
+                        tilt * forces.pitch,
                         state.dpsi,
-                        -l / I * d * forces.yaw);
+                        -twist * d * forces.yaw);
             }
 
             static auto RadiansToDegrees(VehicleState state) -> VehicleState
@@ -284,11 +290,6 @@ namespace hf {
                 const auto b = m * g / (vehicle_params.n * rho *
                         GetMotorThrust(vehicle_params, 0.5));
 
-                // Estimate body inertia I [kg*m^2] and drag factor d
-                // [T=d*omega^2] from vehicle mass
-                const auto I = m * 4.55e-3;
-                const auto d = m * 9.09e-8;
-
                 const auto oldstate = dynamics.state;
 
                 const auto airborne = IsAirborne(oldstate, forces, g, b, m,
@@ -305,8 +306,8 @@ namespace hf {
                 // on vehicle
                 const auto dstate = 
                     airborne ?
-                    ComputeStateDerivative(dynamics.state, forces * rho,
-                            g, b, I, d, m, l) :
+                    ComputeStateDerivative(
+                            dynamics.state, forces * rho, g, b, m, l) :
                     VehicleState();
 
                 const auto just_landed =
