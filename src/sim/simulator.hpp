@@ -316,24 +316,12 @@ namespace hf {
                     dynamics.airborne  && state.dz < 0 && state.z <= 0 ? false :
                     dynamics.airborne;
 
-                const auto just_landed = dynamics.airborne && !airborne;
-
                 // Compute new state
-                const auto newstate =
-
-                    // If we just landed, ...
-                    just_landed ? 
-
-                    // Then new state is current state pose, zero derivative
+                const auto newstate = 
+                    airborne ?
+                    state + dynamics.dstate * dt  :
                     VehicleState(state.x, state.y, state.z, state.phi,
-                            state.theta, state.psi) :
-
-                        // Otherwise, if we're airborne, then integrate
-                        // derivative to get new state
-                        airborne ?  state + dynamics.dstate * dt :
-
-                            // Otherwise, keep current state
-                            state;
+                            state.theta, state.psi);
 
                 return Dynamics(
                         newstate,
