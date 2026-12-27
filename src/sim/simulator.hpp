@@ -49,7 +49,7 @@ namespace hf {
 
                 // Crucial values
                 float vbat; // volts
-                uint8_t n;   // number of motors
+                uint8_t n;  // number of motors
                 float kv;   // motor RPMS per volt
                 float m;    // mass [kg]
                 float l;    // arm length [m]
@@ -100,7 +100,7 @@ namespace hf {
                     Dynamics() = default;
 
                     Dynamics(const float x, const float y, const float z,
-                            const float phi, const float theta, const float psi)
+                             const float phi, const float theta, const float psi)
                         : state(x, y, z, phi, theta, psi),
                         dstate({}),
                         airborne(false) {}
@@ -109,7 +109,7 @@ namespace hf {
                             const VehicleState & dstate, const bool airborne)
                         : state(state), dstate(dstate), airborne(airborne) {}
 
-            }; // class Dynamics
+            };
 
         public:
 
@@ -117,7 +117,7 @@ namespace hf {
                     const Simulator & sim,
                     const Mode mode,
                     const Axes & cmd_setpoint,
-                    EffectorFun effector_fun,
+                    const EffectorFun effector_fun,
                     const VehicleParams & vehicle_params,
                     const WindSpeed & wind_speed,
                     const PidController::ControlLevel pid_control_level,
