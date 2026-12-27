@@ -67,17 +67,18 @@ PROTO Apex2 [
 
     field SFColor motor_color 0.8 0.0 0.0
     field SFFloat motor_metalness 0.9
-    ]
+]
+    {
 
-{
-
-    DEF robot Robot {
+        DEF robot Robot {
 
             translation  IS frame_translation
             rotation  IS frame_rotation
             controller "<extern>"
             supervisor TRUE
+
             children [
+
             DEF BODY Pose {
                 translation 0 0 0
 
@@ -97,584 +98,584 @@ PROTO Apex2 [
                     ]
             }
 
-        DEF emitter Emitter {
-            model "radio"
+            DEF emitter Emitter {
+                model "radio"
+                    bufferSize 1000
+            }
+
+            Receiver {
                 bufferSize 1000
-        }
+            }
 
-        Receiver {
-            bufferSize 1000
-        }
+            Camera {
+                translation 0.05 0 0.01
+                    fieldOfView 0.87
+                    width 324
+                    height 324
+            }
 
-        Camera {
-            translation 0.05 0 0.01
-                fieldOfView 0.87
-                width 324
-                height 324
-        }
+            RangeFinder {
 
-        RangeFinder {
+                # VL53L5 specs
+                fieldOfView 1.34  # radians
+                    width 8 
+                    height 1
+                    minRange 0.01
+                    maxRange 4.0
+                    noise 0.0 # should probably adjust this
+                    translation 0.04 0 0.0
+                    rotation 0 0 1 0
+                    name "VL53L5-forward"
+            }
 
-            # VL53L5 specs
-            fieldOfView 1.34  # radians
-                width 8 
-                height 1
-                minRange 0.01
-                maxRange 4.0
-                noise 0.0 # should probably adjust this
-                translation 0.04 0 0.0
-                rotation 0 0 1 0
-                name "VL53L5-forward"
-        }
+            RangeFinder {
 
-        RangeFinder {
+                # VL13L1 specs
+                fieldOfView 0.47  # radians
+                    width 1 
+                    height 1
+                    minRange 0.04
+                    maxRange 4.0
+                    noise 0.0 # should probably adjust this
+                    translation 0.04 0 0.0
+                    rotation 0 0 1 0
+                    name "VL53L1-forward"
+            }
 
-            # VL13L1 specs
-            fieldOfView 0.47  # radians
-                width 1 
-                height 1
-                minRange 0.04
-                maxRange 4.0
-                noise 0.0 # should probably adjust this
-                translation 0.04 0 0.0
-                rotation 0 0 1 0
-                name "VL53L1-forward"
-        }
+            RangeFinder {
 
-        RangeFinder {
+                # VL13L1 specs
+                fieldOfView 0.47  # radians
+                    width 1 
+                    height 1
+                    minRange 0.04
+                    maxRange 4.0
+                    noise 0.0 # should probably adjust this
+                    translation 0.04 0 0.0
+                    rotation 0 0 1 3.14
+                    name "VL53L1-backward"
+            }
 
-            # VL13L1 specs
-            fieldOfView 0.47  # radians
-                width 1 
-                height 1
-                minRange 0.04
-                maxRange 4.0
-                noise 0.0 # should probably adjust this
-                translation 0.04 0 0.0
-                rotation 0 0 1 3.14
-                name "VL53L1-backward"
-        }
+            GPS { # For obtaining initial location
+            }
 
-        GPS { # For obtaining initial location
-        }
+            DEF INERTIAL_UNIT InertialUnit {
+            }
 
-        DEF INERTIAL_UNIT InertialUnit {
-        }
-
-        DEF FC Solid {
-            translation IS fc_translation
-                name "fc"
-                children [
-                Shape {
-                    appearance PBRAppearance {
-                        baseColor IS fc_color
-                            metalness IS fc_metalness
+            DEF FC Solid {
+                translation IS fc_translation
+                    name "fc"
+                    children [
+                    Shape {
+                        appearance PBRAppearance {
+                            baseColor IS fc_color
+                                metalness IS fc_metalness
+                        }
+                        geometry Mesh {
+                            url [ "../meshes/stl_files/fc.stl" ]
+                        }
                     }
-                    geometry Mesh {
-                        url [ "../meshes/stl_files/fc.stl" ]
-                    }
-                }
-                ] 
-        }
+                    ] 
+            }
 
-        DEF STANDOFF1 Solid {
-            translation IS standoff1_translation 
-                rotation 0 0 1 0
-                name "standoff1"
-                children [
-                Shape {
-                    appearance PBRAppearance {
-                        baseColor IS frame_color
-                            metalness IS frame_metalness
+            DEF STANDOFF1 Solid {
+                translation IS standoff1_translation 
+                    rotation 0 0 1 0
+                    name "standoff1"
+                    children [
+                    Shape {
+                        appearance PBRAppearance {
+                            baseColor IS frame_color
+                                metalness IS frame_metalness
+                        }
+                        geometry Mesh {
+                            url [ "../meshes/stl_files/standoff.stl" ]
+                        }
                     }
-                    geometry Mesh {
-                        url [ "../meshes/stl_files/standoff.stl" ]
-                    }
-                }
-                ] 
-        }
+                    ] 
+            }
 
-        DEF STANDOFF2 Solid {
-            translation IS standoff2_translation 
-                rotation 0 0 1 0
-                name "standoff2"
-                children [
-                Shape {
-                    appearance PBRAppearance {
-                        baseColor IS frame_color
-                            metalness IS frame_metalness
+            DEF STANDOFF2 Solid {
+                translation IS standoff2_translation 
+                    rotation 0 0 1 0
+                    name "standoff2"
+                    children [
+                    Shape {
+                        appearance PBRAppearance {
+                            baseColor IS frame_color
+                                metalness IS frame_metalness
+                        }
+                        geometry Mesh {
+                            url [ "../meshes/stl_files/standoff.stl" ]
+                        }
                     }
-                    geometry Mesh {
-                        url [ "../meshes/stl_files/standoff.stl" ]
-                    }
-                }
-                ] 
-        }
+                    ] 
+            }
 
-        DEF STANDOFF3 Solid {
-            translation IS standoff3_translation 
-                rotation 0 0 1 0
-                name "standoff3"
-                children [
-                Shape {
-                    appearance PBRAppearance {
-                        baseColor IS frame_color
-                            metalness IS frame_metalness
+            DEF STANDOFF3 Solid {
+                translation IS standoff3_translation 
+                    rotation 0 0 1 0
+                    name "standoff3"
+                    children [
+                    Shape {
+                        appearance PBRAppearance {
+                            baseColor IS frame_color
+                                metalness IS frame_metalness
+                        }
+                        geometry Mesh {
+                            url [ "../meshes/stl_files/standoff.stl" ]
+                        }
                     }
-                    geometry Mesh {
-                        url [ "../meshes/stl_files/standoff.stl" ]
-                    }
-                }
-                ] 
-        }
+                    ] 
+            }
 
-        DEF STANDOFF4 Solid {
-            translation IS standoff4_translation 
-                rotation 0 0 1 0
-                name "standoff4"
-                children [
-                Shape {
-                    appearance PBRAppearance {
-                        baseColor IS frame_color
-                            metalness IS frame_metalness
+            DEF STANDOFF4 Solid {
+                translation IS standoff4_translation 
+                    rotation 0 0 1 0
+                    name "standoff4"
+                    children [
+                    Shape {
+                        appearance PBRAppearance {
+                            baseColor IS frame_color
+                                metalness IS frame_metalness
+                        }
+                        geometry Mesh {
+                            url [ "../meshes/stl_files/standoff.stl" ]
+                        }
                     }
-                    geometry Mesh {
-                        url [ "../meshes/stl_files/standoff.stl" ]
-                    }
-                }
-                ] 
-        }
+                    ] 
+            }
 
-        DEF TOP Solid {
-            translation IS top_translation
-                name "top"
-                children [
-                Shape {
-                    appearance PBRAppearance {
-                        baseColor IS frame_color
-                            metalness IS frame_metalness
+            DEF TOP Solid {
+                translation IS top_translation
+                    name "top"
+                    children [
+                    Shape {
+                        appearance PBRAppearance {
+                            baseColor IS frame_color
+                                metalness IS frame_metalness
+                        }
+                        geometry Mesh {
+                            url [ "../meshes/stl_files/top.stl" ]
+                        }
                     }
-                    geometry Mesh {
-                        url [ "../meshes/stl_files/top.stl" ]
-                    }
-                }
-                ] 
-        }
+                    ] 
+            }
 
-        DEF BATTERY Solid {
-            translation IS battery_translation
-                name "battery"
-                children [
-                Shape {
-                    appearance PBRAppearance {
-                        baseColor IS battery_color
-                            metalness IS frame_metalness
+            DEF BATTERY Solid {
+                translation IS battery_translation
+                    name "battery"
+                    children [
+                    Shape {
+                        appearance PBRAppearance {
+                            baseColor IS battery_color
+                                metalness IS frame_metalness
+                        }
+                        geometry Mesh {
+                            url [ "../meshes/stl_files/battery.stl" ]
+                        }
                     }
-                    geometry Mesh {
-                        url [ "../meshes/stl_files/battery.stl" ]
-                    }
-                }
-                ] 
-        }
+                    ] 
+            }
 
-        DEF RUBBER_BAND1 Solid {
-            translation IS rubber_band_rear_translation
-                name "rubber_band_rear"
-                children [
-                Shape {
-                    appearance PBRAppearance {
-                        baseColor IS rubber_band_color
-                            metalness IS frame_metalness
+            DEF RUBBER_BAND1 Solid {
+                translation IS rubber_band_rear_translation
+                    name "rubber_band_rear"
+                    children [
+                    Shape {
+                        appearance PBRAppearance {
+                            baseColor IS rubber_band_color
+                                metalness IS frame_metalness
+                        }
+                        geometry Mesh {
+                            url [ "../meshes/stl_files/rubber-band.stl" ]
+                        }
                     }
-                    geometry Mesh {
-                        url [ "../meshes/stl_files/rubber-band.stl" ]
-                    }
-                }
-                ] 
-        }
+                    ] 
+            }
 
-        DEF RUBBER_BAND2 Solid {
-            translation IS rubber_band_front_translation
-                name "rubber_band_front"
-                children [
-                Shape {
-                    appearance PBRAppearance {
-                        baseColor IS rubber_band_color
-                            metalness IS frame_metalness
+            DEF RUBBER_BAND2 Solid {
+                translation IS rubber_band_front_translation
+                    name "rubber_band_front"
+                    children [
+                    Shape {
+                        appearance PBRAppearance {
+                            baseColor IS rubber_band_color
+                                metalness IS frame_metalness
+                        }
+                        geometry Mesh {
+                            url [ "../meshes/stl_files/rubber-band.stl" ]
+                        }
                     }
-                    geometry Mesh {
-                        url [ "../meshes/stl_files/rubber-band.stl" ]
-                    }
-                }
-                ] 
-        }
+                    ] 
+            }
 
-        # Motor 1 ----------------------------------------------------------------
+            # Motor 1 ----------------------------------------------------------------
 
-        DEF LEG1 Solid {
-            translation IS leg1_translation
-                name "leg1"
-                children [
-                Shape {
-                    appearance PBRAppearance {
-                        baseColor IS frame_color
-                            metalness IS frame_metalness
+            DEF LEG1 Solid {
+                translation IS leg1_translation
+                    name "leg1"
+                    children [
+                    Shape {
+                        appearance PBRAppearance {
+                            baseColor IS frame_color
+                                metalness IS frame_metalness
+                        }
+                        geometry Mesh {
+                            url [ "../meshes/stl_files/leg.stl" ]
+                        }
                     }
-                    geometry Mesh {
-                        url [ "../meshes/stl_files/leg.stl" ]
-                    }
-                }
-                ] 
-        }
+                    ] 
+            }
 
-        DEF MOTOR1 Solid {
-            translation IS motor_right_rear_cw_translation
-                name "motor_right_rear_cw"
-                children [
-                Shape {
-                    appearance PBRAppearance {
-                        baseColor IS motor_color
-                            metalness IS motor_metalness
-                    }
-                    geometry Mesh {
-                        url [ "../meshes/stl_files/motor.stl" ]
-                    }
-                }
-                ] 
-        }
-
-
-        DEF PROP1 Propeller {
-            shaftAxis 0 0 1
-                centerOfThrust IS prop1_translation
-                thrustConstants 0 0
-                torqueConstants 0 0
-                fastHelixThreshold IS prop_fast_helix_threshold
-                device RotationalMotor {
+            DEF MOTOR1 Solid {
+                translation IS motor_right_rear_cw_translation
                     name "motor_right_rear_cw"
-                        maxVelocity IS motor_max_velocity
-                        maxTorque IS motor_max_torque
-                }
-            fastHelix Solid {
-
-                translation IS prop1_translation 
-
-                    children [ 
-
+                    children [
                     Shape {
                         appearance PBRAppearance {
-                            baseColor IS rear_prop_color
-                                baseColorMap ImageTexture {
-                                    url [ "../meshes/textures/fast_helix.png" ]
-                                }
-                            metalness 0
+                            baseColor IS motor_color
+                                metalness IS motor_metalness
                         }
-                        geometry Cylinder {
-                            height IS prop_fast_helix_height
-                                radius IS prop_fast_helix_radius
-                        }
-                    }
-
-                    ]
-            }
-            slowHelix Solid {
-
-                translation IS prop1_translation
-
-                    children [
-
-                    Shape {
-
-                        appearance DEF PLASTIC PBRAppearance {
-                            baseColor IS rear_prop_color
-                                metalness 0
-                        }
-
                         geometry Mesh {
-                            url [ "../meshes/stl_files/prop_cw.stl" ]
+                            url [ "../meshes/stl_files/motor.stl" ]
                         }
                     }
-
-
-                    ]
+                    ] 
             }
-        }
 
-        # Motor 2 ----------------------------------------------------------------
 
-        DEF LEG2 Solid {
-            translation IS leg2_translation
-                name "leg2"
-                children [
-                Shape {
-                    appearance PBRAppearance {
-                        baseColor IS frame_color
-                            metalness IS frame_metalness
+            DEF PROP1 Propeller {
+                shaftAxis 0 0 1
+                    centerOfThrust IS prop1_translation
+                    thrustConstants 0 0
+                    torqueConstants 0 0
+                    fastHelixThreshold IS prop_fast_helix_threshold
+                    device RotationalMotor {
+                        name "motor_right_rear_cw"
+                            maxVelocity IS motor_max_velocity
+                            maxTorque IS motor_max_torque
                     }
-                    geometry Mesh {
-                        url [ "../meshes/stl_files/leg.stl" ]
-                    }
+                fastHelix Solid {
+
+                    translation IS prop1_translation 
+
+                        children [ 
+
+                        Shape {
+                            appearance PBRAppearance {
+                                baseColor IS rear_prop_color
+                                    baseColorMap ImageTexture {
+                                        url [ "../meshes/textures/fast_helix.png" ]
+                                    }
+                                metalness 0
+                            }
+                            geometry Cylinder {
+                                height IS prop_fast_helix_height
+                                    radius IS prop_fast_helix_radius
+                            }
+                        }
+
+                        ]
                 }
-                ] 
-        }
+                slowHelix Solid {
 
-        DEF MOTOR2 Solid {
-            translation IS motor_right_front_ccw_translation
-                name "motor_right_front_ccw"
-                children [
-                Shape {
-                    appearance PBRAppearance {
-                        baseColor IS motor_color
-                            metalness IS motor_metalness
-                    }
-                    geometry Mesh {
-                        url [ "../meshes/stl_files/motor.stl" ]
-                    }
+                    translation IS prop1_translation
+
+                        children [
+
+                        Shape {
+
+                            appearance DEF PLASTIC PBRAppearance {
+                                baseColor IS rear_prop_color
+                                    metalness 0
+                            }
+
+                            geometry Mesh {
+                                url [ "../meshes/stl_files/prop_cw.stl" ]
+                            }
+                        }
+
+
+                        ]
                 }
-                ] 
-        }
+            }
 
+            # Motor 2 ----------------------------------------------------------------
 
-        DEF PROP2 Propeller {
-            shaftAxis 0 0 1
-                centerOfThrust IS prop2_translation
-                thrustConstants 0 0
-                torqueConstants 0 0
-                fastHelixThreshold IS prop_fast_helix_threshold
-                device RotationalMotor {
+            DEF LEG2 Solid {
+                translation IS leg2_translation
+                    name "leg2"
+                    children [
+                    Shape {
+                        appearance PBRAppearance {
+                            baseColor IS frame_color
+                                metalness IS frame_metalness
+                        }
+                        geometry Mesh {
+                            url [ "../meshes/stl_files/leg.stl" ]
+                        }
+                    }
+                    ] 
+            }
+
+            DEF MOTOR2 Solid {
+                translation IS motor_right_front_ccw_translation
                     name "motor_right_front_ccw"
-                        maxVelocity IS motor_max_velocity
-                        maxTorque IS motor_max_torque
-                }
-            fastHelix Solid {
-
-                translation IS prop2_translation 
-
-                    children [ 
-
+                    children [
                     Shape {
                         appearance PBRAppearance {
-                            baseColor IS front_prop_color
-                                baseColorMap ImageTexture {
-                                    url [ "../meshes/textures/fast_helix.png" ]
-                                }
-                            metalness 0
+                            baseColor IS motor_color
+                                metalness IS motor_metalness
                         }
-                        geometry Cylinder {
-                            height IS prop_fast_helix_height
-                                radius IS prop_fast_helix_radius
-                        }
-                    }
-
-                    ]
-            }
-            slowHelix Solid {
-
-                translation IS prop2_translation
-
-                    children [
-
-                    Shape {
-
-                        appearance DEF PLASTIC PBRAppearance {
-                            baseColor IS front_prop_color
-                                metalness 0
-                        }
-
                         geometry Mesh {
-                            url [ "../meshes/stl_files/prop_cw.stl" ]
+                            url [ "../meshes/stl_files/motor.stl" ]
                         }
                     }
-
-
-                    ]
+                    ] 
             }
-        }
 
 
-        # Motor 3 ----------------------------------------------------------------
-
-        DEF LEG3 Solid {
-            translation IS leg3_translation
-                name "leg3"
-                children [
-                Shape {
-                    appearance PBRAppearance {
-                        baseColor IS frame_color
-                            metalness IS frame_metalness
+            DEF PROP2 Propeller {
+                shaftAxis 0 0 1
+                    centerOfThrust IS prop2_translation
+                    thrustConstants 0 0
+                    torqueConstants 0 0
+                    fastHelixThreshold IS prop_fast_helix_threshold
+                    device RotationalMotor {
+                        name "motor_right_front_ccw"
+                            maxVelocity IS motor_max_velocity
+                            maxTorque IS motor_max_torque
                     }
-                    geometry Mesh {
-                        url [ "../meshes/stl_files/leg.stl" ]
-                    }
+                fastHelix Solid {
+
+                    translation IS prop2_translation 
+
+                        children [ 
+
+                        Shape {
+                            appearance PBRAppearance {
+                                baseColor IS front_prop_color
+                                    baseColorMap ImageTexture {
+                                        url [ "../meshes/textures/fast_helix.png" ]
+                                    }
+                                metalness 0
+                            }
+                            geometry Cylinder {
+                                height IS prop_fast_helix_height
+                                    radius IS prop_fast_helix_radius
+                            }
+                        }
+
+                        ]
                 }
-                ] 
-        }
+                slowHelix Solid {
 
-        DEF MOTOR3 Solid {
-            translation IS motor_left_rear_ccw_translation
-                name "motor_left_rear_ccw"
-                children [
-                Shape {
-                    appearance PBRAppearance {
-                        baseColor IS motor_color
-                            metalness IS motor_metalness
-                    }
-                    geometry Mesh {
-                        url [ "../meshes/stl_files/motor.stl" ]
-                    }
+                    translation IS prop2_translation
+
+                        children [
+
+                        Shape {
+
+                            appearance DEF PLASTIC PBRAppearance {
+                                baseColor IS front_prop_color
+                                    metalness 0
+                            }
+
+                            geometry Mesh {
+                                url [ "../meshes/stl_files/prop_cw.stl" ]
+                            }
+                        }
+
+
+                        ]
                 }
-                ] 
-        }
+            }
 
 
-        DEF PROP3 Propeller {
-            shaftAxis 0 0 1
-                centerOfThrust IS prop3_translation
-                thrustConstants 0 0
-                torqueConstants 0 0
-                fastHelixThreshold IS prop_fast_helix_threshold
-                device RotationalMotor {
+            # Motor 3 ----------------------------------------------------------------
+
+            DEF LEG3 Solid {
+                translation IS leg3_translation
+                    name "leg3"
+                    children [
+                    Shape {
+                        appearance PBRAppearance {
+                            baseColor IS frame_color
+                                metalness IS frame_metalness
+                        }
+                        geometry Mesh {
+                            url [ "../meshes/stl_files/leg.stl" ]
+                        }
+                    }
+                    ] 
+            }
+
+            DEF MOTOR3 Solid {
+                translation IS motor_left_rear_ccw_translation
                     name "motor_left_rear_ccw"
-                        maxVelocity IS motor_max_velocity
-                        maxTorque IS motor_max_torque
-                }
-            fastHelix Solid {
-
-                translation IS prop3_translation 
-
-                    children [ 
-
+                    children [
                     Shape {
                         appearance PBRAppearance {
-                            baseColor IS rear_prop_color
-                                baseColorMap ImageTexture {
-                                    url [ "../meshes/textures/fast_helix.png" ]
-                                }
-                            metalness 0
+                            baseColor IS motor_color
+                                metalness IS motor_metalness
                         }
-                        geometry Cylinder {
-                            height IS prop_fast_helix_height
-                                radius IS prop_fast_helix_radius
-                        }
-                    }
-
-                    ]
-            }
-            slowHelix Solid {
-
-                translation IS prop3_translation
-
-                    children [
-
-                    Shape {
-
-                        appearance DEF PLASTIC PBRAppearance {
-                            baseColor IS rear_prop_color
-                                metalness 0
-                        }
-
                         geometry Mesh {
-                            url [ "../meshes/stl_files/prop_cw.stl" ]
+                            url [ "../meshes/stl_files/motor.stl" ]
                         }
                     }
-
-
-                    ]
+                    ] 
             }
-        }
 
 
-        # Motor 4 ----------------------------------------------------------------
-
-        DEF LEG4 Solid {
-            translation IS leg4_translation
-                name "leg4"
-                children [
-                Shape {
-                    appearance PBRAppearance {
-                        baseColor IS frame_color
-                            metalness IS frame_metalness
+            DEF PROP3 Propeller {
+                shaftAxis 0 0 1
+                    centerOfThrust IS prop3_translation
+                    thrustConstants 0 0
+                    torqueConstants 0 0
+                    fastHelixThreshold IS prop_fast_helix_threshold
+                    device RotationalMotor {
+                        name "motor_left_rear_ccw"
+                            maxVelocity IS motor_max_velocity
+                            maxTorque IS motor_max_torque
                     }
-                    geometry Mesh {
-                        url [ "../meshes/stl_files/leg.stl" ]
-                    }
+                fastHelix Solid {
+
+                    translation IS prop3_translation 
+
+                        children [ 
+
+                        Shape {
+                            appearance PBRAppearance {
+                                baseColor IS rear_prop_color
+                                    baseColorMap ImageTexture {
+                                        url [ "../meshes/textures/fast_helix.png" ]
+                                    }
+                                metalness 0
+                            }
+                            geometry Cylinder {
+                                height IS prop_fast_helix_height
+                                    radius IS prop_fast_helix_radius
+                            }
+                        }
+
+                        ]
                 }
-                ] 
-        }
+                slowHelix Solid {
+
+                    translation IS prop3_translation
+
+                        children [
+
+                        Shape {
+
+                            appearance DEF PLASTIC PBRAppearance {
+                                baseColor IS rear_prop_color
+                                    metalness 0
+                            }
+
+                            geometry Mesh {
+                                url [ "../meshes/stl_files/prop_cw.stl" ]
+                            }
+                        }
 
 
-        DEF MOTOR4 Solid {
-            translation IS motor_left_front_cw_translation
-                name "motor_left_front_cw"
-                children [
-                Shape {
-                    appearance PBRAppearance {
-                        baseColor IS motor_color
-                            metalness IS motor_metalness
-                    }
-                    geometry Mesh {
-                        url [ "../meshes/stl_files/motor.stl" ]
-                    }
+                        ]
                 }
-                ] 
-        }
+            }
 
 
-        DEF PROP4 Propeller {
-            shaftAxis 0 0 1
-                centerOfThrust IS prop4_translation
-                thrustConstants 0 0
-                torqueConstants 0 0
-                fastHelixThreshold IS prop_fast_helix_threshold
-                device RotationalMotor {
+            # Motor 4 ----------------------------------------------------------------
+
+            DEF LEG4 Solid {
+                translation IS leg4_translation
+                    name "leg4"
+                    children [
+                    Shape {
+                        appearance PBRAppearance {
+                            baseColor IS frame_color
+                                metalness IS frame_metalness
+                        }
+                        geometry Mesh {
+                            url [ "../meshes/stl_files/leg.stl" ]
+                        }
+                    }
+                    ] 
+            }
+
+
+            DEF MOTOR4 Solid {
+                translation IS motor_left_front_cw_translation
                     name "motor_left_front_cw"
-                        maxVelocity IS motor_max_velocity
-                        maxTorque IS motor_max_torque
-                }
-            fastHelix Solid {
-
-                translation IS prop4_translation 
-
-                    children [ 
-
+                    children [
                     Shape {
                         appearance PBRAppearance {
-                            baseColor IS front_prop_color
-                                baseColorMap ImageTexture {
-                                    url [ "../meshes/textures/fast_helix.png" ]
-                                }
-                            metalness 0
+                            baseColor IS motor_color
+                                metalness IS motor_metalness
                         }
-                        geometry Cylinder {
-                            height IS prop_fast_helix_height
-                                radius IS prop_fast_helix_radius
-                        }
-                    }
-
-                    ]
-            }
-            slowHelix Solid {
-
-                translation IS prop4_translation
-
-                    children [
-
-                    Shape {
-
-                        appearance DEF PLASTIC PBRAppearance {
-                            baseColor IS front_prop_color
-                                metalness 0
-                        }
-
                         geometry Mesh {
-                            url [ "../meshes/stl_files/prop_cw.stl" ]
+                            url [ "../meshes/stl_files/motor.stl" ]
                         }
                     }
-
-
-                    ]
+                    ] 
             }
-        }
+
+
+            DEF PROP4 Propeller {
+                shaftAxis 0 0 1
+                    centerOfThrust IS prop4_translation
+                    thrustConstants 0 0
+                    torqueConstants 0 0
+                    fastHelixThreshold IS prop_fast_helix_threshold
+                    device RotationalMotor {
+                        name "motor_left_front_cw"
+                            maxVelocity IS motor_max_velocity
+                            maxTorque IS motor_max_torque
+                    }
+                fastHelix Solid {
+
+                    translation IS prop4_translation 
+
+                        children [ 
+
+                        Shape {
+                            appearance PBRAppearance {
+                                baseColor IS front_prop_color
+                                    baseColorMap ImageTexture {
+                                        url [ "../meshes/textures/fast_helix.png" ]
+                                    }
+                                metalness 0
+                            }
+                            geometry Cylinder {
+                                height IS prop_fast_helix_height
+                                    radius IS prop_fast_helix_radius
+                            }
+                        }
+
+                        ]
+                }
+                slowHelix Solid {
+
+                    translation IS prop4_translation
+
+                        children [
+
+                        Shape {
+
+                            appearance DEF PLASTIC PBRAppearance {
+                                baseColor IS front_prop_color
+                                    metalness 0
+                            }
+
+                            geometry Mesh {
+                                url [ "../meshes/stl_files/prop_cw.stl" ]
+                            }
+                        }
+
+
+                        ]
+                }
+            }
 
         ]
 
@@ -688,5 +689,4 @@ PROTO Apex2 [
                 mass 0.05
         }
     }
-
-}
+    }
