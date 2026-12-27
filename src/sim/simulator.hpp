@@ -222,14 +222,18 @@ namespace hf {
             // state from forces on vehicle
             static auto ComputeStateDerivative(
                     const VehicleState & state,
-                    const Axes & forces,
+                    const Axes & rawforces,
                     const WindSpeed & wind_speed,
                     const float g,
+                    const float rho,
                     const float b,
                     const float m,
                     const float l) -> VehicleState
             {
                 (void)wind_speed;
+
+                // Scale forces by air density
+                const auto forces = rawforces * rho;
 
                 // Estimate body inertia const I [kg*m^2] and drag factor const
                 // d [T=d*omega^2] from vehicle mass
@@ -299,14 +303,11 @@ namespace hf {
                 const auto b = m * g / (vehicle_params.n * rho *
                         GetMotorThrust(vehicle_params, 0.5));
 
-                // Scaled forces by air density
-                const auto forces = rawforces * rho;
-
                 // Compute first temporal derivative of state
-                const auto dstate = ComputeStateDerivative(state, forces,
-                        wind_speed, g, b, m, l);
+                const auto dstate = ComputeStateDerivative(state, rawforces,
+                        wind_speed, g, rho, b, m, l);
 
-                // We're airborne once net dz/dt exceeds 0; no longer airborne
+                // We're airborne once net dz^2/dt exceeds 0; no longer airborne
                 // if vertical velocity is negative and altitude is no longer
                 // positive
                 const auto airborne =
@@ -314,16 +315,16 @@ namespace hf {
                     dynamics.airborne  && state.dz < 0 && state.z <= 0 ? false :
                     dynamics.airborne;
 
-                // Compute new state: if airborne, use intergral of state derivative; 
-                // otherwise, use a "landed" state (just location and heading)
+                // Compute new state: if airborne, use intergral of state
+                // derivative; otherwise, use a "landed" state (just location
+                // and heading)
                 const auto newstate = 
                     airborne ?
                     state + dynamics.dstate * dt  :
                     VehicleState::Landed(state.x, state.y, state.psi);
 
-
-                // Compute new state derivative: if airborne, use derivative computed
-                // abover; otherwise, reset the the derivative
+                // Compute new state derivative: if airborne, use derivative
+                // computed abover; otherwise, reset the the derivative
                 const auto newdstate = airborne ? dstate : VehicleState();
 
                 return Dynamics(newstate, newdstate, airborne);
