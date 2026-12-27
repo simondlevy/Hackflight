@@ -219,9 +219,9 @@ namespace hf {
 
             // Equation 12: compute new temporaral first derivative of
             // state from forces on vehicle
-            static auto Equation12(
+            static auto ComputeStateDerivative(
                     const VehicleState & state,
-                    const Axes & newforces,
+                    const Axes & forces,
                     const float g,
                     const float b,
                     const float I,
@@ -229,11 +229,7 @@ namespace hf {
                     const float m,
                     const float l) -> VehicleState
             {
-                // Equation 6 from Bouabdallah et al 2004
-                const auto u1 = b * newforces.thrust;
-                const auto u2 = b * newforces.roll;
-                const auto u3 = b * newforces.pitch;
-                const auto u4 = d * newforces.yaw;
+                const auto thrust = b * forces.thrust / m;
 
                 const auto cnphi = cos(-state.phi);
                 const auto stheta = sin(state.theta);
@@ -243,20 +239,18 @@ namespace hf {
 
                 return VehicleState(
                         state.dx,
-                        (cnphi*stheta*cpsi + snphi*spsi) * u1/m ,
+                        (cnphi*stheta*cpsi + snphi*spsi) * thrust,
                         state.dy,
-                        (cnphi*stheta*spsi - snphi*cpsi) * u1/m,
+                        (cnphi*stheta*spsi - snphi*cpsi) * thrust,
                         state.dz,
-                        -g + (cos(state.phi) * cos(state.theta)) * b *
-                        newforces.thrust / m,
+                        -g + (cos(state.phi) * cos(state.theta)) * thrust,
                         state.dphi,
-                        l / I * u2,
+                        l / I * b * forces.roll,
                         state.dtheta,
-                        l / I * u3,
+                        l / I * b * forces.pitch,
                         state.dpsi,
-                        -l / I * u4);
+                        -l / I * d * forces.yaw);
             }
-
 
             static auto RadiansToDegrees(VehicleState state) -> VehicleState
             {
@@ -311,7 +305,7 @@ namespace hf {
                 // on vehicle
                 const auto dstate = 
                     airborne ?
-                    Equation12(dynamics.state, forces * rho,
+                    ComputeStateDerivative(dynamics.state, forces * rho,
                             g, b, I, d, m, l) :
                     VehicleState();
 
