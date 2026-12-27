@@ -232,7 +232,8 @@ namespace hf {
                 const auto I = m * 4.55e-3;
                 const auto d = m * 9.09e-8;
 
-                // Normalize these constants for our vehicle
+                // Use these constants to compute angular acceleration factors
+                // for our vehicle
                 const auto thrust = b * forces.thrust / m;
                 const auto twist = l / I;
                 const auto tilt = b * twist;
