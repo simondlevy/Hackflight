@@ -305,20 +305,16 @@ namespace hf {
                 const auto state = dynamics.state;
 
                 // Compute first temporal derivative of state
-                const auto ds = ComputeStateDerivative(state, forces,
+                const auto dstate = ComputeStateDerivative(state, forces,
                         wind_speed, g, b, m, l);
 
                 // We're airborne once net dz/dt exceeds 0; no longer airborne
                 // if vertical velocity is negative and altitude is no longer
                 // positive
                 const auto airborne =
-                    ds.dz > 0 ? true :
+                    dstate.dz > 0 ? true :
                     dynamics.airborne  && state.dz < 0 && state.z <= 0 ? false :
                     dynamics.airborne;
-
-                // Compute new temporaral first derivative of state from forces
-                // on vehicle
-                const auto dstate = airborne ? ds : VehicleState();
 
                 const auto just_landed = dynamics.airborne && !airborne;
 
@@ -341,7 +337,7 @@ namespace hf {
 
                 return Dynamics(
                         newstate,
-                        just_landed ?  VehicleState() : dstate,
+                        airborne ? dstate : VehicleState(),
                         just_landed ? false : airborne);
             }
 
