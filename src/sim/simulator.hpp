@@ -124,8 +124,6 @@ namespace hf {
                     const WorldParams world_params = { 9.807, 1.225 },
                     const float framerate=32) -> Simulator 
             {
-                (void)wind_speed; // XXX
-
                 // The loops below will update these
                 auto pid_controller = sim.pid_controller_;
                 auto dynamics = sim.dynamics_;
@@ -312,14 +310,14 @@ namespace hf {
                 // derivative
                 const auto state =
                     airborne ?
-                    dynamics.state + dynamics.dstate * dt :
-                    dynamics.state;
+                    oldstate + dynamics.dstate * dt :
+                    oldstate;
 
                 // Compute new temporaral first derivative of state from forces
                 // on vehicle
                 const auto dstate = 
                     airborne ?
-                    ComputeStateDerivative(dynamics.state,
+                    ComputeStateDerivative(oldstate,
                             forces, wind_speed, g, b, m, l) :
                     VehicleState();
 
