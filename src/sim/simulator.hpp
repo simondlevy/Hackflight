@@ -303,8 +303,17 @@ namespace hf {
                 // Scaled forces by air density
                 const auto forces = rawforces * rho;
 
-                const auto airborne = IsAirborne(oldstate, forces, g, b, m,
-                        dynamics.airborne);
+                // Compute first temporal derivative of state
+                const auto ds = ComputeStateDerivative(oldstate, forces,
+                        wind_speed, g, b, m, l);
+
+                // We're airborne once net dz/dt exceeds 0; no longer airborne
+                // if vertical velocity is negative and altitude is no longer
+                // positive
+                const auto airborne =
+                    ds.dz > 0 ? true :
+                    dynamics.airborne  && oldstate.dz < 0 && oldstate.z <= 0 ? false :
+                    dynamics.airborne;
 
                 // Compute state as first temporal integral of first temporal
                 // derivative
@@ -315,11 +324,7 @@ namespace hf {
 
                 // Compute new temporaral first derivative of state from forces
                 // on vehicle
-                const auto dstate = 
-                    airborne ?
-                    ComputeStateDerivative(oldstate,
-                            forces, wind_speed, g, b, m, l) :
-                    VehicleState();
+                const auto dstate = airborne ? ds : VehicleState();
 
                 const auto just_landed =
                     dynamics.airborne && !airborne;
@@ -336,26 +341,6 @@ namespace hf {
                 const auto newairborne = just_landed ? false : airborne;
 
                 return Dynamics(newstate, newdstate, newairborne);
-            }
-
-            static auto IsAirborne(
-                    const VehicleState & s,
-                    const Axes & forces,
-                    const float g,
-                    const float b,
-                    const float m,
-                    const bool airborne) -> bool
-            {
-                // Equation 12 line 6 for dz/dt in inertial (earth) frame
-                const auto ddz = -g + (cos(s.phi) * cos(s.theta)) *
-                    b * forces.thrust / m;
-
-                // We're airborne once net dz/dt exceeds 0; no longer
-                // if vertical velocity is negative and altitude is no longer
-                // positive
-                return ddz > 0 ? true :
-                    airborne && s.dz < 0 && s.z <= 0 ? false :
-                    airborne;
             }
 
             static auto constrain_psi(const float psi) -> float
