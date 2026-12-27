@@ -68,8 +68,14 @@ namespace hf {
                     z+other.z, dz+other.dz, phi+other.phi, dphi+other.dphi,
                     theta+other.theta, dtheta+other.dtheta, psi+other.psi,
                     dpsi+other.dpsi};
-             }
-     };
+            }
+
+            static auto Landed(const float x, const float y,
+                    const float psi) -> VehicleState
+            {
+                return {x, 0, y, 0, 0, 0, 0, 0, 0, 0, psi, 0};
+            }
+    };
 
     typedef enum {
 

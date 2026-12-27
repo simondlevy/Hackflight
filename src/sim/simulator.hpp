@@ -291,6 +291,7 @@ namespace hf {
                 const auto rho = world_params.rho;
                 const auto m = vehicle_params.m;
                 const auto l = vehicle_params.l;
+                const auto state = dynamics.state;
 
                 // Solve for B (propeller thrust coefficient) using known
                 // vehicle constants and assumption that vehicle hovers
@@ -298,11 +299,8 @@ namespace hf {
                 const auto b = m * g / (vehicle_params.n * rho *
                         GetMotorThrust(vehicle_params, 0.5));
 
-
                 // Scaled forces by air density
                 const auto forces = rawforces * rho;
-
-                const auto state = dynamics.state;
 
                 // Compute first temporal derivative of state
                 const auto dstate = ComputeStateDerivative(state, forces,
@@ -316,17 +314,19 @@ namespace hf {
                     dynamics.airborne  && state.dz < 0 && state.z <= 0 ? false :
                     dynamics.airborne;
 
-                // Compute new state
+                // Compute new state: if airborne, use intergral of state derivative; 
+                // otherwise, use a "landed" state (just location and heading)
                 const auto newstate = 
                     airborne ?
                     state + dynamics.dstate * dt  :
-                    VehicleState(state.x, state.y, state.z, state.phi,
-                            state.theta, state.psi);
+                    VehicleState::Landed(state.x, state.y, state.psi);
 
-                return Dynamics(
-                        newstate,
-                        airborne ? dstate : VehicleState(),
-                        airborne);
+
+                // Compute new state derivative: if airborne, use derivative computed
+                // abover; otherwise, reset the the derivative
+                const auto newdstate = airborne ? dstate : VehicleState();
+
+                return Dynamics(newstate, newdstate, airborne);
             }
 
             static auto constrain_psi(const float psi) -> float
