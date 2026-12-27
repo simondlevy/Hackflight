@@ -41,7 +41,8 @@ namespace hf {
             static constexpr float kPidSlowFreq = 100;
 
             static constexpr float kInertiaScale = 4.55e-3;
-            static constexpr float kDragScale = 9.09e-8;
+            static constexpr float kDragScaleYaw = 9.09e-8;
+            static constexpr float kDragScaleWind = 1.00e-3;
 
         public:
 
@@ -238,7 +239,7 @@ namespace hf {
                 // Estimate body inertia const I [kg*m^2] and drag factor const
                 // d [T=d*omega^2] from vehicle mass
                 const auto I = m * kInertiaScale;
-                const auto d = m * kDragScale;
+                const auto d = m * kDragScaleYaw;
 
                 // Use these constants to compute angular acceleration factors
                 // for our vehicle
@@ -254,11 +255,17 @@ namespace hf {
                 const auto cpsi = cos(state.psi);
                 const auto spsi = sin(state.psi);
 
+                // Compute lateral forces from wind speed
+                const auto wsfx = WindSpeedToForce(wind_speed.north, rho);
+                const auto wsfy = WindSpeedToForce(wind_speed.east, rho);
+
+                printf("wsfy=%+3.3e\n", wsfy);
+
                 return VehicleState(
                         state.dx,
-                        (cnphi*stheta*cpsi + snphi*spsi) * thrust,
+                        (cnphi*stheta*cpsi + snphi*spsi) * thrust + wsfx,
                         state.dy,
-                        (cnphi*stheta*spsi - snphi*cpsi) * thrust + 1e-03,
+                        (cnphi*stheta*spsi - snphi*cpsi) * thrust + wsfy,
                         state.dz,
                         -g + (cos(state.phi) * cos(state.theta)) * thrust,
                         state.dphi,
@@ -267,18 +274,6 @@ namespace hf {
                         tilt * forces.pitch,
                         state.dpsi,
                         -twist * d * forces.yaw);
-            }
-
-            static auto RadiansToDegrees(VehicleState state) -> VehicleState
-            {
-                return VehicleState(state.x, state.dx, state.y, state.dy,
-                        state.z, state.dz,
-                        Num::kRad2Deg * state.phi,
-                        Num::kRad2Deg * state.dphi,
-                        Num::kRad2Deg * state.theta,
-                        Num::kRad2Deg * state.dtheta,
-                        Num::kRad2Deg * state.psi,
-                        Num::kRad2Deg * state.dpsi);
             }
 
             static auto UpdateDynamics(
@@ -330,15 +325,31 @@ namespace hf {
                 return Dynamics(newstate, newdstate, airborne);
             }
 
+            static auto WindSpeedToForce(
+                    const float ws_kph, const float rho) -> float
+            {
+                const float ws_mps = ws_kph * 1000 / 3600;
+
+                return 0.5 * rho * kDragScaleWind * ws_mps*ws_mps *
+                    (ws_mps < 0 ? -1 : +1);
+            }
+
+            static auto RadiansToDegrees(VehicleState state) -> VehicleState
+            {
+                return VehicleState(state.x, state.dx, state.y, state.dy,
+                        state.z, state.dz,
+                        Num::kRad2Deg * state.phi,
+                        Num::kRad2Deg * state.dphi,
+                        Num::kRad2Deg * state.theta,
+                        Num::kRad2Deg * state.dtheta,
+                        Num::kRad2Deg * state.psi,
+                        Num::kRad2Deg * state.dpsi);
+            }
+
             static auto constrain_psi(const float psi) -> float
             {
                 const auto twopi = 2 * M_PI;
                 return psi + (psi > twopi ? -twopi : psi < -twopi ? twopi : 0);
-            }
-
-            static auto KphToMps(const float kph) -> float
-            {
-                return kph * 1000 / 3600;
             }
 
     }; // class Simulator
