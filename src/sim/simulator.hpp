@@ -298,13 +298,14 @@ namespace hf {
                 const auto b = m * g / (vehicle_params.n * rho *
                         GetMotorThrust(vehicle_params, 0.5));
 
-                const auto oldstate = dynamics.state;
 
                 // Scaled forces by air density
                 const auto forces = rawforces * rho;
 
+                const auto state = dynamics.state;
+
                 // Compute first temporal derivative of state
-                const auto ds = ComputeStateDerivative(oldstate, forces,
+                const auto ds = ComputeStateDerivative(state, forces,
                         wind_speed, g, b, m, l);
 
                 // We're airborne once net dz/dt exceeds 0; no longer airborne
@@ -312,35 +313,36 @@ namespace hf {
                 // positive
                 const auto airborne =
                     ds.dz > 0 ? true :
-                    dynamics.airborne  && oldstate.dz < 0 && oldstate.z <= 0 ? false :
+                    dynamics.airborne  && state.dz < 0 && state.z <= 0 ? false :
                     dynamics.airborne;
-
-                // Compute state as first temporal integral of first temporal
-                // derivative
-                const auto state =
-                    airborne ?
-                    oldstate + dynamics.dstate * dt :
-                    oldstate;
 
                 // Compute new temporaral first derivative of state from forces
                 // on vehicle
                 const auto dstate = airborne ? ds : VehicleState();
 
-                const auto just_landed =
-                    dynamics.airborne && !airborne;
+                const auto just_landed = dynamics.airborne && !airborne;
 
+                // Compute new state
                 const auto newstate =
+
+                    // If we just landed, ...
                     just_landed ? 
-                    VehicleState(oldstate.x, oldstate.y,
-                            oldstate.z, oldstate.phi, 
-                            oldstate.theta, oldstate.psi) :
-                    state;
 
-                const auto newdstate = just_landed ?  VehicleState() : dstate;
+                    // Then new state is current state pose, zero derivative
+                    VehicleState(state.x, state.y, state.z, state.phi,
+                            state.theta, state.psi) :
 
-                const auto newairborne = just_landed ? false : airborne;
+                        // Otherwise, if we're airborne, then integrate
+                        // derivative to get new state
+                        airborne ?  state + dynamics.dstate * dt :
 
-                return Dynamics(newstate, newdstate, newairborne);
+                            // Otherwise, keep current state
+                            state;
+
+                return Dynamics(
+                        newstate,
+                        just_landed ?  VehicleState() : dstate,
+                        just_landed ? false : airborne);
             }
 
             static auto constrain_psi(const float psi) -> float
