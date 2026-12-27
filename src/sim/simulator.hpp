@@ -40,7 +40,7 @@ namespace hf {
             static constexpr float kPidFastFreq = 500; // 1024 Plank 
             static constexpr float kPidSlowFreq = 100;
 
-            static constexpr float kInertialScale = 4.55e-3;
+            static constexpr float kInertiaScale = 4.55e-3;
             static constexpr float kDragScale = 9.09e-8;
 
         public:
@@ -232,7 +232,7 @@ namespace hf {
             {
                 // Estimate body inertia const I [kg*m^2] and drag factor const
                 // d [T=d*omega^2] from vehicle mass
-                const auto I = m * kInertialScale;
+                const auto I = m * kInertiaScale;
                 const auto d = m * kDragScale;
 
                 // Use these constants to compute angular acceleration factors
@@ -241,6 +241,8 @@ namespace hf {
                 const auto twist = l / I;
                 const auto tilt = b * twist;
 
+                // Compute rotation matrix for converting vehicle coordinates
+                // to world coordinates
                 const auto cnphi = cos(-state.phi);
                 const auto stheta = sin(state.theta);
                 const auto snphi = sin(-state.phi);
