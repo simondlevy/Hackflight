@@ -156,7 +156,7 @@ namespace hf {
                         for (uint32_t k=0; k<kDynamicsFreq/kPidFastFreq; ++k) {
 
                             dynamics = UpdateDynamics(dynamics, forces,
-                                    vehicle_params, world_params,
+                                    vehicle_params, world_params, wind_speed,
                                     1 / kDynamicsFreq); // dt
                         }
                     }
@@ -225,11 +225,14 @@ namespace hf {
             static auto ComputeStateDerivative(
                     const VehicleState & state,
                     const Axes & forces,
+                    const WindSpeed & wind_speed,
                     const float g,
                     const float b,
                     const float m,
                     const float l) -> VehicleState
             {
+                (void)wind_speed;
+
                 // Estimate body inertia const I [kg*m^2] and drag factor const
                 // d [T=d*omega^2] from vehicle mass
                 const auto I = m * kInertiaScale;
@@ -253,7 +256,7 @@ namespace hf {
                         state.dx,
                         (cnphi*stheta*cpsi + snphi*spsi) * thrust,
                         state.dy,
-                        (cnphi*stheta*spsi - snphi*cpsi) * thrust,
+                        (cnphi*stheta*spsi - snphi*cpsi) * thrust + 1e-03,
                         state.dz,
                         -g + (cos(state.phi) * cos(state.theta)) * thrust,
                         state.dphi,
@@ -278,9 +281,10 @@ namespace hf {
 
             static auto UpdateDynamics(
                     const Dynamics & dynamics,
-                    const Axes & forces,
+                    const Axes & rawforces,
                     const VehicleParams & vehicle_params,
                     const WorldParams & world_params,
+                    const WindSpeed & wind_speed,
                     const float dt
                     ) -> Dynamics
             {
@@ -298,8 +302,11 @@ namespace hf {
 
                 const auto oldstate = dynamics.state;
 
+                // Scaled forces by air density
+                const auto forces = rawforces * rho;
+
                 const auto airborne = IsAirborne(oldstate, forces, g, b, m,
-                        rho, dynamics.airborne);
+                        dynamics.airborne);
 
                 // Compute state as first temporal integral of first temporal
                 // derivative
@@ -312,8 +319,8 @@ namespace hf {
                 // on vehicle
                 const auto dstate = 
                     airborne ?
-                    ComputeStateDerivative(
-                            dynamics.state, forces * rho, g, b, m, l) :
+                    ComputeStateDerivative(dynamics.state,
+                            forces, wind_speed, g, b, m, l) :
                     VehicleState();
 
                 const auto just_landed =
@@ -339,15 +346,11 @@ namespace hf {
                     const float g,
                     const float b,
                     const float m,
-                    const float rho,
                     const bool airborne) -> bool
             {
-                // Scale forces by air density
-                const auto newforces = forces * rho;
-
                 // Equation 12 line 6 for dz/dt in inertial (earth) frame
                 const auto ddz = -g + (cos(s.phi) * cos(s.theta)) *
-                    b * newforces.thrust / m;
+                    b * forces.thrust / m;
 
                 // We're airborne once net dz/dt exceeds 0; no longer
                 // if vertical velocity is negative and altitude is no longer
@@ -362,7 +365,6 @@ namespace hf {
                 const auto twopi = 2 * M_PI;
                 return psi + (psi > twopi ? -twopi : psi < -twopi ? twopi : 0);
             }
-
 
             static auto KphToMps(const float kph) -> float
             {
