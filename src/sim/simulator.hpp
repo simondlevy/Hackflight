@@ -338,7 +338,7 @@ namespace hf {
                 return Dynamics(
                         newstate,
                         airborne ? dstate : VehicleState(),
-                        just_landed ? false : airborne);
+                        airborne);
             }
 
             static auto constrain_psi(const float psi) -> float
