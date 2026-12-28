@@ -91,7 +91,7 @@ namespace hf {
 
     } Mode;
 
-    class Axes {
+    class Axes4 {
 
         public:
 
@@ -100,15 +100,15 @@ namespace hf {
             float pitch;   // positive nose down
             float yaw;     // positive nose right
 
-            Axes() = default;
+            Axes4() = default;
 
-            Axes
+            Axes4
                 (const float t, const float r, const float p, const float y) 
                 : thrust(t), roll(r), pitch(p), yaw(y) {}
 
-            Axes& operator=(const Axes& other) = default;
+            Axes4& operator=(const Axes4& other) = default;
 
-            Axes operator*(const float s) const
+            Axes4 operator*(const float s) const
             {
                 return {s*thrust, s*roll, s*pitch, s*yaw};
             }

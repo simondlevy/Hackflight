@@ -161,7 +161,7 @@ namespace hf {
                 }
             }
 
-            static void Report(const Axes & axes)
+            static void Report(const Axes4 & axes)
             {
                 static Helper helper_;
 

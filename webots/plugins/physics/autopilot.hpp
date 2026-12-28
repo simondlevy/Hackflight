@@ -83,7 +83,7 @@ class AutopilotHelper {
         }
 
         auto GetPose(const PluginHelper::message_t & message,
-                const hf::Axes & setpoint) -> simsens::Pose
+                const hf::Axes4 & setpoint) -> simsens::Pose
         {
             // Re-run a sim step using the new setpoint
             const auto state = GetState(message, setpoint);
@@ -112,7 +112,7 @@ class AutopilotHelper {
 
         auto GetState(
                 const PluginHelper::message_t & message,
-                const hf::Axes & setpoint) -> hf::VehicleState
+                const hf::Axes4 & setpoint) -> hf::VehicleState
         {
             return helper_->RunSimulator(
                     hf::ApexQuad::Run,

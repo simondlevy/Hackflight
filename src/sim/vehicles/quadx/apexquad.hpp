@@ -40,7 +40,7 @@ namespace hf {
                 0.014  // leg height [m]
             };
 
-            static auto Run(const Axes & setpoint) -> Axes
+            static auto Run(const Axes4 & setpoint) -> Axes4
             {
                 return QuadX::Run(kVehicleParams, setpoint);
             }

@@ -74,7 +74,7 @@ namespace hf {
 
             } WorldParams; 
 
-            typedef Axes (*EffectorFun)(const Axes & setpoint);
+            typedef Axes4 (*EffectorFun)(const Axes4 & setpoint);
 
             Simulator() = default;
 
@@ -114,7 +114,7 @@ namespace hf {
             static auto Step(
                     const Simulator & sim,
                     const Mode mode,
-                    const Axes & cmd_setpoint,
+                    const Axes4 & cmd_setpoint,
                     const EffectorFun effector_fun,
                     const VehicleParams & vehicle_params,
                     const WindSpeed & wind_speed,
@@ -194,7 +194,7 @@ namespace hf {
             static void Report(
                     const Mode mode,
                     const PidController::ControlLevel pid_control_level,
-                    const Axes & setpoint)
+                    const Axes4 & setpoint)
             {
                 std::string mode_names[5] = {
                     "IDLE",
@@ -218,7 +218,7 @@ namespace hf {
 
             static auto UpdateDynamics(
                     const Dynamics & dynamics,
-                    const Axes & rawforces,
+                    const Axes4 & rawforces,
                     const VehicleParams & vehicle_params,
                     const WorldParams & world_params,
                     const WindSpeed & wind_speed,
@@ -270,7 +270,7 @@ namespace hf {
             // state from forces on vehicle
             static auto ComputeStateDerivative(
                     const VehicleState & state,
-                    const Axes & rawforces,
+                    const Axes4 & rawforces,
                     const WindSpeed & wind_speed,
                     const float g,
                     const float rho,
