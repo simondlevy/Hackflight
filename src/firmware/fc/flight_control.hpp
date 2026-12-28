@@ -278,7 +278,7 @@ namespace hf {
                 //return GetFullTelemetryBytes(fc);
             }
 
-            static auto GetPidSetpoint(const FlightController & fc) -> Axes4
+            static auto GetPidSetpoint(const FlightController & fc) -> Vec4
             {
                 return PidController::GetSetpoint(fc.pid_controller_);
             }
@@ -319,7 +319,7 @@ namespace hf {
 
             // For debugging
             static auto GetReceiverSetpoint(
-                    const FlightController & fc) -> Axes4
+                    const FlightController & fc) -> Vec4
             {
                 return MakeReceiverSetpoint(fc);
             }
@@ -385,7 +385,7 @@ namespace hf {
                 return timed_out ? false : true;
             } 
 
-            static auto IsFlipped(const ThreeAxis & rot) -> bool
+            static auto IsFlipped(const Vec3 & rot) -> bool
             {
                 return IsFlippedAngle(rot.x) || IsFlippedAngle(rot.y);
             }
@@ -395,9 +395,9 @@ namespace hf {
                 return fabs(angle) > kTiltAngleFlippedMinDeg;
             }
 
-            static auto MakeReceiverSetpoint(const FlightController & fc) -> Axes4
+            static auto MakeReceiverSetpoint(const FlightController & fc) -> Vec4
             {                
-                return Axes4(
+                return Vec4(
                         GetReceiverThrottle(fc),
                         GetReceiverRoll(fc),
                         GetReceiverPitch(fc),

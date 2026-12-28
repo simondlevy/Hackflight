@@ -90,7 +90,7 @@ namespace hf {
 
             } WorldParams; 
 
-            typedef Axes4 (*EffectorFun)(const Axes4 & setpoint);
+            typedef Vec4 (*EffectorFun)(const Vec4 & setpoint);
 
             Simulator() = default;
 
@@ -101,7 +101,7 @@ namespace hf {
             static auto Step(
                     const Simulator & sim,
                     const Mode mode,
-                    const Axes4 & cmd_setpoint,
+                    const Vec4 & cmd_setpoint,
                     const EffectorFun effector_fun,
                     const VehicleParams & vehicle_params,
                     const WindSpeed & wind_speed,
@@ -181,7 +181,7 @@ namespace hf {
             static void Report(
                     const Mode mode,
                     const PidController::ControlLevel pid_control_level,
-                    const Axes4 & setpoint)
+                    const Vec4 & setpoint)
             {
                 std::string mode_names[5] = {
                     "IDLE",
@@ -205,7 +205,7 @@ namespace hf {
 
             static auto UpdateDynamics(
                     const Dynamics & dynamics,
-                    const Axes4 & rawforces,
+                    const Vec4 & rawforces,
                     const VehicleParams & vehicle_params,
                     const WorldParams & world_params,
                     const WindSpeed & wind_speed,
@@ -244,8 +244,8 @@ namespace hf {
                 const auto newstate = 
                     newairborne ?
                     state + State(dpose, ddpose) * dt :
-                    State(Pose(ThreeAxis(pose.loc.x, pose.loc.y, 0),
-                                ThreeAxis(0, 0, pose.rot.z)), Pose());
+                    State(Pose(Vec3(pose.loc.x, pose.loc.y, 0),
+                                Vec3(0, 0, pose.rot.z)), Pose());
 
                 return Dynamics(newstate, newairborne);
             }
@@ -253,8 +253,8 @@ namespace hf {
             // Equation 12: compute second temporal derivative of pose from
             // forces on vehicle, including wind speed
             static auto ComputePoseSecondDerivative(
-                    const Axes4 & rawforces,
-                    const ThreeAxis & rotation,
+                    const Vec4 & rawforces,
+                    const Vec3 & angles,
                     const WindSpeed & wind_speed,
                     const float g,
                     const float rho,
@@ -262,8 +262,6 @@ namespace hf {
                     const float m,
                     const float l) -> Pose
             {
-                (void)wind_speed;
-
                 // Scale forces by air density
                 const auto forces = rawforces * rho;
 
@@ -278,17 +276,6 @@ namespace hf {
                 const auto twist = l / I;
                 const auto tilt = b * twist;
 
-                // Compute rotation matrix for converting vehicle coordinates
-                // to world coordinates
-                const auto phi = rotation.x;
-                const auto theta = rotation.y;
-                const auto psi = rotation.z;
-                const auto cnphi = cos(-phi);
-                const auto stheta = sin(theta);
-                const auto snphi = sin(-phi);
-                const auto cpsi = cos(psi);
-                const auto spsi = sin(psi);
-
                 // Compute lateral forces from wind speed
                 const auto wsfx = WindSpeedToForce(wind_speed.north, rho);
                 const auto wsfy = WindSpeedToForce(wind_speed.east, rho);
@@ -296,20 +283,33 @@ namespace hf {
                 return Pose(
 
                         // Rotate thrust into world coordinates
-                        (ThreeAxis(
-                                   (cnphi*stheta*cpsi + snphi*spsi),
-                                   (cnphi*stheta*spsi - snphi*cpsi),
-                                   (cos(phi) * cos(theta))) * thrust +
+                        Rotation(angles) * thrust +
 
-                         // Add wind forces and gravity
-                         ThreeAxis(wsfx, wsfy, -g)
-                        ),
+                        // Add wind forces and gravity
+                        Vec3(wsfx, wsfy, -g),
 
-                        ThreeAxis(tilt * forces.roll,
+                        Vec3(tilt * forces.roll,
                             tilt * forces.pitch,
                             -twist * d * forces.yaw));
             }
 
+            static auto Rotation(const Vec3 rot) -> Vec3
+            {
+                const auto phi = rot.x;
+                const auto theta = rot.y;
+                const auto psi = rot.z;
+                const auto cnphi = cos(-phi);
+                const auto stheta = sin(theta);
+                const auto snphi = sin(-phi);
+                const auto cpsi = cos(psi);
+                const auto spsi = sin(psi);
+
+                return {
+                    cnphi*stheta*cpsi + snphi*spsi, 
+                        cnphi*stheta*spsi - snphi*cpsi, 
+                        cos(phi) * cos(theta)
+                };
+            }
 
             static auto WindSpeedToForce(
                     const float ws_kph, const float rho) -> float

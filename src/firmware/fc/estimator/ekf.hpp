@@ -132,9 +132,9 @@ namespace hf {
                     const Core & core,
                     const Quaternion & q,
                     const Rotation & r,
-                    const ThreeAxis & gyro_latest,
-                    const ThreeAxisSubSampler & accel_subsampler,
-                    const ThreeAxisSubSampler & gyro_subsampler,
+                    const Vec3 & gyro_latest,
+                    const Vec3SubSampler & accel_subsampler,
+                    const Vec3SubSampler & gyro_subsampler,
                     const bool did_update_with_flow_deck,
                     const ZRangerFilter & zranger_filter_latest_,
                     const OpticalFlowFilter & optical_flow_filter_latest_,
@@ -159,10 +159,10 @@ namespace hf {
                     const bool isFlying) -> EKF
             {
                 const auto accel_subsampler =
-                    ThreeAxisSubSampler::Finalize(ekf.accel_subsampler_);
+                    Vec3SubSampler::Finalize(ekf.accel_subsampler_);
 
                 const auto gyro_subsampler =
-                    ThreeAxisSubSampler::Finalize(ekf.gyro_subsampler_);
+                    Vec3SubSampler::Finalize(ekf.gyro_subsampler_);
 
                 const auto dt = (msec_curr - ekf.last_prediction_msec_) / 1000.f;
 
@@ -274,10 +274,10 @@ namespace hf {
                 const auto last_process_noise_update_msec_ =
                     dtpositive ? msec_curr : ekf.last_process_noise_update_msec_;
 
-                const auto accel_subsampler = ThreeAxisSubSampler::Accumulate(
+                const auto accel_subsampler = Vec3SubSampler::Accumulate(
                         ekf.accel_subsampler_, imudata.accel_gs);
 
-                const auto gyro_subsampler = ThreeAxisSubSampler::Accumulate(
+                const auto gyro_subsampler = Vec3SubSampler::Accumulate(
                         ekf.gyro_subsampler_, imudata.gyro_dps);
 
                 const auto gyro_latest = imudata.gyro_dps;
@@ -305,7 +305,7 @@ namespace hf {
 
                 // Incorporate the attitude error (Kalman filter state) with
                 // the attitude
-                const auto v = ThreeAxis(ekf.core.x[kStateD0],
+                const auto v = Vec3(ekf.core.x[kStateD0],
                         ekf.core.x[kStateD1], ekf.core.x[kStateD2]);
 
                 // reset the attitude error
@@ -422,8 +422,8 @@ namespace hf {
 
                 // Return psi,dpsi nose-right positive
                 return State(
-                        Pose(ThreeAxis(0 ,0, z), ThreeAxis(phi, theta, -psi)),
-                        Pose(ThreeAxis(dx, dy, dz), ThreeAxis(dphi, dtheta, -dpsi)));
+                        Pose(Vec3(0 ,0, z), Vec3(phi, theta, -psi)),
+                        Pose(Vec3(dx, dy, dz), Vec3(dphi, dtheta, -dpsi)));
                 
             }
 
@@ -439,12 +439,12 @@ namespace hf {
             // updated by the finalization)
             Rotation r_;
 
-            ThreeAxis gyro_latest_;
+            Vec3 gyro_latest_;
 
-            ThreeAxisSubSampler accel_subsampler_ =
-                ThreeAxisSubSampler(kGravity);
-            ThreeAxisSubSampler gyro_subsampler_ =
-                ThreeAxisSubSampler(Num::kDeg2Rad);
+            Vec3SubSampler accel_subsampler_ =
+                Vec3SubSampler(kGravity);
+            Vec3SubSampler gyro_subsampler_ =
+                Vec3SubSampler(Num::kDeg2Rad);
 
             bool did_update_with_flow_deck_;
 
@@ -458,7 +458,7 @@ namespace hf {
 
             static auto makeJacobian(
                     const float dt,
-                    const ThreeAxis & gyro,
+                    const Vec3 & gyro,
                     const Vector x,
                     const Rotation & r) -> Matrix
             {
@@ -537,7 +537,7 @@ namespace hf {
             static auto UpdateWithFlow(
                     const Core & core,
                     const OpticalFlowFilter & offilter,
-                    const ThreeAxis & gyro, const float r22) -> Core
+                    const Vec3 & gyro, const float r22) -> Core
             {
                 const auto newcore = UpdateWithFlowAxis(core, offilter.dt, r22,
                         offilter.dpixelx, offilter.std_dev_x, kStateVx, gyro.y);
@@ -780,7 +780,7 @@ namespace hf {
             }
 
             static auto RotateQuaternion(
-                    const ThreeAxis & v, const Quaternion & q)-> Quaternion
+                    const Vec3 & v, const Quaternion & q)-> Quaternion
             {
                 const auto angle = 
                     sqrtf(v.x*v.x + v.y*v.y + v.z*v.z) + Num::kEpsilon;

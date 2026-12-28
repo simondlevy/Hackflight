@@ -40,12 +40,12 @@ namespace hf {
 
                 public:
 
-                    ThreeAxis gyro_dps;
-                    ThreeAxis accel_gs;
+                    Vec3 gyro_dps;
+                    Vec3 accel_gs;
 
                     Data() = default;
 
-                    Data(const ThreeAxis & gyro_dps, const ThreeAxis & accel_gs) 
+                    Data(const Vec3 & gyro_dps, const Vec3 & accel_gs) 
                         : gyro_dps(gyro_dps), accel_gs(accel_gs) {}
 
                     Data& operator=(const Data& other) = default;
@@ -58,13 +58,13 @@ namespace hf {
             ImuFilter(
                     const Data & output,
                     const bool is_gyro_calibrated,
-                    const ThreeAxis & gyro_sum,
-                    const ThreeAxis & gyro_sum_of_squares,
+                    const Vec3 & gyro_sum,
+                    const Vec3 & gyro_sum_of_squares,
                     const uint16_t  gyro_sample_count,
-                    const ThreeAxis & gyro_bias,
+                    const Vec3 & gyro_bias,
                     const uint32_t gyro_variance_sample_time_msec,
-                    const ThreeAxisLpf & accel_lpf,
-                    const ThreeAxisLpf & gyro_lpf) 
+                    const Vec3Lpf & accel_lpf,
+                    const Vec3Lpf & gyro_lpf) 
                 : 
                     output_(output),
                     is_gyro_calibrated_(is_gyro_calibrated),
@@ -103,7 +103,7 @@ namespace hf {
                     (filter.gyro_sum_of_squares_/kGyroNumberOfSamples) -
                     Square(gyromean);
 
-                const auto gyro_val = ThreeAxis(gyro_x_raw, gyro_y_raw, gyro_z_raw);
+                const auto gyro_val = Vec3(gyro_x_raw, gyro_y_raw, gyro_z_raw);
 
                 const auto gyro_sum = filter.is_gyro_calibrated_ ?
                     filter.gyro_sum_ : filter.gyro_sum_ + gyro_val;
@@ -113,7 +113,7 @@ namespace hf {
                     filter.gyro_sum_of_squares_ + Square(gyro_val);
 
                 const auto accel = Scale(
-                        ThreeAxis(accel_x_raw, accel_y_raw, accel_z_raw),
+                        Vec3(accel_x_raw, accel_y_raw, accel_z_raw),
                         accel_range);
 
                 const auto new_buffer_index = filter.gyro_sample_count_ + 1;
@@ -182,20 +182,20 @@ namespace hf {
             Data output_;
             bool is_gyro_calibrated_;
 
-            ThreeAxis gyro_sum_;
-            ThreeAxis gyro_sum_of_squares_;
+            Vec3 gyro_sum_;
+            Vec3 gyro_sum_of_squares_;
             uint16_t gyro_sample_count_;
-            ThreeAxis gyro_bias_;
+            Vec3 gyro_bias_;
             uint32_t gyro_variance_sample_time_msec_;
-            ThreeAxisLpf accel_lpf_;
-            ThreeAxisLpf gyro_lpf_;
+            Vec3Lpf accel_lpf_;
+            Vec3Lpf gyro_lpf_;
 
-            static auto Square(const ThreeAxis & vec) -> ThreeAxis
+            static auto Square(const Vec3 & vec) -> Vec3
             {
                 return vec * vec;
             }
 
-            static auto Scale(const ThreeAxis & vec, const int16_t s) -> ThreeAxis
+            static auto Scale(const Vec3 & vec, const int16_t s) -> Vec3
             {
                 return vec * 2 * (float)s / 65536;
             }

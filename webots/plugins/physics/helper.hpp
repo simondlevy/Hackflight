@@ -47,7 +47,7 @@ class PluginHelper {
 
             hf::Mode mode;
             hf::PidController::ControlLevel pid_control_level;
-            hf::Axes4 setpoint;
+            hf::Vec4 setpoint;
             hf::Simulator::WindSpeed wind_speed;
 
         } message_t;
@@ -116,7 +116,7 @@ class PluginHelper {
                 const hf::Simulator::VehicleParams & vehicle_params,
                 const hf::Simulator::WindSpeed & wind_speed,
                 const hf::Mode mode,
-                const hf::Axes4 & setpoint,
+                const hf::Vec4 & setpoint,
                 const hf::PidController::ControlLevel pid_control_level =
                 hf::PidController::kControlPosHold) -> hf::Pose
         {
@@ -171,7 +171,7 @@ class PluginHelper {
         void WriteLog(
                 const hf::Pose & pose,
                 const hf::Mode mode,
-                const hf::Axes4 cmd_setpoint,
+                const hf::Vec4 cmd_setpoint,
                 const hf::Simulator::VehicleParams vparams)
         {
             const auto pid_setpoint =

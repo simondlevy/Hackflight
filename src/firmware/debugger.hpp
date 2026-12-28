@@ -160,7 +160,7 @@ namespace hf {
                 }
             }
 
-            static void Report(const Axes4 & axes)
+            static void Report(const Vec4 & axes)
             {
                 static Helper helper_;
 
@@ -219,7 +219,7 @@ namespace hf {
                 }
             }
 
-            static void Report(const ThreeAxis & vec)
+            static void Report(const Vec3 & vec)
             {
                 static Helper helper_;
 

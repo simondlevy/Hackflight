@@ -79,7 +79,7 @@ namespace hf {
                     const float dt,
                     const Mode mode,
                     const State & state,
-                    const Axes4 & setpoint_in,
+                    const Vec4 & setpoint_in,
                     const ControlLevel
                     control_level=kControlPosHold) -> PidController
             {
@@ -219,7 +219,7 @@ namespace hf {
                         setpoint_in.yaw * kYawMaxDps,
                         dpose.rot.z);
 
-                const auto setpoint_out = Axes4(
+                const auto setpoint_out = Vec4(
 
                         control_level > kControlStabilize ?
                         climbrate_pid.output :
@@ -241,7 +241,7 @@ namespace hf {
                         setpoint_out);
             }
 
-            static auto GetSetpoint(const PidController & pc) -> Axes4
+            static auto GetSetpoint(const PidController & pc) -> Vec4
             {
                 return pc.setpoint_;
             }
@@ -258,7 +258,7 @@ namespace hf {
 
         private:
 
-            Axes4 setpoint_;
+            Vec4 setpoint_;
 
             float altitude_target_;
 
@@ -271,7 +271,7 @@ namespace hf {
                     const AxisPid & roll_pid,
                     const AxisPid & pitch_pid,
                     const AxisPid & yaw_pid,
-                    const Axes4 & setpoint)
+                    const Vec4 & setpoint)
                 :
                     setpoint_(setpoint),
                     altitude_target_(altitude_target),

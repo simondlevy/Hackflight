@@ -18,7 +18,7 @@
 
 namespace hf {
 
-    class ThreeAxis {
+    class Vec3 {
 
         public:
 
@@ -26,36 +26,36 @@ namespace hf {
             float y;
             float z;
 
-            ThreeAxis() = default;
+            Vec3() = default;
 
-            ThreeAxis(const float x, const float y, const float z) 
+            Vec3(const float x, const float y, const float z) 
                 : x(x), y(y), z(z) {}
 
-            ThreeAxis& operator=(const ThreeAxis& other) = default;
+            Vec3& operator=(const Vec3& other) = default;
 
-            ThreeAxis operator+(const ThreeAxis& other) const
+            Vec3 operator+(const Vec3& other) const
             {
-                return ThreeAxis(x+other.x, y+other.y, z+other.z);
+                return Vec3(x+other.x, y+other.y, z+other.z);
             }
 
-            ThreeAxis operator-(const ThreeAxis& other) const
+            Vec3 operator-(const Vec3& other) const
             {
-                return ThreeAxis(x-other.x, y-other.y, z-other.z);
+                return Vec3(x-other.x, y-other.y, z-other.z);
             }
 
-            ThreeAxis operator*(const ThreeAxis& other) const
+            Vec3 operator*(const Vec3& other) const
             {
-                return ThreeAxis(x*other.x, y*other.y, z*other.z);
+                return Vec3(x*other.x, y*other.y, z*other.z);
             }
 
-            ThreeAxis operator*(const float v) const
+            Vec3 operator*(const float v) const
             {
-                return ThreeAxis(x*v, y*v, z*v);
+                return Vec3(x*v, y*v, z*v);
             }
 
-            ThreeAxis operator/(const float d) const
+            Vec3 operator/(const float d) const
             {
-                return ThreeAxis(x/d, y/d, z/d);
+                return Vec3(x/d, y/d, z/d);
             }
 
             bool operator<(const float v) const
@@ -68,12 +68,12 @@ namespace hf {
 
         public:
 
-            ThreeAxis loc; // positive forward, rightward, upward
-            ThreeAxis rot; // positive roll right, nose down, nose right
+            Vec3 loc; // positive forward, rightward, upward
+            Vec3 rot; // positive roll right, nose down, nose right
 
             Pose() = default;
 
-            Pose (const ThreeAxis & loc, const ThreeAxis & rot) : loc(loc), rot(rot) {}
+            Pose (const Vec3 & loc, const Vec3 & rot) : loc(loc), rot(rot) {}
 
             Pose& operator=(const Pose& other) = default;
 
@@ -123,7 +123,7 @@ namespace hf {
 
     } Mode;
 
-    class Axes4 {
+    class Vec4 {
 
         public:
 
@@ -132,15 +132,15 @@ namespace hf {
             float pitch;   // positive nose down
             float yaw;     // positive nose right
 
-            Axes4() = default;
+            Vec4() = default;
 
-            Axes4
+            Vec4
                 (const float t, const float r, const float p, const float y) 
                 : thrust(t), roll(r), pitch(p), yaw(y) {}
 
-            Axes4& operator=(const Axes4& other) = default;
+            Vec4& operator=(const Vec4& other) = default;
 
-            Axes4 operator*(const float s) const
+            Vec4 operator*(const float s) const
             {
                 return {s*thrust, s*roll, s*pitch, s*yaw};
             }
