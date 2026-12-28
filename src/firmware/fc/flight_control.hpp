@@ -385,10 +385,9 @@ namespace hf {
                 return timed_out ? false : true;
             } 
 
-            static auto IsFlipped(const Pose & pose) -> bool
+            static auto IsFlipped(const Axes3 & rot) -> bool
             {
-                return IsFlippedAngle(pose.theta) ||
-                    IsFlippedAngle(pose.phi); 
+                return IsFlippedAngle(rot.x) || IsFlippedAngle(rot.y);
             }
 
             static auto IsFlippedAngle(const float angle) -> bool
@@ -468,7 +467,7 @@ namespace hf {
                 return 
 
                     //  Vehicle flipped over: enter panic mode
-                    IsFlipped(fc.state_.pose) && !ignore_flip ? kModePanic :
+                    IsFlipped(fc.state_.pose.rot) && !ignore_flip ? kModePanic :
 
                     // Panic mode: can't recover
                     fc.mode_ == kModePanic ? kModePanic :
@@ -609,16 +608,16 @@ namespace hf {
                     setpoint.pitch,
                     setpoint.yaw,
 
-                    fc.state_.dpose.x,
-                    fc.state_.dpose.y,
-                    fc.state_.pose.z,
-                    fc.state_.dpose.z,
-                    fc.state_.pose.phi,
-                    fc.state_.dpose.phi,
-                    fc.state_.pose.theta,
-                    fc.state_.dpose.theta,
-                    fc.state_.pose.psi,
-                    fc.state_.dpose.psi
+                    fc.state_.dpose.loc.x,
+                    fc.state_.dpose.loc.y,
+                    fc.state_.pose.loc.z,
+                    fc.state_.dpose.loc.z,
+                    fc.state_.pose.rot.x,
+                    fc.state_.dpose.rot.x,
+                    fc.state_.pose.rot.y,
+                    fc.state_.dpose.rot.y,
+                    fc.state_.pose.rot.z,
+                    fc.state_.dpose.rot.z
                 };
 
                 MspSerializer telemetry_serializer;

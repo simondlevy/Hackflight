@@ -180,11 +180,11 @@ namespace hf {
 
                 if (helper_.Ready()) {
 
-                    const auto p = state.pose;
-                    const auto dp = state.dpose;
+                    const auto loc = state.pose.loc;
+                    const auto dloc = state.dpose.loc;
 
                     printf("%5d | dx=%+3.3f dy=%+3.3f z=%6.3f dz=%+5.3f\n",
-                            helper_.count, dp.x, dp.y, p.z, dp.dz);
+                            helper_.count, dloc.x, dloc.y, loc.z, dloc.z);
                 }
             }
 
@@ -194,24 +194,28 @@ namespace hf {
 
                 if (helper_.Ready()) {
 
-                    const auto p = state.pose;
-                    const auto dp = state.dpose;
+                    const auto pose = state.pose;
+                    const auto loc = pose.loc;
+                    const auto rot = pose.rot;
+                    const auto dpose = state.dpose;
+                    const auto dloc = dpose.loc;
+                    const auto drot = dpose.rot;
 
                     if (full) {
                         printf("%5d | "
                                 "dx=%+03.3f dy=%+03.3f z=%6.3f dz=%+5.3f "
                                 "phi=%+03.0f dphi=%+04.0f theta=%+03.0f "
                                 " dtheta=%+04.0f psi=%+04.0f dpsi=%+04.0f\n",
-                                helper_.count, dp.x, dp.y, p.z,
-                                dp.z, p.phi, dp.phi, p.theta,
-                                dp.theta, p.psi, dp.psi);
+                                helper_.count, dloc.x, dloc.y, loc.z,
+                                dloc.z, rot.x, drot.x, rot.y,
+                                drot.y, rot.z, drot.z);
                     }
                     else {
                         printf("%5d | "
                                 "phi=%+03.0f dphi=%+04.0f theta=%+03.0f "
                                 "dtheta=%+04.0f psi=%+04.0f dpsi=%+04.0f\n",
-                                helper_.count, p.phi, dp.phi, p.theta,
-                                dp.theta, p.psi, dp.psi);
+                                helper_.count, rot.x, drot.x, rot.y,
+                                drot.y, rot.z, drot.z);
                     }
                 }
             }

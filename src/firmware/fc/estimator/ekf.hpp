@@ -420,8 +420,8 @@ namespace hf {
 
                 // Return psi,dpsi nose-right positive
                 return State(
-                        Pose(0 ,0, z, phi, theta, -psi),
-                        Pose(dx, dy, dz, dphi, dtheta, -dpsi));
+                        Pose(Axes3(0 ,0, z), Axes3(phi, theta, -psi)),
+                        Pose(Axes3(dx, dy, dz), Axes3(dphi, dtheta, -dpsi)));
                 
             }
 
