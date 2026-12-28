@@ -27,13 +27,13 @@
 
 namespace hf {
 
-   class Quaternion {
+    class Quaternion {
 
         public:
 
             float w, x, y, z;
 
-            Quaternion() : w(1), x(0), y(0), z(0) {}
+            Quaternion()  = default;
 
             Quaternion
                 (const float w, const float x, const float y, const float z)
@@ -50,11 +50,11 @@ namespace hf {
             {
                 return Quaternion(w*s, x*s, y*s, z*s);
             }
-   };
+    };
 
     class EKF { 
 
-       private:
+        private:
 
             // Initial variances, uncertain of position, but know we're
             // stationary and roughly flat
@@ -150,6 +150,8 @@ namespace hf {
 
                 did_predict_ = false;
                 last_prediction_msec_ = 0;
+
+                q_ = {1, 0, 0, 0};
             }
 
             EKF(
@@ -367,7 +369,7 @@ namespace hf {
                             2 * q.x * q.z - 2 * q.w * q.y,
                             2 * q.y * q.z + 2 * q.w * q.x,
                             q.w * q.w - q.x * q.x - q.y * q.y + q.z * q.z) :
-                        
+
                         ekf.r_;
 
                 const auto core = ready ? Core(x, p) : core_with_range_and_flow;
@@ -453,7 +455,7 @@ namespace hf {
                 return State(
                         Pose(Vec3(0 ,0, z), Vec3(phi, theta, -psi)),
                         Pose(Vec3(dx, dy, dz), Vec3(dphi, dtheta, -dpsi)));
-                
+
             }
 
         private:
@@ -834,5 +836,5 @@ namespace hf {
                 return sqrtf(q.w*q.w + q.x*q.x + q.y*q.y + q.z*q.z) +
                     Num::kEpsilon;
             }
-     };
+    };
 }
