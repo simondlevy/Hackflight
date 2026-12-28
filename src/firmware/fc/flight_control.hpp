@@ -387,8 +387,8 @@ namespace hf {
 
             static auto IsFlipped(const VehicleState & state) -> bool
             {
-                return IsFlippedAngle(state.theta) ||
-                    IsFlippedAngle(state.phi); 
+                return IsFlippedAngle(state.pose.theta) ||
+                    IsFlippedAngle(state.pose.phi); 
             }
 
             static auto IsFlippedAngle(const float angle) -> bool
@@ -609,16 +609,16 @@ namespace hf {
                     setpoint.pitch,
                     setpoint.yaw,
 
-                    fc.state_.dx,
-                    fc.state_.dy,
-                    fc.state_.z,
-                    fc.state_.dz,
-                    fc.state_.phi,
-                    fc.state_.dphi,
-                    fc.state_.theta,
-                    fc.state_.dtheta,
-                    fc.state_.psi,
-                    fc.state_.dpsi
+                    fc.state_.dpose.x,
+                    fc.state_.dpose.y,
+                    fc.state_.pose.z,
+                    fc.state_.dpose.z,
+                    fc.state_.pose.phi,
+                    fc.state_.dpose.phi,
+                    fc.state_.pose.theta,
+                    fc.state_.dpose.theta,
+                    fc.state_.pose.psi,
+                    fc.state_.dpose.psi
                 };
 
                 MspSerializer telemetry_serializer;

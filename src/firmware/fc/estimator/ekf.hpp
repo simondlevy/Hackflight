@@ -412,9 +412,11 @@ namespace hf {
 
                 const auto dpsi = ekf.gyro_latest_.z;
 
-                // Return psi/dpsi nose-right positive
+                // Return psi,dpsi nose-right positive
                 return VehicleState(
-                        0, dx, 0, dy, z, dz, phi, dphi, theta, dtheta, -psi, -dpsi);
+                        Pose(0 ,0, z, phi, theta, -psi),
+                        Pose(dx, dy, dz, dphi, dtheta, -dpsi));
+                
             }
 
         private:

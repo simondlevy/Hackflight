@@ -180,9 +180,11 @@ namespace hf {
 
                 if (helper_.Ready()) {
 
+                    const auto p = state.pose;
+                    const auto dp = state.dpose;
+
                     printf("%5d | dx=%+3.3f dy=%+3.3f z=%6.3f dz=%+5.3f\n",
-                            helper_.count, state.dx, state.dy, state.z,
-                            state.dz);
+                            helper_.count, dp.x, dp.y, p.z, dp.dz);
                 }
             }
 
@@ -192,22 +194,24 @@ namespace hf {
 
                 if (helper_.Ready()) {
 
+                    const auto p = state.pose;
+                    const auto dp = state.dpose;
+
                     if (full) {
                         printf("%5d | "
                                 "dx=%+03.3f dy=%+03.3f z=%6.3f dz=%+5.3f "
                                 "phi=%+03.0f dphi=%+04.0f theta=%+03.0f "
                                 " dtheta=%+04.0f psi=%+04.0f dpsi=%+04.0f\n",
-                                helper_.count, state.dx, state.dy, state.z,
-                                state.dz, state.phi, state.dphi, state.theta,
-                                state.dtheta, state.psi, state.dpsi);
+                                helper_.count, dp.x, dp.y, p.z,
+                                dp.z, p.phi, dp.phi, p.theta,
+                                dp.theta, p.psi, dp.psi);
                     }
                     else {
                         printf("%5d | "
                                 "phi=%+03.0f dphi=%+04.0f theta=%+03.0f "
                                 "dtheta=%+04.0f psi=%+04.0f dpsi=%+04.0f\n",
-                                helper_.count, state.phi, state.dphi,
-                                state.theta, state.dtheta, state.psi,
-                                state.dpsi);
+                                helper_.count, p.phi, dp.phi, p.theta,
+                                dp.theta, p.psi, dp.psi);
                     }
                 }
             }
