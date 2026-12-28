@@ -824,11 +824,11 @@ namespace hf {
                 const auto dq = Quaternion(
                         ca, sa*v.x/angle, sa*v.y/angle, sa*v.z/angle);
 
-                return Quaternion(
+                return {
                         dq.w*q.w - dq.x*q.x - dq.y*q.y - dq.z*q.z,
                         dq.x*q.w + dq.w*q.x + dq.z*q.y - dq.y*q.z,
                         dq.y*q.w - dq.z*q.x + dq.w*q.y + dq.x*q.z,
-                        dq.z*q.w + dq.y*q.x - dq.x*q.y + dq.w*q.z);
+                        dq.z*q.w + dq.y*q.x - dq.x*q.y + dq.w*q.z};
             }
 
             static auto L2Norm(const Quaternion& q) -> float
