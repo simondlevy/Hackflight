@@ -44,15 +44,17 @@ namespace hf {
             static constexpr float kProcessNoiseVelocity = 0;
             static constexpr float kProcessNoisePosition = 0;
             static constexpr float kProcessNoiseAttitude = 0;
-            static constexpr float kMeasurementNoiseGyroRollPitch = 0.1f; // radians per second
-            static constexpr float kMeasurementNoiseGyroYaw = 0.1f;       // radians per second
+            static constexpr float kMeasurementNoiseGyroRollPitch = 0.1f; // rad/s
+            static constexpr float kMeasurementNoiseGyroYaw = 0.1f;       // rad/s
 
             static constexpr float kGravity = 9.81;
 
-            //We do get the measurements in 10x the motion pixels (experimentally measured)
+            //We do get the measurements in 10x the motion pixels
+            //(experimentally measured)
             static constexpr float kFlowResolution = 0.1;
 
-            // The bounds on the covariance, these shouldn't be hit, but sometimes are... why?
+            // The bounds on the covariance, these shouldn't be hit, but
+            // sometimes are... why?
             static constexpr float MaxCovariance = 100;
             static constexpr float MinCovariance = 1e-6;
 
@@ -180,9 +182,12 @@ namespace hf {
                 const auto tmpSPY = ekf.core.x[kStateVy];
                 const auto tmpSPZ = ekf.core.x[kStateVz];
 
-                // position updates in the body frame (will be Rotated to inertial frame)
-                const auto dx = ekf.core.x[kStateVx] * dt + (isFlying ? 0 : accel.x * dt2 / 2);
-                const auto dy = ekf.core.x[kStateVy] * dt + (isFlying ? 0 : accel.y * dt2 / 2);
+                // position updates in the body frame (will be Rotated to
+                // inertial frame)
+                const auto dx = ekf.core.x[kStateVx] * dt + (isFlying ? 0 :
+                        accel.x * dt2 / 2);
+                const auto dy = ekf.core.x[kStateVy] * dt + (isFlying ? 0 :
+                        accel.y * dt2 / 2);
 
                 // thrust can only be produced in the body's Z direction
                 const auto dz = ekf.core.x[kStateVz] * dt + accel.z * dt2 / 2; 
@@ -297,9 +302,10 @@ namespace hf {
 
                 const auto ready = ekf.did_update_with_flow_deck_ || ekf.did_predict_;
 
-                // Incorporate the attitude error (Kalman filter state) with the attitude
-                const auto v = ThreeAxis(
-                        ekf.core.x[kStateD0], ekf.core.x[kStateD1], ekf.core.x[kStateD2]);
+                // Incorporate the attitude error (Kalman filter state) with
+                // the attitude
+                const auto v = ThreeAxis(ekf.core.x[kStateD0],
+                        ekf.core.x[kStateD1], ekf.core.x[kStateD2]);
 
                 // reset the attitude error
                 const auto x = Vector{
@@ -421,9 +427,10 @@ namespace hf {
 
         private:
 
-            // The vehicle's attitude as a quaternion (w,x,y,z) We store as a quaternion
-            // to allow easy normalization (in comparison to a rotation matrix),
-            // while also being robust against singularities (in comparison to euler angles)
+            // The vehicle's attitude as a quaternion (w,x,y,z) We store as a
+            // quaternion to allow easy normalization (in comparison to a
+            // rotation matrix), while also being robust against singularities
+            // (in comparison to Euler angles)
             Quaternion q_;
 
             // The vehicle's attitude as a rotation matrix (used by the prediction,
