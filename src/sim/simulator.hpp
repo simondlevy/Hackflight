@@ -234,7 +234,7 @@ namespace hf {
                 // We're airborne once net dz^2/dt exceeds 0; no longer airborne
                 // if vertical velocity is negative and altitude is no longer
                 // positive
-                const auto newairborne =
+                const auto airborne =
                     ddpose.loc.z > 0 ? true :
                     dynamics.airborne  && dpose.loc.z < 0 && pose.loc.z <= 0 ? false :
                     dynamics.airborne;
@@ -242,12 +242,12 @@ namespace hf {
                 // Compute new state : if airborne, integrate derivatives;
                 // otherwise, use a "landed" state (just location and heading)
                 const auto newstate = 
-                    newairborne ?
+                    airborne ?
                     state + State(dpose, ddpose) * dt :
                     State(Pose(Vec3(pose.loc.x, pose.loc.y, 0),
                                 Vec3(0, 0, pose.rot.z)), Pose());
 
-                return Dynamics(newstate, newairborne);
+                return {newstate, airborne};
             }
 
             // Equation 12: compute second temporal derivative of pose from
@@ -275,21 +275,21 @@ namespace hf {
                 const auto twist = l / I;
                 const auto tilt = b * twist;
 
-                // Compute lateral forces from wind speed
-                const auto wsfx = WindSpeedToForce(wind_speed.north, rho);
-                const auto wsfy = WindSpeedToForce(wind_speed.east, rho);
-
-                return Pose(
+                return {
 
                         // Rotate scaled thrust into world coordinates
                         Rotation(angles) * (b * forces.thrust / m) +
 
-                        // Add wind forces and gravity
-                        Vec3(wsfx, wsfy, -g),
+                        // Add wind forces and subtract gravity
+                        Vec3(
+                            WindSpeedToForce(wind_speed.north, rho),
+                            WindSpeedToForce(wind_speed.east, rho),
+                            -g),
 
                         Vec3(tilt * forces.roll,
                             tilt * forces.pitch,
-                            -twist * d * forces.yaw));
+                            -twist * d * forces.yaw)
+                };
             }
 
             static auto Rotation(const Vec3 rot) -> Vec3
