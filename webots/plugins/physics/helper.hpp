@@ -59,7 +59,7 @@ class PluginHelper {
         PluginHelper(const float x, const float y, const float z,
                 const float phi, const float theta, const float psi)
         {
-            simulator_ = hf::Simulator( x, y, z, phi, theta, psi);
+            simulator_ = hf::Simulator(x, y, z, phi, theta, psi);
 
             robot_body = InitBody(kRobotName);
 
@@ -137,21 +137,23 @@ class PluginHelper {
                 const hf::Simulator::VehicleParams vparams,
                 const hf::VehicleState & state)
         {
+            const auto pose = state.pose;
+
             // Add leg height to altitude to avoid sinking below floor
-            const auto z = std::max(0.f, state.z) + vparams.leg_height;
+            const auto z = std::max(0.f, pose.z) + vparams.leg_height;
 
             // Negate Y to make leftward positive
-            dBodySetPosition(robot_body, state.x, -state.y, z);
+            dBodySetPosition(robot_body, pose.x, -pose.y, z);
 
             // Turn Euler angles into quaternion, negating psi for nose-left
             // positive
 
-            const auto cr = (float)cos(state.phi / 2);
-            const auto sr = (float)sin(state.phi / 2);
-            const auto cp = (float)cos(state.theta / 2);
-            const auto sp = (float)sin(state.theta / 2);
-            const auto cy = (float)cos(-state.psi / 2);
-            const auto sy = (float)sin(-state.psi / 2);
+            const auto cr = (float)cos(pose.phi / 2);
+            const auto sr = (float)sin(pose.phi / 2);
+            const auto cp = (float)cos(pose.theta / 2);
+            const auto sp = (float)sin(pose.theta / 2);
+            const auto cy = (float)cos(-pose.psi / 2);
+            const auto sy = (float)sin(-pose.psi / 2);
 
             const dQuaternion q = {
                 cr * cp * cy + sr * sp * sy,
@@ -172,6 +174,8 @@ class PluginHelper {
             const auto pid_setpoint =
                 hf::Simulator::GetPidSetpoint(simulator_);
 
+            const auto pose = state.pose;
+
             std::fprintf(logfile_,
                     "%f,%d,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f\n",
                     GetCurrentTime(), mode,
@@ -179,8 +183,8 @@ class PluginHelper {
                     cmd_setpoint.pitch, cmd_setpoint.yaw,
                     pid_setpoint.thrust, pid_setpoint.roll,
                     pid_setpoint.pitch, pid_setpoint.yaw,
-                    state.x, state.y, state.z+vparams.leg_height,
-                    state.phi, state.theta, state.psi);
+                    pose.x, pose.y, pose.z+vparams.leg_height,
+                    pose.phi, pose.theta, pose.psi);
 
             fflush(logfile_);
 

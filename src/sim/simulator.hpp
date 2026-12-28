@@ -80,7 +80,8 @@ namespace hf {
 
             Simulator(const float x, const float y, const float z,
                     const float phi, const float theta, const float psi)
-                : dynamics_(x, y, z, phi, theta, psi),
+                : dynamics_(VehicleState(Pose(x, y, z, phi, theta, psi), Pose()),
+                        VehicleState(), false),
                 pid_controller_(PidController()) {}
 
         private:
@@ -92,7 +93,6 @@ namespace hf {
                 public:
 
                     VehicleState state;
-
                     VehicleState dstate;
 
                     // Flag for whether we're airborne and can update dynamics
@@ -100,16 +100,13 @@ namespace hf {
 
                     Dynamics() = default;
 
-                    Dynamics(const float x, const float y, const float z,
-                             const float phi, const float theta, const float psi)
-                        : state(x, y, z, phi, theta, psi),
-                        dstate({}),
-                        airborne(false) {}
+                    Dynamics(const Dynamics & other) = default;
 
-                    Dynamics(const VehicleState & state,
-                            const VehicleState & dstate, const bool airborne)
+                    Dynamics(
+                            const VehicleState & state,
+                            const VehicleState & dstate,
+                            const bool airborne)
                         : state(state), dstate(dstate), airborne(airborne) {}
-
             };
 
         public:
@@ -219,6 +216,56 @@ namespace hf {
                         setpoint.thrust);
             }
 
+            static auto UpdateDynamics(
+                    const Dynamics & dynamics,
+                    const Axes & rawforces,
+                    const VehicleParams & vehicle_params,
+                    const WorldParams & world_params,
+                    const WindSpeed & wind_speed,
+                    const float dt
+                    ) -> Dynamics
+            {
+                // Useful abbreviations
+                const auto state = dynamics.state;
+                const auto pose = state.pose;
+                const auto g = world_params.g;
+                const auto rho = world_params.rho;
+                const auto m = vehicle_params.m;
+                const auto l = vehicle_params.l;
+
+                // Solve for B (propeller thrust coefficient) using known
+                // vehicle constants and assumption that vehicle hovers
+                // at 50% throttle
+                const auto b = m * g / (vehicle_params.n * rho *
+                        GetMotorThrust(vehicle_params, 0.5));
+
+                // Compute first temporal derivative of state
+                const auto dstate = ComputeStateDerivative(state, rawforces,
+                        wind_speed, g, rho, b, m, l);
+
+                // We're airborne once net dz^2/dt exceeds 0; no longer airborne
+                // if vertical velocity is negative and altitude is no longer
+                // positive
+                const auto airborne =
+                    dstate.dpose.z > 0 ? true :
+                    dynamics.airborne  && dstate.dpose.z < 0 && pose.z <= 0 ? false :
+                    dynamics.airborne;
+
+                // Compute new state: if airborne, use intergral of state
+                // derivative; otherwise, use a "landed" state (just location
+                // and heading)
+                const auto newstate = 
+                    airborne ?
+                    state + dynamics.dstate * dt  :
+                    VehicleState(Pose(pose.x, pose.y, 0, 0, 0, pose.psi), Pose());
+
+                // Compute new state.derivative: if airborne, use derivative
+                // computed abover; otherwise, reset the the derivative
+                const auto newdstate = airborne ? dstate : VehicleState();
+
+                return Dynamics(newstate, newdstate, airborne);
+            }
+
             // Equation 12: compute new temporaral first derivative of
             // state from forces on vehicle
             static auto ComputeStateDerivative(
@@ -249,11 +296,12 @@ namespace hf {
 
                 // Compute rotation matrix for converting vehicle coordinates
                 // to world coordinates
-                const auto cnphi = cos(-state.phi);
-                const auto stheta = sin(state.theta);
-                const auto snphi = sin(-state.phi);
-                const auto cpsi = cos(state.psi);
-                const auto spsi = sin(state.psi);
+                const auto pose = state.pose;
+                const auto cnphi = cos(-pose.phi);
+                const auto stheta = sin(pose.theta);
+                const auto snphi = sin(-pose.phi);
+                const auto cpsi = cos(pose.psi);
+                const auto spsi = sin(pose.psi);
 
                 // Compute lateral forces from wind speed
                 const auto wsfx = WindSpeedToForce(wind_speed.north, rho);
@@ -262,68 +310,17 @@ namespace hf {
                 printf("wsfy=%+3.3e\n", wsfy);
 
                 return VehicleState(
-                        state.dx,
+                        state.dpose, 
+                        {
                         (cnphi*stheta*cpsi + snphi*spsi) * thrust + wsfx,
-                        state.dy,
                         (cnphi*stheta*spsi - snphi*cpsi) * thrust + wsfy,
-                        state.dz,
-                        -g + (cos(state.phi) * cos(state.theta)) * thrust,
-                        state.dphi,
+                        -g + (cos(pose.phi) * cos(pose.theta)) * thrust,
                         tilt * forces.roll,
-                        state.dtheta,
                         tilt * forces.pitch,
-                        state.dpsi,
-                        -twist * d * forces.yaw);
+                        -twist * d * forces.yaw
+                        });
             }
 
-            static auto UpdateDynamics(
-                    const Dynamics & dynamics,
-                    const Axes & rawforces,
-                    const VehicleParams & vehicle_params,
-                    const WorldParams & world_params,
-                    const WindSpeed & wind_speed,
-                    const float dt
-                    ) -> Dynamics
-            {
-                // Useful abbreviations
-                const auto g = world_params.g;
-                const auto rho = world_params.rho;
-                const auto m = vehicle_params.m;
-                const auto l = vehicle_params.l;
-                const auto state = dynamics.state;
-
-                // Solve for B (propeller thrust coefficient) using known
-                // vehicle constants and assumption that vehicle hovers
-                // at 50% throttle
-                const auto b = m * g / (vehicle_params.n * rho *
-                        GetMotorThrust(vehicle_params, 0.5));
-
-                // Compute first temporal derivative of state
-                const auto dstate = ComputeStateDerivative(state, rawforces,
-                        wind_speed, g, rho, b, m, l);
-
-                // We're airborne once net dz^2/dt exceeds 0; no longer airborne
-                // if vertical velocity is negative and altitude is no longer
-                // positive
-                const auto airborne =
-                    dstate.dz > 0 ? true :
-                    dynamics.airborne  && state.dz < 0 && state.z <= 0 ? false :
-                    dynamics.airborne;
-
-                // Compute new state: if airborne, use intergral of state
-                // derivative; otherwise, use a "landed" state (just location
-                // and heading)
-                const auto newstate = 
-                    airborne ?
-                    state + dynamics.dstate * dt  :
-                    VehicleState::Landed(state.x, state.y, state.psi);
-
-                // Compute new state derivative: if airborne, use derivative
-                // computed abover; otherwise, reset the the derivative
-                const auto newdstate = airborne ? dstate : VehicleState();
-
-                return Dynamics(newstate, newdstate, airborne);
-            }
 
             static auto WindSpeedToForce(
                     const float ws_kph, const float rho) -> float
@@ -334,16 +331,17 @@ namespace hf {
                     (ws_mps < 0 ? -1 : +1);
             }
 
-            static auto RadiansToDegrees(VehicleState state) -> VehicleState
+            static auto RadiansToDegrees(const VehicleState & state) -> VehicleState
             {
-                return VehicleState(state.x, state.dx, state.y, state.dy,
-                        state.z, state.dz,
-                        Num::kRad2Deg * state.phi,
-                        Num::kRad2Deg * state.dphi,
-                        Num::kRad2Deg * state.theta,
-                        Num::kRad2Deg * state.dtheta,
-                        Num::kRad2Deg * state.psi,
-                        Num::kRad2Deg * state.dpsi);
+                return {RadiansToDegrees(state.pose),RadiansToDegrees(state.dpose)};
+            }
+
+            static auto RadiansToDegrees(const Pose & pose) -> Pose
+            {
+                return {pose.x, pose.y, pose.z,
+                        Num::kRad2Deg * pose.phi,
+                        Num::kRad2Deg * pose.theta,
+                        Num::kRad2Deg * pose.psi};
             }
 
             static auto constrain_psi(const float psi) -> float

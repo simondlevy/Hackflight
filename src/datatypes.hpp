@@ -21,61 +21,65 @@
 
 namespace hf {
 
-    class VehicleState {
+    class Pose {
 
         public:
 
             float x;       // positive forward
-            float dx;      // positive forward
             float y;       // positive rightward
-            float dy;      // positive rightward
             float z;       // positive upward
             float dz;      // positive upward
             float phi;     // positive roll right
-            float dphi;    // positive roll right
             float theta;   // positive nose down
-            float dtheta;  // positive nose down
             float psi;     // positive nose right
-            float dpsi;    // positive nose right
+
+            Pose() = default;
+
+            Pose (const float x, const float y, const float z,
+                  const float phi, const float theta, const float psi) :
+                x(x), y(y), z(z), phi(phi), theta(theta), psi(psi) {}
+
+            Pose& operator=(const Pose& other) = default;
+
+            Pose operator*(const float scalar) const
+            {
+                return {scalar*x, scalar*y, scalar*z,
+                        scalar*phi, scalar*theta, scalar*psi};
+            }
+
+            Pose operator+(const Pose & other) const
+            {
+                return {x+other.x, y+other.y, z+other.z, phi+other.phi, 
+                        theta+other.theta, psi+other.psi};
+            }
+
+    }; // class Pose
+
+
+    class VehicleState {
+
+        public:
+
+            Pose pose;
+            Pose dpose;
 
             VehicleState() = default;
 
-            VehicleState (const float x, const float dx, const float y, const
-                    float dy, const float z, const float dz, const float phi,
-                    const float dphi, const float theta, const float dtheta,
-                    const float psi, const float dpsi) :
-                x(x), dx(dx), y(y), dy(dy), z(z), dz(dz), phi(phi), dphi(dphi),
-                theta(theta), dtheta(dtheta), psi(psi), dpsi(dpsi) {}
+            VehicleState(const VehicleState & other) = default;
 
-            // For initializing pose
-            VehicleState(const float x, const float y, const float z, const
-                    float phi, const float theta, const float psi)
-                : x(x), dx(0), y(y), dy(0), z(z), dz(0), phi(phi), dphi(0),
-                theta(theta), dtheta(0), psi(psi), dpsi(0) {}
-
-            VehicleState& operator=(const VehicleState& other) = default;
-
-            VehicleState operator*(const float scalar) const
-            {
-                return {scalar*x, scalar*dx, scalar*y, scalar*dy, scalar*z,
-                    scalar*dz, scalar*phi, scalar*dphi, scalar*theta,
-                    scalar*dtheta, scalar*psi, scalar*dpsi};
-            }
+            VehicleState(Pose pose, Pose dpose) : pose(pose), dpose(dpose) {}
 
             VehicleState operator+(const VehicleState & other) const
             {
-                return {x+other.x, dx+other.dx, y+other.y, dy+other.dy,
-                    z+other.z, dz+other.dz, phi+other.phi, dphi+other.dphi,
-                    theta+other.theta, dtheta+other.dtheta, psi+other.psi,
-                    dpsi+other.dpsi};
+                return {pose+other.pose, dpose+other.dpose};
             }
 
-            static auto Landed(const float x, const float y,
-                    const float psi) -> VehicleState
+            VehicleState operator*(const float scalar) const
             {
-                return {x, 0, y, 0, 0, 0, 0, 0, 0, 0, psi, 0};
+                return VehicleState(pose*scalar, dpose*scalar);
             }
-    };
+
+};
 
     typedef enum {
 
