@@ -294,12 +294,15 @@ namespace hf {
                 const auto wsfy = WindSpeedToForce(wind_speed.east, rho);
 
                 return Pose(
-                        Axes3((cnphi*stheta*cpsi + snphi*spsi) * thrust + wsfx,
-                        (cnphi*stheta*spsi - snphi*cpsi) * thrust + wsfy,
-                        -g + (cos(phi) * cos(theta)) * thrust),
+
+                        Axes3(
+                            (cnphi*stheta*cpsi + snphi*spsi) * thrust + wsfx,
+                            (cnphi*stheta*spsi - snphi*cpsi) * thrust + wsfy,
+                            -g + (cos(phi) * cos(theta)) * thrust),
+
                         Axes3(tilt * forces.roll,
-                        tilt * forces.pitch,
-                        -twist * d * forces.yaw));
+                            tilt * forces.pitch,
+                            -twist * d * forces.yaw));
             }
 
 

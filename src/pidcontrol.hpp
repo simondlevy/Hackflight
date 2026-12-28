@@ -138,6 +138,7 @@ namespace hf {
                 const auto dxw = dpose.loc.x;
                 const auto dyw = dpose.loc.y;
                 const auto psi = Num::kDeg2Rad * pose.rot.z;
+
                 const auto cospsi = cos(psi);
                 const auto sinpsi = sin(psi);
                 const auto dxb =  dxw * cospsi + dyw * sinpsi;

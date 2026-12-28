@@ -214,12 +214,13 @@ namespace hf {
                 x[kStateD1] = ekf.core.x[kStateD1];
                 x[kStateD2] = ekf.core.x[kStateD2];
 
-                // Attitude update (Rotate by gyroscope): we do this in quaternions
-                // this is the gyroscope angular velocity integrated over the sample period
+                // Attitude update (Rotate by gyroscope): we do this in
+                // quaternions this is the gyroscope angular velocity
+                // integrated over the sample period
                 const auto dtw = gyro * dt;
 
                 // compute the quaternion values in [w,x,y,z] order
-                auto tmpq = Rotate(dtw, ekf.q_);
+                auto tmpq = RotateQuaternion(dtw, ekf.q_);
 
                 const auto keep = 1.0f - kRollPitchZeroReversion;
 
@@ -320,7 +321,7 @@ namespace hf {
                 const auto q = ready &&
                     (IsBigEnough(v.x) || IsBigEnough(v.y) || IsBigEnough(v.z)) &&
                     IsSmallEnough(v.x) && IsSmallEnough(v.y) && IsSmallEnough(v.z) ?
-                    ekf.q_ / Quaternion::L2Norm(Rotate(v, ekf.q_)) : ekf.q_;
+                    ekf.q_ / Quaternion::L2Norm(RotateQuaternion(v, ekf.q_)) : ekf.q_;
 
                 // Convert the new attitude to a rotation matrix, such that we can
                 // Rotate body-frame velocity and accel
@@ -439,8 +440,10 @@ namespace hf {
 
             ThreeAxis gyro_latest_;
 
-            ThreeAxisSubSampler accel_subsampler_ = ThreeAxisSubSampler(kGravity);
-            ThreeAxisSubSampler gyro_subsampler_ = ThreeAxisSubSampler(Num::kDeg2Rad);
+            ThreeAxisSubSampler accel_subsampler_ =
+                ThreeAxisSubSampler(kGravity);
+            ThreeAxisSubSampler gyro_subsampler_ =
+                ThreeAxisSubSampler(Num::kDeg2Rad);
 
             bool did_update_with_flow_deck_;
 
@@ -576,8 +579,8 @@ namespace hf {
 
                 //float thetapix = Num::kDeg2Rad * 4.0f;
                 // [rad]    (same in x and y)
-                // 2*sin(42/2); 42degree is the agnle of aperture, here we computed the
-                // corresponding ground length
+                // 2*sin(42/2); 42degree is the agnle of aperture, here we
+                // computed the corresponding ground length
                 const float thetapix = 0.71674f;
 
                 // Saturate elevation in prediction and correction to avoid
@@ -646,7 +649,8 @@ namespace hf {
                     x[i] = core.x[i] + g[i] * error; 
                 }
 
-                // Add the measurement variance and ensure boundedness and symmetry
+                // Add the measurement variance and ensure boundedness and
+                // symmetry
                 for (int i=0; i<kStateDim; i++) {
 
                     for (int j=i; j<kStateDim; j++) {
@@ -774,7 +778,7 @@ namespace hf {
                 return y;
             }
 
-            static auto Rotate(
+            static auto RotateQuaternion(
                     const ThreeAxis & v, const Quaternion & q)-> Quaternion
             {
                 const auto angle = ThreeAxis::L2Norm(v);
