@@ -18,7 +18,6 @@
 
 #include <array>
 
-#include <firmware/fc/estimator/quaternion.hpp>
 #include <firmware/fc/estimator/rotation.hpp>
 #include <firmware/fc/estimator/three_axis_subsampler.hpp>
 #include <firmware/fc/imu/filter.hpp>
@@ -119,6 +118,8 @@ namespace hf {
                     kStdevInitialAttitudeYaw
                 };
 
+                q_ = {1, 0, 0, 0};
+
                 core.p = AddCovarianceNoise(Matrix(), pinit);
 
                 did_update_with_flow_deck_ = false;
@@ -130,7 +131,7 @@ namespace hf {
 
             EKF(
                     const Core & core,
-                    const Quaternion & q,
+                    const Vec4 & q,
                     const Rotation & r,
                     const Vec3 & gyro_latest,
                     const Vec3SubSampler & accel_subsampler,
@@ -151,7 +152,8 @@ namespace hf {
                     did_update_with_flow_deck_(did_update_with_flow_deck),
                     zranger_filter_latest_(zranger_filter_latest_),
                     optical_flow_filter_latest_(optical_flow_filter_latest_),
-                    last_process_noise_update_msec_(last_process_noise_update_msec_),
+                    last_process_noise_update_msec_(
+                            last_process_noise_update_msec_),
                     did_predict_(did_predict),
                     last_prediction_msec_(last_prediction_msec) {}
 
@@ -198,17 +200,17 @@ namespace hf {
                 // body-velocity update: accelerometers - gyros cross velocity
                 // - gravity in body frame
                 auto x = Vector();
-                x[kStateZ] = ekf.core.x[kStateZ] + ekf.r_.zx * dx + ekf.r_.zy * dy +
-                    ekf.r_.zz * dz - kGravity * dt2 / 2;
+                x[kStateZ] = ekf.core.x[kStateZ] + ekf.r_.zx * dx + ekf.r_.zy *
+                    dy + ekf.r_.zz * dz - kGravity * dt2 / 2;
 
-                x[kStateVx] = ekf.core.x[kStateVx] + dt * (accelx + gyro.z * tmpSPY -
-                        gyro.y * tmpSPZ - kGravity * ekf.r_.zx);
+                x[kStateVx] = ekf.core.x[kStateVx] + dt * (accelx + gyro.z *
+                        tmpSPY - gyro.y * tmpSPZ - kGravity * ekf.r_.zx);
 
-                x[kStateVy] = ekf.core.x[kStateVy] + dt * (accely - gyro.z * tmpSPX +
-                        gyro.x * tmpSPZ - kGravity * ekf.r_.zy);
+                x[kStateVy] = ekf.core.x[kStateVy] + dt * (accely - gyro.z *
+                        tmpSPX + gyro.x * tmpSPZ - kGravity * ekf.r_.zy);
 
-                x[kStateVz] = ekf.core.x[kStateVz] + dt * (accel.z + gyro.y * tmpSPX -
-                        gyro.x * tmpSPY - kGravity * ekf.r_.zz);
+                x[kStateVz] = ekf.core.x[kStateVz] + dt * (accel.z + gyro.y *
+                        tmpSPX - gyro.x * tmpSPY - kGravity * ekf.r_.zz);
 
                 x[kStateD0] = ekf.core.x[kStateD0];
                 x[kStateD1] = ekf.core.x[kStateD1];
@@ -225,7 +227,7 @@ namespace hf {
                 const auto keep = 1.0f - kRollPitchZeroReversion;
 
                 const auto newtmpq = isFlying ? tmpq : 
-                    Quaternion(
+                    Vec4(
                             tmpq.w = keep * tmpq.w + kRollPitchZeroReversion,
                             tmpq.x = keep * tmpq.x, 
                             tmpq.y = keep * tmpq.y, 
@@ -256,7 +258,8 @@ namespace hf {
                     const uint32_t msec_curr) -> EKF
             {
                 const auto dt =
-                    (msec_curr - ekf.last_process_noise_update_msec_) / 1000.0f;
+                    (msec_curr - ekf.last_process_noise_update_msec_) /
+                    1000.0f;
 
                 const auto dtpositive = dt > 0;
 
@@ -288,20 +291,23 @@ namespace hf {
 
                 const auto coreWithNoise = dtpositive ?
                     Core(ekf.core.x, 
-                            EnforceSymmetry(AddCovarianceNoise(ekf.core.p, noise))) :
-                    ekf.core;
+                            EnforceSymmetry(AddCovarianceNoise(ekf.core.p,
+                                    noise))) : ekf.core;
 
-                const auto coreWithRange = rangeok && ekf.did_update_with_flow_deck_ ?
-                    UpdateWithRange(
+                const auto coreWithRange = rangeok &&
+                    ekf.did_update_with_flow_deck_ ?  UpdateWithRange(
                             coreWithNoise, ekf.zranger_filter_latest_, rzz) :
                     coreWithNoise;
 
-                const auto core_with_range_and_flow = ekf.did_update_with_flow_deck_ ?  
-                    UpdateWithFlow(coreWithRange, ekf.optical_flow_filter_latest_,
+                const auto core_with_range_and_flow =
+                    ekf.did_update_with_flow_deck_ ?
+                    UpdateWithFlow(coreWithRange,
+                            ekf.optical_flow_filter_latest_,
                             gyro_latest, rzz):
                     coreWithRange;
 
-                const auto ready = ekf.did_update_with_flow_deck_ || ekf.did_predict_;
+                const auto ready = ekf.did_update_with_flow_deck_ ||
+                    ekf.did_predict_;
 
                 // Incorporate the attitude error (Kalman filter state) with
                 // the attitude
@@ -319,9 +325,10 @@ namespace hf {
                 const auto p = EnforceSymmetry(core_with_range_and_flow.p);
 
                 const auto q = ready &&
-                    (IsBigEnough(v.x) || IsBigEnough(v.y) || IsBigEnough(v.z)) &&
-                    IsSmallEnough(v.x) && IsSmallEnough(v.y) && IsSmallEnough(v.z) ?
-                    ekf.q_ / L2Norm(RotateQuaternion(v, ekf.q_)) : ekf.q_;
+                    (IsBigEnough(v.x) || IsBigEnough(v.y) || IsBigEnough(v.z))
+                    && IsSmallEnough(v.x) && IsSmallEnough(v.y) &&
+                    IsSmallEnough(v.z) ?  ekf.q_ / L2Norm(RotateQuaternion(v,
+                                ekf.q_)) : ekf.q_;
 
                 // Convert the new attitude to a rotation matrix, such that we can
                 // Rotate body-frame velocity and accel
@@ -432,10 +439,10 @@ namespace hf {
             // quaternion to allow easy normalization (in comparison to a
             // rotation matrix), while also being robust against singularities
             // (in comparison to Euler angles)
-            Quaternion q_;
+            Vec4 q_;
 
-            // The vehicle's attitude as a rotation matrix (used by the prediction,
-            // updated by the finalization)
+            // The vehicle's attitude as a rotation matrix (used by the
+            // prediction, updated by the finalization)
             Rotation r_;
 
             Vec3 gyro_latest_;
@@ -539,10 +546,12 @@ namespace hf {
                     const Vec3 & gyro, const float r22) -> Core
             {
                 const auto newcore = UpdateWithFlowAxis(core, offilter.dt, r22,
-                        offilter.dpixelx, offilter.std_dev_x, kStateVx, gyro.y);
+                        offilter.dpixelx, offilter.std_dev_x, kStateVx,
+                        gyro.y);
 
                 return UpdateWithFlowAxis(newcore, offilter.dt, r22,
-                        offilter.dpixely, offilter.std_dev_y, kStateVy, gyro.x);
+                        offilter.dpixely, offilter.std_dev_y, kStateVy,
+                        gyro.x);
             }
 
             static auto UpdateWithRange(
@@ -755,7 +764,8 @@ namespace hf {
                     for (int j=0; j<kStateDim; ++j) {
                         c[i*kStateDim+j] = 0;
                         for (int k=0; k<kStateDim; ++k) {
-                            c[i*kStateDim+j] += a[i*kStateDim+k] * b[k*kStateDim+j];
+                            c[i*kStateDim+j] += a[i*kStateDim+k] *
+                                b[k*kStateDim+j];
                         }
                     }
                 }
@@ -779,24 +789,24 @@ namespace hf {
             }
 
             static auto RotateQuaternion(
-                    const Vec3 & v, const Quaternion & q)-> Quaternion
+                    const Vec3 & v, const Vec4 & q)-> Vec4
             {
                 const auto angle = 
                     sqrtf(v.x*v.x + v.y*v.y + v.z*v.z) + Num::kEpsilon;
 
                 const auto ca = cos(angle / 2);
                 const auto sa = sin(angle / 2);
-                const auto dq = Quaternion(
+                const auto dq = Vec4(
                         ca, sa*v.x/angle, sa*v.y/angle, sa*v.z/angle);
 
-                return Quaternion(
+                return Vec4(
                         dq.w*q.w - dq.x*q.x - dq.y*q.y - dq.z*q.z,
                         dq.x*q.w + dq.w*q.x + dq.z*q.y - dq.y*q.z,
                         dq.y*q.w - dq.z*q.x + dq.w*q.y + dq.x*q.z,
                         dq.z*q.w + dq.y*q.x - dq.x*q.y + dq.w*q.z);
             }
 
-            static auto L2Norm(const Quaternion& q) -> float
+            static auto L2Norm(const Vec4& q) -> float
             {
                 return sqrtf(q.w*q.w + q.x*q.x + q.y*q.y + q.z*q.z) +
                     Num::kEpsilon;
