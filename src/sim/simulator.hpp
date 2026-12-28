@@ -78,13 +78,6 @@ namespace hf {
 
             typedef struct {
 
-                float north;
-                float east;
-
-            } WindSpeed; 
-
-            typedef struct {
-
                 float g;   // gravitational constant [m/s/s]
                 float rho; // air density [kg/m^3]
 
@@ -104,7 +97,7 @@ namespace hf {
                     const Vec4 & cmd_setpoint,
                     const EffectorFun effector_fun,
                     const VehicleParams & vehicle_params,
-                    const WindSpeed & wind_speed,
+                    const Vec2& wind_speed,
                     const PidController::ControlLevel pid_control_level,
                     const WorldParams world_params = { 9.807, 1.225 },
                     const float framerate=32) -> Simulator 
@@ -208,7 +201,7 @@ namespace hf {
                     const Vec4 & rawforces,
                     const VehicleParams & vehicle_params,
                     const WorldParams & world_params,
-                    const WindSpeed & wind_speed,
+                    const Vec2& wind_speed,
                     const float dt
                     ) -> Dynamics
             {
@@ -252,44 +245,38 @@ namespace hf {
 
             // Equation 12: compute second temporal derivative of pose from
             // forces on vehicle, including wind speed
-            static auto ComputePoseSecondDerivative(
-                    const Vec4 & rawforces,
-                    const Vec3 & angles,
-                    const WindSpeed & wind_speed,
-                    const float g,
-                    const float rho,
-                    const float b,
-                    const float m,
-                    const float l) -> Pose
+            static auto ComputePoseSecondDerivative(const Vec4 & rawforces,
+                    const Vec3 & angles, const Vec2& wind_speed,
+                    const float g, const float rho, const float b,
+                    const float m, const float l) -> Pose
             {
-                // Scale forces by air density
+                // Forces scaled by air density
                 const auto forces = rawforces * rho;
 
-                // Estimate body inertia const I [kg*m^2] and drag factor const
-                // d [T=d*omega^2] from vehicle mass
+                // Body inertia const I [kg*m^2] and drag factor const
+                // d [T=d*omega^2] estimated from vehicle mass
                 const auto I = m * kInertiaScale;
                 const auto d = m * kDragScaleYaw;
 
-                // Use these constants to compute angular acceleration factors
-                // for our vehicle
-                const auto twist = l / I;
-                const auto tilt = b * twist;
-
-                return {
+                // Second derivative of location
+                const auto ddloc = Vec3(
 
                         // Rotate scaled thrust into world coordinates
                         Rotation(angles) * (b * forces.thrust / m) +
 
                         // Add wind forces and subtract gravity
                         Vec3(
-                            WindSpeedToForce(wind_speed.north, rho),
-                            WindSpeedToForce(wind_speed.east, rho),
-                            -g),
+                            WindSpeedToForce(wind_speed.x, rho),
+                            WindSpeedToForce(wind_speed.y, rho),
+                            -g));
 
-                        Vec3(tilt * forces.roll,
-                            tilt * forces.pitch,
-                            -twist * d * forces.yaw)
-                };
+                // Second derivative of rotation
+                const auto ddrot = Vec3(
+                        b * l / I * forces.roll,
+                        b * l / I * forces.pitch,
+                        -l / I * d * forces.yaw);
+
+                return {ddloc, ddrot};
             }
 
             static auto Rotation(const Vec3 rot) -> Vec3
