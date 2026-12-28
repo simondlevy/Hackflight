@@ -28,6 +28,14 @@ namespace hf {
             Vec2() = default;
 
             Vec2(const float x, const float y) : x(x), y(y) {}
+
+            Vec2& operator=(const Vec2& v) = default;
+
+            Vec2 operator+(const Vec2& v) const {return {x+v.x, y+v.y};}
+            Vec2 operator-(const Vec2& v) const {return {x-v.x, y-v.y};}
+            Vec2 operator*(const Vec2& v) const {return {x*v.x, y*v.y};}
+            Vec2 operator*(const float v) const {return {x*v, y*v};}
+            Vec2 operator/(const float d) const {return {x/d, y/d};}
     };
 
     class Vec3 {
@@ -43,32 +51,13 @@ namespace hf {
             Vec3(const float x, const float y, const float z) 
                 : x(x), y(y), z(z) {}
 
-            Vec3& operator=(const Vec3& other) = default;
+            Vec3& operator=(const Vec3& v) = default;
 
-            Vec3 operator+(const Vec3& other) const
-            {
-                return Vec3(x+other.x, y+other.y, z+other.z);
-            }
-
-            Vec3 operator-(const Vec3& other) const
-            {
-                return Vec3(x-other.x, y-other.y, z-other.z);
-            }
-
-            Vec3 operator*(const Vec3& other) const
-            {
-                return Vec3(x*other.x, y*other.y, z*other.z);
-            }
-
-            Vec3 operator*(const float v) const
-            {
-                return Vec3(x*v, y*v, z*v);
-            }
-
-            Vec3 operator/(const float d) const
-            {
-                return Vec3(x/d, y/d, z/d);
-            }
+            Vec3 operator+(const Vec3& v) const {return {x+v.x, y+v.y, z+v.z};}
+            Vec3 operator-(const Vec3& v) const {return {x-v.x, y-v.y, z-v.z};}
+            Vec3 operator*(const Vec3& v) const {return {x*v.x, y*v.y, z*v.z};}
+            Vec3 operator*(const float v) const {return {x*v, y*v, z*v};}
+            Vec3 operator/(const float d) const {return {x/d, y/d, z/d};}
 
             bool operator<(const float v) const
             {
