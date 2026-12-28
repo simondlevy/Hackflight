@@ -161,9 +161,9 @@ namespace hf {
                 return Simulator(dynamics, pid_controller);
             }
 
-            static auto GetState(const Simulator & sim) -> VehicleState
+            static auto GetPose(const Simulator & sim) -> Pose
             {
-                return sim.dynamics_.state;
+                return sim.dynamics_.state.pose;
             }
 
             static auto GetPidSetpoint(const Simulator & sim)
@@ -306,8 +306,6 @@ namespace hf {
                 // Compute lateral forces from wind speed
                 const auto wsfx = WindSpeedToForce(wind_speed.north, rho);
                 const auto wsfy = WindSpeedToForce(wind_speed.east, rho);
-
-                printf("wsfy=%+3.3e\n", wsfy);
 
                 return VehicleState(
                         state.dpose, 
