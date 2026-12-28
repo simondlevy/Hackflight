@@ -603,7 +603,7 @@ namespace hf {
 
                     fc.voltage_,
 
-                    setpoint.thrust,
+                    thrust(setpoint),
                     setpoint.roll,
                     setpoint.pitch,
                     setpoint.yaw,

@@ -183,9 +183,9 @@ class PluginHelper {
             std::fprintf(logfile_,
                     "%f,%d,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f\n",
                     GetCurrentTime(), mode,
-                    cmd_setpoint.thrust, cmd_setpoint.roll,
+                    thrust(cmd_setpoint), cmd_setpoint.roll,
                     cmd_setpoint.pitch, cmd_setpoint.yaw,
-                    pid_setpoint.thrust, pid_setpoint.roll,
+                    thrust(pid_setpoint), pid_setpoint.roll,
                     pid_setpoint.pitch, pid_setpoint.yaw,
                     loc.x, loc.y, loc.z+vparams.leg_height,
                     rot.x, rot.y, rot.z);

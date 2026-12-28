@@ -94,7 +94,7 @@ namespace hf {
 
                 const auto new_altitude_target = Num::ConstrainFloat(
                         altitude_target +
-                        setpoint_in.thrust * kAltitudeIncMps * dt,
+                        thrust(setpoint_in) * kAltitudeIncMps * dt,
                         kAltitudeMinM, kAltitudemaxM);
 
                 const auto hovering =
@@ -223,7 +223,7 @@ namespace hf {
 
                         control_level > kControlStabilize ?
                         climbrate_pid.output :
-                        (setpoint_in.thrust + 1) / 2, // [-1,+1] => [0,1]
+                        (thrust(setpoint_in) + 1) / 2, // [-1,+1] => [0,1]
 
                         roll_pid.output,
                         pitch_pid.output,

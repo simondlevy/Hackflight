@@ -58,7 +58,7 @@ namespace hf {
 
             static auto Run(const Vec4 & setpoint)-> QuadXMixer
             {
-                const auto t = setpoint.thrust;
+                const auto t = thrust(setpoint);
                 const auto r = setpoint.roll;
                 const auto p = setpoint.pitch;
                 const auto y = setpoint.yaw;

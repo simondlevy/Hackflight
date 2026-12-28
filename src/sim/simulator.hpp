@@ -193,7 +193,7 @@ namespace hf {
                 printf("mode=%s pid_control=%s thrust=%3.3f\n",
                         mode_names[mode].c_str(),
                         control_names[pid_control_level].c_str(),
-                        setpoint.thrust);
+                        thrust(setpoint));
             }
 
             static auto UpdateDynamics(
@@ -262,7 +262,7 @@ namespace hf {
                 const auto ddloc = Vec3(
 
                         // Rotate scaled thrust into world coordinates
-                        Rotation(angles) * (b * forces.thrust / m) +
+                        Rotation(angles) * (b * thrust(forces) / m) +
 
                         // Add wind forces and subtract gravity
                         Vec3(
