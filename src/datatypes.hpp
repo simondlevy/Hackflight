@@ -22,8 +22,7 @@ namespace hf {
 
         public:
 
-            float x;
-            float y;
+            float x, y;
 
             Vec2() = default;
 
@@ -42,9 +41,7 @@ namespace hf {
 
         public:
 
-            float x;
-            float y;
-            float z;
+            float x, y, z;
 
             Vec3() = default;
 
@@ -94,8 +91,8 @@ namespace hf {
 
         public:
 
-            Pose pose;
-            Pose dpose;
+            // Pose and its first temporal derivative
+            Pose pose, dpose;
 
             State() = default;
 

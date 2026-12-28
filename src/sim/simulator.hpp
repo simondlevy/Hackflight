@@ -266,8 +266,8 @@ namespace hf {
 
                         // Add wind forces and subtract gravity
                         Vec3(
-                            WindSpeedToForce(wind_speed.x, rho),
-                            WindSpeedToForce(wind_speed.y, rho),
+                            WindSpeedToForce(wind_speed.x, rho, m),
+                            WindSpeedToForce(wind_speed.y, rho, m),
                             -g));
 
                 // Second derivative of rotation
@@ -297,13 +297,18 @@ namespace hf {
                 };
             }
 
-            static auto WindSpeedToForce(
-                    const float ws_kph, const float rho) -> float
+            static auto WindSpeedToForce(const float ws_kph, const float rho,
+                    const float m) -> float
             {
                 const float ws_mps = ws_kph * 1000 / 3600;
 
                 return 0.5 * rho * kDragScaleWind * ws_mps*ws_mps *
-                    (ws_mps < 0 ? -1 : +1);
+                    Num::Sign(ws_mps) / m;
+            }
+
+            static auto Direction(const Vec2 & v) -> Vec2
+            {
+                return {Num::Sign(v.x), Num::Sign(v.y)};
             }
 
             static auto RadiansToDegrees(const State & state) -> State
