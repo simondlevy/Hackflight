@@ -174,7 +174,7 @@ namespace hf {
                 }
             }
 
-            void ReportHover(const VehicleState & state)
+            void ReportHover(const State & state)
             {
                 static Helper helper_;
 
@@ -188,7 +188,7 @@ namespace hf {
                 }
             }
 
-            static void Report(const VehicleState & state, const bool full=false)
+            static void Report(const State & state, const bool full=false)
             {
                 static Helper helper_;
 

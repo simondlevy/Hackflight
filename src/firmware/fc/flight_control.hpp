@@ -170,7 +170,7 @@ namespace hf {
                         fc.optical_flow_filter_,
                         fc.zranger_filter_,
                         fc.imu_filter_,
-                        EKF::getVehicleState(fc.ekf_),
+                        EKF::getState(fc.ekf_),
                         UpdateMode(fc, msec, control_level, ignore_flip),
                         UpdateFlyingStatus(fc, msec),
                         UpdateStartedFlyingTime(fc, msec, motorvals),
@@ -331,7 +331,7 @@ namespace hf {
                     const OpticalFlowFilter & optical_flow_filter,
                     const ZRangerFilter & zranger_filter,
                     const ImuFilter & imu_filter,
-                    const VehicleState & state,
+                    const State & state,
                     const Mode & mode,
                     const bool is_flying,
                     const uint32_t started_flying_msec,
@@ -663,7 +663,7 @@ namespace hf {
             ImuFilter imu_filter_;
 
             // Vehicle state
-            VehicleState state_;
+            State state_;
 
             // Idle, armed, etc.
             Mode mode_;

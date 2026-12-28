@@ -77,7 +77,7 @@ class AutopilotHelper {
         }
 
         auto GetState(
-                const PluginHelper::message_t & message) -> hf::VehicleState
+                const PluginHelper::message_t & message) -> hf::State
         {
             return GetState(message, message.setpoint);
         }
@@ -112,7 +112,7 @@ class AutopilotHelper {
 
         auto GetState(
                 const PluginHelper::message_t & message,
-                const hf::Axes4 & setpoint) -> hf::VehicleState
+                const hf::Axes4 & setpoint) -> hf::State
         {
             return helper_->RunSimulator(
                     hf::ApexQuad::Run,

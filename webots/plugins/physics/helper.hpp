@@ -54,12 +54,11 @@ class PluginHelper {
 
         dBodyID robot_body;
 
-        PluginHelper() : PluginHelper(0, 0, 0, 0, 0, 0) {}
+        PluginHelper() : PluginHelper(hf::Pose()) {}
 
-        PluginHelper(const float x, const float y, const float z,
-                const float phi, const float theta, const float psi)
+        PluginHelper(const hf::Pose & pose)
         {
-            simulator_ = hf::Simulator(x, y, z, phi, theta, psi);
+            simulator_ = hf::Simulator(pose);
 
             robot_body = InitBody(kRobotName);
 
@@ -137,21 +136,27 @@ class PluginHelper {
                 const hf::Simulator::VehicleParams vparams,
                 const hf::Pose & pose)
         {
+            // Extract location and rotation from pose
+            const auto loc = pose.loc;
+            const auto rot = pose.rot;
+
             // Add leg height to altitude to avoid sinking below floor
-            const auto z = std::max(0.f, pose.z) + vparams.leg_height;
+            const auto z = std::max(0.f, loc.z) + vparams.leg_height;
 
             // Negate Y to make leftward positive
-            dBodySetPosition(robot_body, pose.x, -pose.y, z);
+            dBodySetPosition(robot_body, loc.x, -loc.y, z);
 
             // Turn Euler angles into quaternion, negating psi for nose-left
             // positive
-
-            const auto cr = (float)cos(pose.phi / 2);
-            const auto sr = (float)sin(pose.phi / 2);
-            const auto cp = (float)cos(pose.theta / 2);
-            const auto sp = (float)sin(pose.theta / 2);
-            const auto cy = (float)cos(-pose.psi / 2);
-            const auto sy = (float)sin(-pose.psi / 2);
+            const auto phi = rot.x;
+            const auto theta = rot.y;
+            const auto psi = rot.z;
+            const auto cr = (float)cos(phi / 2);
+            const auto sr = (float)sin(phi / 2);
+            const auto cp = (float)cos(theta / 2);
+            const auto sp = (float)sin(theta / 2);
+            const auto cy = (float)cos(-psi / 2);
+            const auto sy = (float)sin(-psi / 2);
 
             const dQuaternion q = {
                 cr * cp * cy + sr * sp * sy,
@@ -172,6 +177,9 @@ class PluginHelper {
             const auto pid_setpoint =
                 hf::Simulator::GetPidSetpoint(simulator_);
 
+            const auto loc = pose.loc;
+            const auto rot = pose.rot;
+
             std::fprintf(logfile_,
                     "%f,%d,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f\n",
                     GetCurrentTime(), mode,
@@ -179,8 +187,8 @@ class PluginHelper {
                     cmd_setpoint.pitch, cmd_setpoint.yaw,
                     pid_setpoint.thrust, pid_setpoint.roll,
                     pid_setpoint.pitch, pid_setpoint.yaw,
-                    pose.x, pose.y, pose.z+vparams.leg_height,
-                    pose.phi, pose.theta, pose.psi);
+                    loc.x, loc.y, loc.z+vparams.leg_height,
+                    rot.x, rot.y, rot.z);
 
             fflush(logfile_);
 

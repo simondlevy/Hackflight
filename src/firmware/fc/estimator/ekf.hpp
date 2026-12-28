@@ -377,7 +377,7 @@ namespace hf {
                         ekf. last_prediction_msec_);
             }
 
-            static auto getVehicleState(const EKF & ekf) -> VehicleState
+            static auto getState(const EKF & ekf) -> State
             {
                 const auto x = ekf.core.x;
 
@@ -419,7 +419,7 @@ namespace hf {
                 const auto dpsi = ekf.gyro_latest_.z;
 
                 // Return psi,dpsi nose-right positive
-                return VehicleState(
+                return State(
                         Pose(0 ,0, z, phi, theta, -psi),
                         Pose(dx, dy, dz, dphi, dtheta, -dpsi));
                 

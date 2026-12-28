@@ -78,11 +78,14 @@ namespace hf {
                     const bool airborne,
                     const float dt,
                     const Mode mode,
-                    const VehicleState & state,
+                    const State & state,
                     const Axes4 & setpoint_in,
                     const ControlLevel
                     control_level=kControlPosHold) -> PidController
             {
+                const auto pose = state.pose;
+                const auto dpose = state.dpose;
+
                 // Altitude hold ---------------------------------------------
 
                 const auto  altitude_target =
@@ -106,7 +109,7 @@ namespace hf {
                             hovering,
                             dt,
                             new_altitude_target,
-                            state.pose.z,
+                            pose.loc.z,
                             -kClimbRateMax,
                             +kClimbRateMax,
                             0);
@@ -120,10 +123,11 @@ namespace hf {
                             kClimbRateP,
                             kClimbRateI,
                             kClimbRateIntegralLimit,
-                            hovering || (state.pose.z > kAltitudeLandingM), // airborne?
+                            hovering ||
+                            (pose.loc.z > kAltitudeLandingM), // airborne?
                             dt,
                             climbrate_target,
-                            state.dpose.z,
+                            dpose.loc.z,
                             0,     // minval
                             1,     // maxval
                             0.5);  // offset
@@ -131,9 +135,9 @@ namespace hf {
                 // Position hold ---------------------------------------------
 
                 // Rotate world-coordinate velocities into body coordinates
-                const auto dxw = state.dpose.x;
-                const auto dyw = state.dpose.y;
-                const auto psi = Num::kDeg2Rad * state.pose.psi;
+                const auto dxw = dpose.loc.x;
+                const auto dyw = dpose.loc.y;
+                const auto psi = Num::kDeg2Rad * pose.rot.z;
                 const auto cospsi = cos(psi);
                 const auto sinpsi = sin(psi);
                 const auto dxb =  dxw * cospsi + dyw * sinpsi;
@@ -188,8 +192,8 @@ namespace hf {
                         dt,
                         airborne,
                         roll_demand,
-                        state.pose.phi,
-                        -state.dpose.phi);
+                        pose.rot.x,
+                        -dpose.rot.x);
 
                 const auto pitch_pid = AxisPid::Run(
                         pc.pitch_pid_,
@@ -200,8 +204,8 @@ namespace hf {
                         dt,
                         airborne,
                         pitch_demand,
-                        state.pose.theta,
-                        -state.dpose.theta);
+                        pose.rot.y,
+                        -dpose.rot.y);
 
                 const auto yaw_pid = AxisPid::Run(
                         pc.yaw_pid_,
@@ -212,7 +216,7 @@ namespace hf {
                         dt,
                         airborne,
                         setpoint_in.yaw * kYawMaxDps,
-                        state.dpose.psi);
+                        dpose.rot.z);
 
                 const auto setpoint_out = Axes4(
 

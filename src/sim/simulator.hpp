@@ -44,6 +44,22 @@ namespace hf {
             static constexpr float kDragScaleYaw = 9.09e-8;
             static constexpr float kDragScaleWind = 1.00e-3;
 
+            class Dynamics {
+
+                public:
+
+                    State state;
+
+                    bool airborne;
+
+                    Dynamics() = default;
+
+                    Dynamics(const Dynamics & other) = default;
+
+                    Dynamics(const State & state, const bool airborne)
+                        : state(state), airborne(airborne) {}
+            };
+
         public:
 
             typedef struct {
@@ -78,38 +94,9 @@ namespace hf {
 
             Simulator() = default;
 
-            Simulator(const float x, const float y, const float z,
-                    const float phi, const float theta, const float psi)
-                : dynamics_(VehicleState(Pose(x, y, z, phi, theta, psi), Pose()),
-                        VehicleState(), false),
+            Simulator(const Pose & pose)
+                : dynamics_(State(pose, Pose()), false),
                 pid_controller_(PidController()) {}
-
-        private:
-
-            // A data structure storing vehicle state and its first temporal
-            // derivative
-            class Dynamics {
-
-                public:
-
-                    VehicleState state;
-                    VehicleState dstate;
-
-                    // Flag for whether we're airborne and can update dynamics
-                    bool airborne;
-
-                    Dynamics() = default;
-
-                    Dynamics(const Dynamics & other) = default;
-
-                    Dynamics(
-                            const VehicleState & state,
-                            const VehicleState & dstate,
-                            const bool airborne)
-                        : state(state), dstate(dstate), airborne(airborne) {}
-            };
-
-        public:
 
             static auto Step(
                     const Simulator & sim,
@@ -136,7 +123,7 @@ namespace hf {
                         pid_controller = PidController::Run(
                                 pid_controller, mode>kModeArmed, // airborne?
                                 1/(float)kPidFastFreq, // dt
-                                mode, RadiansToDegrees(sim.dynamics_.state),
+                                mode, RadiansToDegrees(dynamics.state),
                                 cmd_setpoint, pid_control_level);
 
                         const auto pid_setpoint =
@@ -228,6 +215,7 @@ namespace hf {
                 // Useful abbreviations
                 const auto state = dynamics.state;
                 const auto pose = state.pose;
+                const auto dpose = state.dpose;
                 const auto g = world_params.g;
                 const auto rho = world_params.rho;
                 const auto m = vehicle_params.m;
@@ -239,44 +227,40 @@ namespace hf {
                 const auto b = m * g / (vehicle_params.n * rho *
                         GetMotorThrust(vehicle_params, 0.5));
 
-                // Compute first temporal derivative of state
-                const auto dstate = ComputeStateDerivative(state, rawforces,
-                        wind_speed, g, rho, b, m, l);
+                // Compute second temporal derivative of vehicle pose
+                const auto ddpose = ComputePoseSecondDerivative(rawforces,
+                        pose.rot, wind_speed, g, rho, b, m, l);
 
                 // We're airborne once net dz^2/dt exceeds 0; no longer airborne
                 // if vertical velocity is negative and altitude is no longer
                 // positive
-                const auto airborne =
-                    dstate.dpose.z > 0 ? true :
-                    dynamics.airborne  && dstate.dpose.z < 0 && pose.z <= 0 ? false :
+                const auto newairborne =
+                    ddpose.loc.z > 0 ? true :
+                    dynamics.airborne  && dpose.loc.z < 0 && pose.loc.z <= 0 ? false :
                     dynamics.airborne;
 
-                // Compute new state: if airborne, use intergral of state
-                // derivative; otherwise, use a "landed" state (just location
-                // and heading)
+                // Compute new state : if airborne, integrate derivatives;
+                // otherwise, use a "landed" state (just location and heading)
                 const auto newstate = 
-                    airborne ?
-                    state + dynamics.dstate * dt  :
-                    VehicleState(Pose(pose.x, pose.y, 0, 0, 0, pose.psi), Pose());
+                    newairborne ?
+                    state + State(dpose, ddpose) * dt :
+                    State(Pose(Axes3(pose.loc.x, pose.loc.y, 0),
+                                Axes3(0, 0, pose.rot.z)), Pose());
 
-                // Compute new state.derivative: if airborne, use derivative
-                // computed abover; otherwise, reset the the derivative
-                const auto newdstate = airborne ? dstate : VehicleState();
-
-                return Dynamics(newstate, newdstate, airborne);
+                return Dynamics(newstate, newairborne);
             }
 
-            // Equation 12: compute new temporaral first derivative of
-            // state from forces on vehicle
-            static auto ComputeStateDerivative(
-                    const VehicleState & state,
+            // Equation 12: compute second temporal derivative of pose from
+            // forces on vehicle, including wind speed
+            static auto ComputePoseSecondDerivative(
                     const Axes4 & rawforces,
+                    const Axes3 & rotation,
                     const WindSpeed & wind_speed,
                     const float g,
                     const float rho,
                     const float b,
                     const float m,
-                    const float l) -> VehicleState
+                    const float l) -> Pose
             {
                 (void)wind_speed;
 
@@ -296,27 +280,26 @@ namespace hf {
 
                 // Compute rotation matrix for converting vehicle coordinates
                 // to world coordinates
-                const auto pose = state.pose;
-                const auto cnphi = cos(-pose.phi);
-                const auto stheta = sin(pose.theta);
-                const auto snphi = sin(-pose.phi);
-                const auto cpsi = cos(pose.psi);
-                const auto spsi = sin(pose.psi);
+                const auto phi = rotation.x;
+                const auto theta = rotation.y;
+                const auto psi = rotation.z;
+                const auto cnphi = cos(-phi);
+                const auto stheta = sin(theta);
+                const auto snphi = sin(-phi);
+                const auto cpsi = cos(psi);
+                const auto spsi = sin(psi);
 
                 // Compute lateral forces from wind speed
                 const auto wsfx = WindSpeedToForce(wind_speed.north, rho);
                 const auto wsfy = WindSpeedToForce(wind_speed.east, rho);
 
-                return VehicleState(
-                        state.dpose, 
-                        {
-                        (cnphi*stheta*cpsi + snphi*spsi) * thrust + wsfx,
+                return Pose(
+                        Axes3((cnphi*stheta*cpsi + snphi*spsi) * thrust + wsfx,
                         (cnphi*stheta*spsi - snphi*cpsi) * thrust + wsfy,
-                        -g + (cos(pose.phi) * cos(pose.theta)) * thrust,
-                        tilt * forces.roll,
+                        -g + (cos(phi) * cos(theta)) * thrust),
+                        Axes3(tilt * forces.roll,
                         tilt * forces.pitch,
-                        -twist * d * forces.yaw
-                        });
+                        -twist * d * forces.yaw));
             }
 
 
@@ -329,17 +312,15 @@ namespace hf {
                     (ws_mps < 0 ? -1 : +1);
             }
 
-            static auto RadiansToDegrees(const VehicleState & state) -> VehicleState
+            static auto RadiansToDegrees(const State & state) -> State
             {
-                return {RadiansToDegrees(state.pose),RadiansToDegrees(state.dpose)};
+                return {RadiansToDegrees(state.pose),
+                    RadiansToDegrees(state.dpose)};
             }
 
             static auto RadiansToDegrees(const Pose & pose) -> Pose
             {
-                return {pose.x, pose.y, pose.z,
-                        Num::kRad2Deg * pose.phi,
-                        Num::kRad2Deg * pose.theta,
-                        Num::kRad2Deg * pose.psi};
+                return {pose.loc, pose.rot * Num::kRad2Deg};
             }
 
             static auto constrain_psi(const float psi) -> float

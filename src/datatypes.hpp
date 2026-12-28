@@ -21,65 +21,80 @@
 
 namespace hf {
 
+    class Axes3 {
+
+        public:
+
+            float x;
+            float y;
+            float z;
+
+            Axes3() = default;
+
+            Axes3 (const float x, const float y, const float z) 
+                : x(x), y(y), z(z) {}
+
+            Axes3& operator=(const Axes3& other) = default;
+
+            Axes3 operator*(const float scalar) const
+            {
+                return {scalar*x, scalar*y, scalar*z};
+            }
+
+            Axes3 operator+(const Axes3 & other) const
+            {
+                return {x+other.x, y+other.y, z+other.z};
+            }
+    };
+
     class Pose {
 
         public:
 
-            float x;       // positive forward
-            float y;       // positive rightward
-            float z;       // positive upward
-            float dz;      // positive upward
-            float phi;     // positive roll right
-            float theta;   // positive nose down
-            float psi;     // positive nose right
+            Axes3 loc; // positive forward, rightward, upward
+            Axes3 rot; // positive roll right, nose down, nose right
 
             Pose() = default;
 
-            Pose (const float x, const float y, const float z,
-                  const float phi, const float theta, const float psi) :
-                x(x), y(y), z(z), phi(phi), theta(theta), psi(psi) {}
+            Pose (const Axes3 & loc, const Axes3 & rot) : loc(loc), rot(rot) {}
 
             Pose& operator=(const Pose& other) = default;
 
             Pose operator*(const float scalar) const
             {
-                return {scalar*x, scalar*y, scalar*z,
-                        scalar*phi, scalar*theta, scalar*psi};
+                return {loc*scalar, rot*scalar};
             }
 
             Pose operator+(const Pose & other) const
             {
-                return {x+other.x, y+other.y, z+other.z, phi+other.phi, 
-                        theta+other.theta, psi+other.psi};
+                return {{loc+other.loc}, {rot+other.rot}};
             }
 
-    }; // class Pose
+    };
 
-
-    class VehicleState {
+    class State {
 
         public:
 
             Pose pose;
             Pose dpose;
 
-            VehicleState() = default;
+            State() = default;
 
-            VehicleState(const VehicleState & other) = default;
+            State(const State & other) = default;
 
-            VehicleState(Pose pose, Pose dpose) : pose(pose), dpose(dpose) {}
+            State(Pose pose, Pose dpose) : pose(pose), dpose(dpose) {}
 
-            VehicleState operator+(const VehicleState & other) const
+            State operator+(const State & other) const
             {
                 return {pose+other.pose, dpose+other.dpose};
             }
 
-            VehicleState operator*(const float scalar) const
+            State operator*(const float scalar) const
             {
-                return VehicleState(pose*scalar, dpose*scalar);
+                return State(pose*scalar, dpose*scalar);
             }
-
-};
+    };
 
     typedef enum {
 
