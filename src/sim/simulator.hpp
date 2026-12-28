@@ -272,7 +272,6 @@ namespace hf {
 
                 // Use these constants to compute angular acceleration factors
                 // for our vehicle
-                const auto thrust = b * forces.thrust / m;
                 const auto twist = l / I;
                 const auto tilt = b * twist;
 
@@ -282,8 +281,8 @@ namespace hf {
 
                 return Pose(
 
-                        // Rotate thrust into world coordinates
-                        Rotation(angles) * thrust +
+                        // Rotate scaled thrust into world coordinates
+                        Rotation(angles) * (b * forces.thrust / m) +
 
                         // Add wind forces and gravity
                         Vec3(wsfx, wsfy, -g),
