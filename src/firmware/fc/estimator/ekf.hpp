@@ -232,7 +232,7 @@ namespace hf {
                             tmpq.z = keep * tmpq.z); 
 
                 // normalize and store the result
-                const auto q = newtmpq / Quaternion::L2Norm(newtmpq);
+                const auto q = newtmpq / L2Norm(newtmpq);
 
                 return EKF(
                         Core(x, P),
@@ -321,8 +321,7 @@ namespace hf {
                 const auto q = ready &&
                     (IsBigEnough(v.x) || IsBigEnough(v.y) || IsBigEnough(v.z)) &&
                     IsSmallEnough(v.x) && IsSmallEnough(v.y) && IsSmallEnough(v.z) ?
-                    ekf.q_ / Quaternion::L2Norm(
-                            RotateQuaternion(v, ekf.q_)) : ekf.q_;
+                    ekf.q_ / L2Norm(RotateQuaternion(v, ekf.q_)) : ekf.q_;
 
                 // Convert the new attitude to a rotation matrix, such that we can
                 // Rotate body-frame velocity and accel
@@ -796,5 +795,11 @@ namespace hf {
                         dq.y*q.w - dq.z*q.x + dq.w*q.y + dq.x*q.z,
                         dq.z*q.w + dq.y*q.x - dq.x*q.y + dq.w*q.z);
             }
-    };
+
+            static auto L2Norm(const Quaternion& q) -> float
+            {
+                return sqrtf(q.w*q.w + q.x*q.x + q.y*q.y + q.z*q.z) +
+                    Num::kEpsilon;
+            }
+     };
 }

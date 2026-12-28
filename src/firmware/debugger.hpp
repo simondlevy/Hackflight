@@ -168,8 +168,8 @@ namespace hf {
 
                 printf("%5d | thrust=%+3.3f roll=%+3.3f pitch=%+3.3f "
                         "yaw=%+3.3f\n",
-                        helper_.count, thrust(axes), axes.roll,
-                        axes.pitch, axes.yaw);
+                        helper_.count, thrust(axes), roll(axes),
+                        pitch(axes), yaw(axes));
                 }
             }
 

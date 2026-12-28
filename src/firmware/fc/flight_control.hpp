@@ -604,9 +604,9 @@ namespace hf {
                     fc.voltage_,
 
                     thrust(setpoint),
-                    setpoint.roll,
-                    setpoint.pitch,
-                    setpoint.yaw,
+                    roll(setpoint),
+                    pitch(setpoint),
+                    yaw(setpoint),
 
                     fc.state_.dpose.loc.x,
                     fc.state_.dpose.loc.y,

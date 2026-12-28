@@ -50,11 +50,6 @@ namespace hf {
             {
                 return Quaternion(w*d, x*d, y*d, z*d);
             }
-
-            static auto L2Norm(const Quaternion& q) -> float
-            {
-                return sqrtf(q.w*q.w + q.x*q.x + q.y*q.y + q.z*q.z) + Num::kEpsilon;
-            }
     };
 
 }
