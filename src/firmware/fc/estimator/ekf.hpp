@@ -27,9 +27,34 @@
 
 namespace hf {
 
+   class Quaternion {
+
+        public:
+
+            float w, x, y, z;
+
+            Quaternion() : w(1), x(0), y(0), z(0) {}
+
+            Quaternion
+                (const float w, const float x, const float y, const float z)
+                : w(w), x(x), y(y), z(z) {}
+
+            Quaternion& operator=(const Quaternion& other) = default;
+
+            Quaternion operator/(const float s) const
+            {
+                return Quaternion(w/s, x/s, y/s, z/s);
+            }
+
+            Quaternion operator*(const float s) const
+            {
+                return Quaternion(w*s, x*s, y*s, z*s);
+            }
+   };
+
     class EKF { 
 
-        private:
+       private:
 
             // Initial variances, uncertain of position, but know we're
             // stationary and roughly flat
@@ -118,8 +143,6 @@ namespace hf {
                     kStdevInitialAttitudeYaw
                 };
 
-                q_ = {1, 0, 0, 0};
-
                 core.p = AddCovarianceNoise(Matrix(), pinit);
 
                 did_update_with_flow_deck_ = false;
@@ -131,7 +154,7 @@ namespace hf {
 
             EKF(
                     const Core & core,
-                    const Vec4 & q,
+                    const Quaternion & q,
                     const Rotation & r,
                     const Vec3 & gyro_latest,
                     const Vec3SubSampler & accel_subsampler,
@@ -227,7 +250,7 @@ namespace hf {
                 const auto keep = 1.0f - kRollPitchZeroReversion;
 
                 const auto newtmpq = isFlying ? tmpq : 
-                    Vec4(
+                    Quaternion(
                             tmpq.w = keep * tmpq.w + kRollPitchZeroReversion,
                             tmpq.x = keep * tmpq.x, 
                             tmpq.y = keep * tmpq.y, 
@@ -439,7 +462,7 @@ namespace hf {
             // quaternion to allow easy normalization (in comparison to a
             // rotation matrix), while also being robust against singularities
             // (in comparison to Euler angles)
-            Vec4 q_;
+            Quaternion q_;
 
             // The vehicle's attitude as a rotation matrix (used by the
             // prediction, updated by the finalization)
@@ -789,24 +812,24 @@ namespace hf {
             }
 
             static auto RotateQuaternion(
-                    const Vec3 & v, const Vec4 & q)-> Vec4
+                    const Vec3 & v, const Quaternion & q)-> Quaternion
             {
                 const auto angle = 
                     sqrtf(v.x*v.x + v.y*v.y + v.z*v.z) + Num::kEpsilon;
 
                 const auto ca = cos(angle / 2);
                 const auto sa = sin(angle / 2);
-                const auto dq = Vec4(
+                const auto dq = Quaternion(
                         ca, sa*v.x/angle, sa*v.y/angle, sa*v.z/angle);
 
-                return Vec4(
+                return Quaternion(
                         dq.w*q.w - dq.x*q.x - dq.y*q.y - dq.z*q.z,
                         dq.x*q.w + dq.w*q.x + dq.z*q.y - dq.y*q.z,
                         dq.y*q.w - dq.z*q.x + dq.w*q.y + dq.x*q.z,
                         dq.z*q.w + dq.y*q.x - dq.x*q.y + dq.w*q.z);
             }
 
-            static auto L2Norm(const Vec4& q) -> float
+            static auto L2Norm(const Quaternion& q) -> float
             {
                 return sqrtf(q.w*q.w + q.x*q.x + q.y*q.y + q.z*q.z) +
                     Num::kEpsilon;

@@ -262,7 +262,6 @@ static void RunMixerAndMotors(const hf::FlightController & fc)
     // Run motors if safe
     if (hf::FlightController::IsSafeToFly(fc)) {
         const auto motorvals = MotorsGetValues();
-        debugger_.Report(motorvals);
         motors_.run(hf::FlightController::IsArmed(fc), motorvals);
     }
 }

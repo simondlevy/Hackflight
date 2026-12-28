@@ -33,8 +33,8 @@ namespace hf {
             Vec2 operator+(const Vec2& v) const {return {x+v.x, y+v.y};}
             Vec2 operator-(const Vec2& v) const {return {x-v.x, y-v.y};}
             Vec2 operator*(const Vec2& v) const {return {x*v.x, y*v.y};}
-            Vec2 operator*(const float v) const {return {x*v, y*v};}
-            Vec2 operator/(const float d) const {return {x/d, y/d};}
+            Vec2 operator*(const float s) const {return {x*s, y*s};}
+            Vec2 operator/(const float s) const {return {x/s, y/s};}
     };
 
     class Vec3 {
@@ -53,8 +53,8 @@ namespace hf {
             Vec3 operator+(const Vec3& v) const {return {x+v.x, y+v.y, z+v.z};}
             Vec3 operator-(const Vec3& v) const {return {x-v.x, y-v.y, z-v.z};}
             Vec3 operator*(const Vec3& v) const {return {x*v.x, y*v.y, z*v.z};}
-            Vec3 operator*(const float v) const {return {x*v, y*v, z*v};}
-            Vec3 operator/(const float d) const {return {x/d, y/d, z/d};}
+            Vec3 operator*(const float s) const {return {x*s, y*s, z*s};}
+            Vec3 operator/(const float s) const {return {x/s, y/s, z/s};}
 
             bool operator<(const float v) const
             {
