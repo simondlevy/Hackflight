@@ -125,24 +125,24 @@ namespace hf {
 
         public:
 
-            float w;  // positve upward
-            float roll;    // positive roll right
-            float pitch;   // positive nose down
-            float yaw;     // positive nose right
+            float w, x, y, z;
 
             Vec4() = default;
 
             Vec4
-                (const float w, const float r, const float p, const float y) 
-                : w(w), roll(r), pitch(p), yaw(y) {}
+                (const float w, const float x, const float y, const float z) 
+                : w(w), x(x), y(y), z(z) {}
 
             Vec4& operator=(const Vec4& other) = default;
 
             Vec4 operator*(const float s) const
             {
-                return {s*w, s*roll, s*pitch, s*yaw};
+                return {s*w, s*x, s*y, s*z};
             }
     };
 
     auto thrust(const Vec4 & v)  { return v.w; }
+    auto roll(const Vec4 & v)  { return v.x; }
+    auto pitch(const Vec4 & v)  { return v.y; }
+    auto yaw(const Vec4 & v)  { return v.z; }
 }

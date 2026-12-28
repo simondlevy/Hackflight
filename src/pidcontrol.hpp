@@ -152,7 +152,7 @@ namespace hf {
                             kPositionIntegralLimit,
                             airborne,
                             dt,
-                            setpoint_in.roll,
+                            roll(setpoint_in),
                             dyb,
                             -kPositionMaxDemandDegrees,
                             +kPositionMaxDemandDegrees,
@@ -166,7 +166,7 @@ namespace hf {
                             kPositionIntegralLimit,
                             airborne,
                             dt,
-                            setpoint_in.pitch,
+                            pitch(setpoint_in),
                             dxb,
                             -kPositionMaxDemandDegrees,
                             +kPositionMaxDemandDegrees,
@@ -175,11 +175,11 @@ namespace hf {
                 const auto hold_position = control_level == kControlPosHold;
 
                 const auto roll_demand = hold_position ? position_y_pid.output :
-                    BypassPositionControl(setpoint_in.roll,
+                    BypassPositionControl(roll(setpoint_in),
                             kPositionMaxDemandDegrees);
 
                 const auto pitch_demand = hold_position ? position_x_pid.output :
-                    BypassPositionControl(setpoint_in.pitch,
+                    BypassPositionControl(pitch(setpoint_in),
                             kPositionMaxDemandDegrees);
 
                 // Stabilize  ------------------------------------------------
@@ -216,7 +216,7 @@ namespace hf {
                         kYawIntegralLimit,
                         dt,
                         airborne,
-                        setpoint_in.yaw * kYawMaxDps,
+                        yaw(setpoint_in) * kYawMaxDps,
                         dpose.rot.z);
 
                 const auto setpoint_out = Vec4(

@@ -272,9 +272,9 @@ namespace hf {
 
                 // Second derivative of rotation
                 const auto ddrot = Vec3(
-                        b * l / I * forces.roll,
-                        b * l / I * forces.pitch,
-                        -l / I * d * forces.yaw);
+                        b * l / I * roll(forces),
+                        b * l / I * pitch(forces),
+                        -l / I * d * yaw(forces));
 
                 return {ddloc, ddrot};
             }
