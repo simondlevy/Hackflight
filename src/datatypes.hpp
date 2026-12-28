@@ -16,12 +16,9 @@
 
 #pragma once
 
-#include <stdint.h>
-#include <string.h>
-
 namespace hf {
 
-    class Axes3 {
+    class ThreeAxis {
 
         public:
 
@@ -29,21 +26,41 @@ namespace hf {
             float y;
             float z;
 
-            Axes3() = default;
+            ThreeAxis() = default;
 
-            Axes3 (const float x, const float y, const float z) 
+            ThreeAxis(const float x, const float y, const float z) 
                 : x(x), y(y), z(z) {}
 
-            Axes3& operator=(const Axes3& other) = default;
+            ThreeAxis& operator=(const ThreeAxis& other) = default;
 
-            Axes3 operator*(const float scalar) const
+            ThreeAxis operator+(const ThreeAxis& other) const
             {
-                return {scalar*x, scalar*y, scalar*z};
+                return ThreeAxis(x+other.x, y+other.y, z+other.z);
             }
 
-            Axes3 operator+(const Axes3 & other) const
+            ThreeAxis operator-(const ThreeAxis& other) const
             {
-                return {x+other.x, y+other.y, z+other.z};
+                return ThreeAxis(x-other.x, y-other.y, z-other.z);
+            }
+
+            ThreeAxis operator*(const ThreeAxis& other) const
+            {
+                return ThreeAxis(x*other.x, y*other.y, z*other.z);
+            }
+
+            ThreeAxis operator*(const float v) const
+            {
+                return ThreeAxis(x*v, y*v, z*v);
+            }
+
+            ThreeAxis operator/(const float d) const
+            {
+                return ThreeAxis(x/d, y/d, z/d);
+            }
+
+            bool operator<(const float v) const
+            {
+                return x < v && y < v && z < v;
             }
     };
 
@@ -51,12 +68,12 @@ namespace hf {
 
         public:
 
-            Axes3 loc; // positive forward, rightward, upward
-            Axes3 rot; // positive roll right, nose down, nose right
+            ThreeAxis loc; // positive forward, rightward, upward
+            ThreeAxis rot; // positive roll right, nose down, nose right
 
             Pose() = default;
 
-            Pose (const Axes3 & loc, const Axes3 & rot) : loc(loc), rot(rot) {}
+            Pose (const ThreeAxis & loc, const ThreeAxis & rot) : loc(loc), rot(rot) {}
 
             Pose& operator=(const Pose& other) = default;
 

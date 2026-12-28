@@ -321,7 +321,8 @@ namespace hf {
                 const auto q = ready &&
                     (IsBigEnough(v.x) || IsBigEnough(v.y) || IsBigEnough(v.z)) &&
                     IsSmallEnough(v.x) && IsSmallEnough(v.y) && IsSmallEnough(v.z) ?
-                    ekf.q_ / Quaternion::L2Norm(RotateQuaternion(v, ekf.q_)) : ekf.q_;
+                    ekf.q_ / Quaternion::L2Norm(
+                            RotateQuaternion(v, ekf.q_)) : ekf.q_;
 
                 // Convert the new attitude to a rotation matrix, such that we can
                 // Rotate body-frame velocity and accel
@@ -421,8 +422,8 @@ namespace hf {
 
                 // Return psi,dpsi nose-right positive
                 return State(
-                        Pose(Axes3(0 ,0, z), Axes3(phi, theta, -psi)),
-                        Pose(Axes3(dx, dy, dz), Axes3(dphi, dtheta, -dpsi)));
+                        Pose(ThreeAxis(0 ,0, z), ThreeAxis(phi, theta, -psi)),
+                        Pose(ThreeAxis(dx, dy, dz), ThreeAxis(dphi, dtheta, -dpsi)));
                 
             }
 
@@ -781,7 +782,9 @@ namespace hf {
             static auto RotateQuaternion(
                     const ThreeAxis & v, const Quaternion & q)-> Quaternion
             {
-                const auto angle = ThreeAxis::L2Norm(v);
+                const auto angle = 
+                    sqrtf(v.x*v.x + v.y*v.y + v.z*v.z) + Num::kEpsilon;
+
                 const auto ca = cos(angle / 2);
                 const auto sa = sin(angle / 2);
                 const auto dq = Quaternion(

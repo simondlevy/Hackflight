@@ -14,8 +14,8 @@
 
 #pragma once
 
+#include <datatypes.hpp>
 #include <firmware/fc/imu/lpf.hpp>
-#include <firmware/fc/imu/three_axis.hpp>
 
 namespace hf {
 

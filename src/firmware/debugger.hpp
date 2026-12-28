@@ -22,7 +22,6 @@
 
 #include <hackflight.h>
 #include <firmware/fc/imu/filter.hpp>
-#include <firmware/fc/imu/three_axis.hpp>
 #include <firmware/fc/optical_flow.hpp>
 #include <firmware/timer.hpp>
 

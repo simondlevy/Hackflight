@@ -16,8 +16,6 @@
 
 #pragma once
 
-#include <firmware/fc/imu/three_axis.hpp>
-
 namespace hf {
 
     class ThreeAxisSubSampler {

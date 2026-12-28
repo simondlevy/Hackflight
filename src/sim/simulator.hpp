@@ -244,8 +244,8 @@ namespace hf {
                 const auto newstate = 
                     newairborne ?
                     state + State(dpose, ddpose) * dt :
-                    State(Pose(Axes3(pose.loc.x, pose.loc.y, 0),
-                                Axes3(0, 0, pose.rot.z)), Pose());
+                    State(Pose(ThreeAxis(pose.loc.x, pose.loc.y, 0),
+                                ThreeAxis(0, 0, pose.rot.z)), Pose());
 
                 return Dynamics(newstate, newairborne);
             }
@@ -254,7 +254,7 @@ namespace hf {
             // forces on vehicle, including wind speed
             static auto ComputePoseSecondDerivative(
                     const Axes4 & rawforces,
-                    const Axes3 & rotation,
+                    const ThreeAxis & rotation,
                     const WindSpeed & wind_speed,
                     const float g,
                     const float rho,
@@ -295,12 +295,12 @@ namespace hf {
 
                 return Pose(
 
-                        Axes3(
+                        ThreeAxis(
                             (cnphi*stheta*cpsi + snphi*spsi) * thrust + wsfx,
                             (cnphi*stheta*spsi - snphi*cpsi) * thrust + wsfy,
                             -g + (cos(phi) * cos(theta)) * thrust),
 
-                        Axes3(tilt * forces.roll,
+                        ThreeAxis(tilt * forces.roll,
                             tilt * forces.pitch,
                             -twist * d * forces.yaw));
             }

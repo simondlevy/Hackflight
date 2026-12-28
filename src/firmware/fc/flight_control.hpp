@@ -385,7 +385,7 @@ namespace hf {
                 return timed_out ? false : true;
             } 
 
-            static auto IsFlipped(const Axes3 & rot) -> bool
+            static auto IsFlipped(const ThreeAxis & rot) -> bool
             {
                 return IsFlippedAngle(rot.x) || IsFlippedAngle(rot.y);
             }
