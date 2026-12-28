@@ -385,10 +385,10 @@ namespace hf {
                 return timed_out ? false : true;
             } 
 
-            static auto IsFlipped(const VehicleState & state) -> bool
+            static auto IsFlipped(const Pose & pose) -> bool
             {
-                return IsFlippedAngle(state.pose.theta) ||
-                    IsFlippedAngle(state.pose.phi); 
+                return IsFlippedAngle(pose.theta) ||
+                    IsFlippedAngle(pose.phi); 
             }
 
             static auto IsFlippedAngle(const float angle) -> bool
@@ -468,7 +468,7 @@ namespace hf {
                 return 
 
                     //  Vehicle flipped over: enter panic mode
-                    IsFlipped(fc.state_) && !ignore_flip ? kModePanic :
+                    IsFlipped(fc.state_.pose) && !ignore_flip ? kModePanic :
 
                     // Panic mode: can't recover
                     fc.mode_ == kModePanic ? kModePanic :
