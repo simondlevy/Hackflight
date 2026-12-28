@@ -295,10 +295,15 @@ namespace hf {
 
                 return Pose(
 
-                        ThreeAxis(
-                            (cnphi*stheta*cpsi + snphi*spsi) * thrust + wsfx,
-                            (cnphi*stheta*spsi - snphi*cpsi) * thrust + wsfy,
-                            -g + (cos(phi) * cos(theta)) * thrust),
+                        // Rotate thrust into world coordinates
+                        (ThreeAxis(
+                                   (cnphi*stheta*cpsi + snphi*spsi) * thrust,
+                                   (cnphi*stheta*spsi - snphi*cpsi) * thrust,
+                                   (cos(phi) * cos(theta)) * thrust) +
+
+                         // Add wind forces and gravity
+                         ThreeAxis(wsfx, wsfy, -g)
+                        ),
 
                         ThreeAxis(tilt * forces.roll,
                             tilt * forces.pitch,
