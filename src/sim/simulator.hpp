@@ -297,9 +297,9 @@ namespace hf {
 
                         // Rotate thrust into world coordinates
                         (ThreeAxis(
-                                   (cnphi*stheta*cpsi + snphi*spsi) * thrust,
-                                   (cnphi*stheta*spsi - snphi*cpsi) * thrust,
-                                   (cos(phi) * cos(theta)) * thrust) +
+                                   (cnphi*stheta*cpsi + snphi*spsi),
+                                   (cnphi*stheta*spsi - snphi*cpsi),
+                                   (cos(phi) * cos(theta))) * thrust +
 
                          // Add wind forces and gravity
                          ThreeAxis(wsfx, wsfy, -g)
