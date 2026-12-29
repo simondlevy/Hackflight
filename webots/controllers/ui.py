@@ -72,7 +72,7 @@ class UI:
     DISPLAY_SECOND_SEPARATOR_X = 900
     DISPLAY_WIND_X = 1100
     DISPLAY_WIND_COLOR = 0x00FF00
-    DISPLAY_CROSSHAIR_LABEL_X_PIX_PER_CHAR = 10
+    DISPLAY_CROSSHAIR_LABEL_X_PIX_PER_CHAR = 8
     DISPLAY_CROSSHAIR_LABEL_Y_OFFSET = 30
     DISPLAY_WIND_SPEED_MAX_KPH = 30
     DISPLAY_WIND_SPEED_FONT_SIZE = 20
@@ -210,7 +210,7 @@ class UI:
         '''
 
     def _windSignToName(self, val, names):
-        return ('%d %s' % (abs(val), names[0] if val < 0 else names[1]))
+        return ('%2d %s' % (abs(val), names[0] if val < 0 else names[1]))
 
     def _normalizeWindSpeed(self, ws):
         return ws / self.DISPLAY_WIND_SPEED_MAX_KPH
@@ -237,10 +237,9 @@ class UI:
     def _showCrosshair(self, display, width, height, value_x, value_y,
                        ctrx, label, font_color, indicator_color):
 
-        print(len(label))
-
         self._drawText(display, label,
-                       ctrx-len(label)*self.DISPLAY_CROSSHAIR_LABEL_X_PIX_PER_CHAR,
+                       (ctrx-len(label) *
+                        self.DISPLAY_CROSSHAIR_LABEL_X_PIX_PER_CHAR),
                        height-self.DISPLAY_CROSSHAIR_LABEL_Y_OFFSET,
                        font_color, self.DISPLAY_STICK_LABEL_FONT_SIZE)
 
