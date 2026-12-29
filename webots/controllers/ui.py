@@ -53,9 +53,11 @@ class UI:
     DISPLAY_CROSSHAIR_LEN = 110
     DISPLAY_LEFT_STICK_X = 120
     DISPLAY_RIGHT_STICK_X = 400
+    DISPLAY_STICK_LABEL_FONT_SIZE = 25
     DISPLAY_CONTROL_LEVEL_X = 620
     DISPLAY_ALT_HOLD_Y = 75
     DISPLAY_POS_HOLD_Y = 200
+    DISPLAY_CONTROL_LEVEL_FONT_SIZE = 30
     DISPLAY_CONTROL_LEVEL_FONT_SIZE = 30
     DISPLAY_CONTROL_LEVEL_COLOR_ON = 0xFF0000
     DISPLAY_CONTROL_LEVEL_COLOR_OFF = 0x555555
@@ -70,6 +72,8 @@ class UI:
     DISPLAY_SECOND_SEPARATOR_X = 900
     DISPLAY_WIND_X = 1050
     DISPLAY_WIND_COLOR = 0x00FF00
+    DISPLAY_CROSSHAIR_X_OFFSET = 80
+    DISPLAY_CROSSHAIR_Y_OFFSET = 30
 
     def __init__(self):
 
@@ -207,8 +211,10 @@ class UI:
     def _showCrosshair(self, display, width, height, chanval_x, chanval_y,
             ctrx, label, font_color, indicator_color):
 
-        self._drawText(display, label, ctrx-80, height-30,
-                font_color, 25)
+        self._drawText(display, label,
+                ctrx-self.DISPLAY_CROSSHAIR_X_OFFSET,
+                height-self.DISPLAY_CROSSHAIR_Y_OFFSET,
+                font_color, self.DISPLAY_STICK_LABEL_FONT_SIZE)
 
         display.setColor(self.DISPLAY_CROSSHAIR_COLOR)
         h2 = height / 2
