@@ -55,6 +55,7 @@ class UI:
     DISPLAY_CROSSHAIR_COLOR = 0x888888
     DISPLAY_FONT_COLOR = 0xFFFFFF
     DISPLAY_LEFT_STICK_COLOR = 0x00EEFF
+    DISPLAY_RIGHT_STICK_COLOR = 0xFFAB00
     DISPLAY_STICK_DOT_RADIUS = 10
         
 
@@ -157,6 +158,9 @@ class UI:
 
         self._showStick(display, width, height, sticks[3], sticks[0],
                 width * 0.125, 'THR/YAW', self.DISPLAY_LEFT_STICK_COLOR)
+
+        self._showStick(display, width, height, sticks[1], sticks[2],
+                width * 0.400, 'PIT/ROL', self.DISPLAY_RIGHT_STICK_COLOR)
 
     def _showStick(self, display, width, height, chanval_x, chanval_y, ctrx,
             label, color):
