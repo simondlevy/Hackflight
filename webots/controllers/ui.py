@@ -61,7 +61,7 @@ class UI:
     DISPLAY_CONTROL_LEVEL_COLOR_OFF = 0x555555
     DISPLAY_CROSSHAIR_THICKNESS = 3
     DISPLAY_CROSSHAIR_COLOR = 0x888888
-    DISPLAY_LABEL_COLOR = 0xFFFFFF
+    DISPLAY_STICK_LABEL_COLOR = 0xFFFFFF
     DISPLAY_LEFT_STICK_COLOR = 0x00EEFF
     DISPLAY_RIGHT_STICK_COLOR = 0xFFAB00
     DISPLAY_STICK_DOT_RADIUS = 10
@@ -162,13 +162,13 @@ class UI:
         # Reset alpha to fully opaque for foreground elements
         display.setAlpha(1.0)
 
-        self._showCrosshair(display, width, height, sticks[3], sticks[0],
+        self._showStick(display, width, height, sticks[3], sticks[0],
                 self.DISPLAY_LEFT_STICK_X, 'THR/YAW',
-                0xFFFFFF, self.DISPLAY_LEFT_STICK_COLOR)
+                self.DISPLAY_LEFT_STICK_COLOR)
 
-        self._showCrosshair(display, width, height, sticks[1], sticks[2],
+        self._showStick(display, width, height, sticks[1], sticks[2],
                 self.DISPLAY_RIGHT_STICK_X, 'PIT/ROL',
-                0xFFFFFF, self.DISPLAY_RIGHT_STICK_COLOR)
+                self.DISPLAY_RIGHT_STICK_COLOR)
 
         self._drawVerticalSeparator(
                 display, height, self.DISPLAY_FIRST_SEPARATOR_X)
@@ -184,7 +184,7 @@ class UI:
 
         self._showCrosshair(display, width, height, 0, 0,
                 self.DISPLAY_WIND_X, 'Wind (kph)',
-                0x00FF00, self.DISPLAY_WIND_COLOR)
+                self.DISPLAY_WIND_COLOR, self.DISPLAY_WIND_COLOR)
 
     def _drawVerticalSeparator(self, display, height, x):
 
@@ -198,13 +198,17 @@ class UI:
                 self.DISPLAY_CONTROL_LEVEL_COLOR_OFF),
                 self.DISPLAY_CONTROL_LEVEL_FONT_SIZE)
 
+    def _showStick(self, display, width, height, chanval_x, chanval_y,
+            ctrx, label, indicator_color):
+
+        self._showCrosshair(display, width, height, chanval_x, chanval_y,
+            ctrx, label, self.DISPLAY_STICK_LABEL_COLOR, indicator_color)
+
     def _showCrosshair(self, display, width, height, chanval_x, chanval_y,
             ctrx, label, font_color, indicator_color):
 
         self._drawText(display, label, ctrx-80, height-30,
                 font_color, 25)
-
-        # Draw crosshair
 
         display.setColor(self.DISPLAY_CROSSHAIR_COLOR)
         h2 = height / 2
