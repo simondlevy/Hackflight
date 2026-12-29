@@ -201,14 +201,6 @@ class UI:
                             self.DISPLAY_WIND_COLOR,
                             self.DISPLAY_WIND_COLOR)
 
-        '''
-        self._drawText(display, '(N=%d,E=%d)' % (ws_n, ws_e),
-                ws_dot_x+self.DISPLAY_CROSSHAIR_DOT_RADIUS,
-                ws_dot_y-3*self.DISPLAY_CROSSHAIR_DOT_RADIUS,
-                self.DISPLAY_WIND_COLOR,
-                self.DISPLAY_WIND_SPEED_FONT_SIZE)
-        '''
-
     def _windSignToName(self, val, names):
         return ('%2d %s' % (abs(val), names[0] if val < 0 else names[1]))
 
