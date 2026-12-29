@@ -14,35 +14,35 @@
 
 #pragma once
 
+#include <datatypes.hpp>
 #include <firmware/fc/imu/lpf.hpp>
-#include <firmware/fc/imu/three_axis.hpp>
 
 namespace hf {
 
-    class ThreeAxisLpf {
+    class Vec3Lpf {
 
         public:
 
-            ThreeAxis output;
+            Vec3 output;
 
-            ThreeAxisLpf() = default;
+            Vec3Lpf() = default;
 
-            ThreeAxisLpf(const ThreeAxis & output,
+            Vec3Lpf(const Vec3 & output,
                     const LPF &x, const LPF &y, const LPF &z)
                 : output(output), x_(x), y_(y), z_(z) {}
 
-            ThreeAxisLpf& operator=(const ThreeAxisLpf& other) = default;
+            Vec3Lpf& operator=(const Vec3Lpf& other) = default;
 
-            static auto Apply(const ThreeAxisLpf & lpf, const ThreeAxis & in,
-                    const float cutoff_freq) -> ThreeAxisLpf
+            static auto Apply(const Vec3Lpf & lpf, const Vec3 & in,
+                    const float cutoff_freq) -> Vec3Lpf
             {
                 const auto x = LPF::Apply(lpf.x_, in.x, cutoff_freq);
                 const auto y = LPF::Apply(lpf.y_, in.y, cutoff_freq);
                 const auto z = LPF::Apply(lpf.z_, in.z, cutoff_freq);
 
-                const auto output = ThreeAxis(x.output, y.output, z.output);
+                const auto output = Vec3(x.output, y.output, z.output);
 
-                return ThreeAxisLpf(output, x, y, z);
+                return Vec3Lpf(output, x, y, z);
             }
 
         private:
@@ -51,6 +51,6 @@ namespace hf {
             LPF y_;
             LPF z_;
 
-    }; // class ThreeAxisLpf
+    }; // class Vec3Lpf
 
 } // namespace hf

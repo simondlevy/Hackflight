@@ -78,11 +78,14 @@ namespace hf {
                     const bool airborne,
                     const float dt,
                     const Mode mode,
-                    const VehicleState & state,
-                    const Axes & setpoint_in,
+                    const State & state,
+                    const Vec4 & setpoint_in,
                     const ControlLevel
                     control_level=kControlPosHold) -> PidController
             {
+                const auto pose = state.pose;
+                const auto dpose = state.dpose;
+
                 // Altitude hold ---------------------------------------------
 
                 const auto  altitude_target =
@@ -91,7 +94,7 @@ namespace hf {
 
                 const auto new_altitude_target = Num::ConstrainFloat(
                         altitude_target +
-                        setpoint_in.thrust * kAltitudeIncMps * dt,
+                        thrust(setpoint_in) * kAltitudeIncMps * dt,
                         kAltitudeMinM, kAltitudemaxM);
 
                 const auto hovering =
@@ -106,7 +109,7 @@ namespace hf {
                             hovering,
                             dt,
                             new_altitude_target,
-                            state.z,
+                            pose.loc.z,
                             -kClimbRateMax,
                             +kClimbRateMax,
                             0);
@@ -120,10 +123,11 @@ namespace hf {
                             kClimbRateP,
                             kClimbRateI,
                             kClimbRateIntegralLimit,
-                            hovering || (state.z > kAltitudeLandingM), // airborne?
+                            hovering ||
+                            (pose.loc.z > kAltitudeLandingM), // airborne?
                             dt,
                             climbrate_target,
-                            state.dz,
+                            dpose.loc.z,
                             0,     // minval
                             1,     // maxval
                             0.5);  // offset
@@ -131,9 +135,10 @@ namespace hf {
                 // Position hold ---------------------------------------------
 
                 // Rotate world-coordinate velocities into body coordinates
-                const auto dxw = state.dx;
-                const auto dyw = state.dy;
-                const auto psi = Num::kDeg2Rad * state.psi;
+                const auto dxw = dpose.loc.x;
+                const auto dyw = dpose.loc.y;
+                const auto psi = Num::kDeg2Rad * pose.rot.z;
+
                 const auto cospsi = cos(psi);
                 const auto sinpsi = sin(psi);
                 const auto dxb =  dxw * cospsi + dyw * sinpsi;
@@ -147,7 +152,7 @@ namespace hf {
                             kPositionIntegralLimit,
                             airborne,
                             dt,
-                            setpoint_in.roll,
+                            roll(setpoint_in),
                             dyb,
                             -kPositionMaxDemandDegrees,
                             +kPositionMaxDemandDegrees,
@@ -161,7 +166,7 @@ namespace hf {
                             kPositionIntegralLimit,
                             airborne,
                             dt,
-                            setpoint_in.pitch,
+                            pitch(setpoint_in),
                             dxb,
                             -kPositionMaxDemandDegrees,
                             +kPositionMaxDemandDegrees,
@@ -170,11 +175,11 @@ namespace hf {
                 const auto hold_position = control_level == kControlPosHold;
 
                 const auto roll_demand = hold_position ? position_y_pid.output :
-                    BypassPositionControl(setpoint_in.roll,
+                    BypassPositionControl(roll(setpoint_in),
                             kPositionMaxDemandDegrees);
 
                 const auto pitch_demand = hold_position ? position_x_pid.output :
-                    BypassPositionControl(setpoint_in.pitch,
+                    BypassPositionControl(pitch(setpoint_in),
                             kPositionMaxDemandDegrees);
 
                 // Stabilize  ------------------------------------------------
@@ -188,8 +193,8 @@ namespace hf {
                         dt,
                         airborne,
                         roll_demand,
-                        state.phi,
-                        -state.dphi);
+                        pose.rot.x,
+                        -dpose.rot.x);
 
                 const auto pitch_pid = AxisPid::Run(
                         pc.pitch_pid_,
@@ -200,8 +205,8 @@ namespace hf {
                         dt,
                         airborne,
                         pitch_demand,
-                        state.theta,
-                        -state.dtheta);
+                        pose.rot.y,
+                        -dpose.rot.y);
 
                 const auto yaw_pid = AxisPid::Run(
                         pc.yaw_pid_,
@@ -211,14 +216,14 @@ namespace hf {
                         kYawIntegralLimit,
                         dt,
                         airborne,
-                        setpoint_in.yaw * kYawMaxDps,
-                        state.dpsi);
+                        yaw(setpoint_in) * kYawMaxDps,
+                        dpose.rot.z);
 
-                const auto setpoint_out = Axes(
+                const auto setpoint_out = Vec4(
 
                         control_level > kControlStabilize ?
                         climbrate_pid.output :
-                        (setpoint_in.thrust + 1) / 2, // [-1,+1] => [0,1]
+                        (thrust(setpoint_in) + 1) / 2, // [-1,+1] => [0,1]
 
                         roll_pid.output,
                         pitch_pid.output,
@@ -236,7 +241,7 @@ namespace hf {
                         setpoint_out);
             }
 
-            static auto GetSetpoint(const PidController & pc) -> Axes
+            static auto GetSetpoint(const PidController & pc) -> Vec4
             {
                 return pc.setpoint_;
             }
@@ -253,7 +258,7 @@ namespace hf {
 
         private:
 
-            Axes setpoint_;
+            Vec4 setpoint_;
 
             float altitude_target_;
 
@@ -266,7 +271,7 @@ namespace hf {
                     const AxisPid & roll_pid,
                     const AxisPid & pitch_pid,
                     const AxisPid & yaw_pid,
-                    const Axes & setpoint)
+                    const Vec4 & setpoint)
                 :
                     setpoint_(setpoint),
                     altitude_target_(altitude_target),

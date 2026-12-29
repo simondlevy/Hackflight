@@ -47,19 +47,18 @@ class PluginHelper {
 
             hf::Mode mode;
             hf::PidController::ControlLevel pid_control_level;
-            hf::Axes setpoint;
-            hf::Simulator::WindSpeed wind_speed;
+            hf::Vec4 setpoint;
+            hf::Vec2 wind_speed;
 
         } message_t;
 
         dBodyID robot_body;
 
-        PluginHelper() : PluginHelper(0, 0, 0, 0, 0, 0) {}
+        PluginHelper() : PluginHelper(hf::Pose()) {}
 
-        PluginHelper(const float x, const float y, const float z,
-                const float phi, const float theta, const float psi)
+        PluginHelper(const hf::Pose & pose)
         {
-            simulator_ = hf::Simulator( x, y, z, phi, theta, psi);
+            simulator_ = hf::Simulator(pose);
 
             robot_body = InitBody(kRobotName);
 
@@ -115,11 +114,11 @@ class PluginHelper {
         auto RunSimulator(
                 hf::Simulator::EffectorFun effector_fun,
                 const hf::Simulator::VehicleParams & vehicle_params,
-                const hf::Simulator::WindSpeed & wind_speed,
+                const hf::Vec2& wind_speed,
                 const hf::Mode mode,
-                const hf::Axes & setpoint,
+                const hf::Vec4 & setpoint,
                 const hf::PidController::ControlLevel pid_control_level =
-                hf::PidController::kControlPosHold) -> hf::VehicleState
+                hf::PidController::kControlPosHold) -> hf::Pose
         {
             simulator_ = hf::Simulator::Step(
                     simulator_,
@@ -130,28 +129,34 @@ class PluginHelper {
                     wind_speed,
                     pid_control_level);
 
-            return hf::Simulator::GetState(simulator_);
+            return hf::Simulator::GetPose(simulator_);
         }
 
         void SetDbody(
                 const hf::Simulator::VehicleParams vparams,
-                const hf::VehicleState & state)
+                const hf::Pose & pose)
         {
+            // Extract location and rotation from pose
+            const auto loc = pose.loc;
+            const auto rot = pose.rot;
+
             // Add leg height to altitude to avoid sinking below floor
-            const auto z = std::max(0.f, state.z) + vparams.leg_height;
+            const auto z = std::max(0.f, loc.z) + vparams.leg_height;
 
             // Negate Y to make leftward positive
-            dBodySetPosition(robot_body, state.x, -state.y, z);
+            dBodySetPosition(robot_body, loc.x, -loc.y, z);
 
             // Turn Euler angles into quaternion, negating psi for nose-left
             // positive
-
-            const auto cr = (float)cos(state.phi / 2);
-            const auto sr = (float)sin(state.phi / 2);
-            const auto cp = (float)cos(state.theta / 2);
-            const auto sp = (float)sin(state.theta / 2);
-            const auto cy = (float)cos(-state.psi / 2);
-            const auto sy = (float)sin(-state.psi / 2);
+            const auto phi = rot.x;
+            const auto theta = rot.y;
+            const auto psi = rot.z;
+            const auto cr = (float)cos(phi / 2);
+            const auto sr = (float)sin(phi / 2);
+            const auto cp = (float)cos(theta / 2);
+            const auto sp = (float)sin(theta / 2);
+            const auto cy = (float)cos(-psi / 2);
+            const auto sy = (float)sin(-psi / 2);
 
             const dQuaternion q = {
                 cr * cp * cy + sr * sp * sy,
@@ -164,23 +169,26 @@ class PluginHelper {
         }
 
         void WriteLog(
-                const hf::VehicleState & state,
+                const hf::Pose & pose,
                 const hf::Mode mode,
-                const hf::Axes cmd_setpoint,
+                const hf::Vec4 cmd_setpoint,
                 const hf::Simulator::VehicleParams vparams)
         {
             const auto pid_setpoint =
                 hf::Simulator::GetPidSetpoint(simulator_);
 
+            const auto loc = pose.loc;
+            const auto rot = pose.rot;
+
             std::fprintf(logfile_,
                     "%f,%d,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f\n",
                     GetCurrentTime(), mode,
-                    cmd_setpoint.thrust, cmd_setpoint.roll,
-                    cmd_setpoint.pitch, cmd_setpoint.yaw,
-                    pid_setpoint.thrust, pid_setpoint.roll,
-                    pid_setpoint.pitch, pid_setpoint.yaw,
-                    state.x, state.y, state.z+vparams.leg_height,
-                    state.phi, state.theta, state.psi);
+                    thrust(cmd_setpoint), roll(cmd_setpoint),
+                    pitch(cmd_setpoint), yaw(cmd_setpoint),
+                    thrust(pid_setpoint), roll(pid_setpoint),
+                    pitch(pid_setpoint), yaw(pid_setpoint),
+                    loc.x, loc.y, loc.z+vparams.leg_height,
+                    rot.x, rot.y, rot.z);
 
             fflush(logfile_);
 

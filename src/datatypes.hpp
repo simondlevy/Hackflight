@@ -16,64 +16,117 @@
 
 #pragma once
 
-#include <stdint.h>
-#include <string.h>
-
 namespace hf {
 
-    class VehicleState {
+    class Vec2 {
 
         public:
 
-            float x;       // positive forward
-            float dx;      // positive forward
-            float y;       // positive rightward
-            float dy;      // positive rightward
-            float z;       // positive upward
-            float dz;      // positive upward
-            float phi;     // positive roll right
-            float dphi;    // positive roll right
-            float theta;   // positive nose down
-            float dtheta;  // positive nose down
-            float psi;     // positive nose right
-            float dpsi;    // positive nose right
+            float x, y;
 
-            VehicleState() = default;
+            Vec2() = default;
 
-            VehicleState (const float x, const float dx, const float y, const
-                    float dy, const float z, const float dz, const float phi,
-                    const float dphi, const float theta, const float dtheta,
-                    const float psi, const float dpsi) :
-                x(x), dx(dx), y(y), dy(dy), z(z), dz(dz), phi(phi), dphi(dphi),
-                theta(theta), dtheta(dtheta), psi(psi), dpsi(dpsi) {}
+            Vec2(const float x, const float y) : x(x), y(y) {}
 
-            // For initializing pose
-            VehicleState(const float x, const float y, const float z, const
-                    float phi, const float theta, const float psi)
-                : x(x), dx(0), y(y), dy(0), z(z), dz(0), phi(phi), dphi(0),
-                theta(theta), dtheta(0), psi(psi), dpsi(0) {}
+            Vec2& operator=(const Vec2& v) = default;
 
-            VehicleState& operator=(const VehicleState& other) = default;
+            Vec2 operator+(const Vec2& v) const {return {x+v.x, y+v.y};}
+            Vec2 operator-(const Vec2& v) const {return {x-v.x, y-v.y};}
+            Vec2 operator*(const Vec2& v) const {return {x*v.x, y*v.y};}
+            Vec2 operator*(const float s) const {return {x*s, y*s};}
+            Vec2 operator/(const float s) const {return {x/s, y/s};}
+    };
 
-            VehicleState operator*(const float scalar) const
+    class Vec3 {
+
+        public:
+
+            float x, y, z;
+
+            Vec3() = default;
+
+            Vec3(const float x, const float y, const float z) 
+                : x(x), y(y), z(z) {}
+
+            Vec3& operator=(const Vec3& v) = default;
+
+            Vec3 operator+(const Vec3& v) const {return {x+v.x, y+v.y, z+v.z};}
+            Vec3 operator-(const Vec3& v) const {return {x-v.x, y-v.y, z-v.z};}
+            Vec3 operator*(const Vec3& v) const {return {x*v.x, y*v.y, z*v.z};}
+            Vec3 operator*(const float s) const {return {x*s, y*s, z*s};}
+            Vec3 operator/(const float s) const {return {x/s, y/s, z/s};}
+
+            bool operator<(const float v) const
             {
-                return {scalar*x, scalar*dx, scalar*y, scalar*dy, scalar*z,
-                    scalar*dz, scalar*phi, scalar*dphi, scalar*theta,
-                    scalar*dtheta, scalar*psi, scalar*dpsi};
+                return x < v && y < v && z < v;
+            }
+    };
+
+    class Vec4 {
+
+        public:
+
+            float w, x, y, z;
+
+            Vec4() = default;
+
+            Vec4
+                (const float w, const float x, const float y, const float z) 
+                : w(w), x(x), y(y), z(z) {}
+
+            Vec4& operator=(const Vec4& other) = default;
+
+            Vec4 operator*(const float s) const {return {w*s, x*s, y*s, z*s};}
+            Vec4 operator/(const float s) const {return {w/s, x/s, y/s, z/s};}
+    };
+
+
+    class Pose {
+
+        public:
+
+            Vec3 loc; // positive forward, rightward, upward
+            Vec3 rot; // positive roll right, nose down, nose right
+
+            Pose() = default;
+
+            Pose (const Vec3 & loc, const Vec3 & rot) : loc(loc), rot(rot) {}
+
+            Pose& operator=(const Pose& other) = default;
+
+            Pose operator*(const float scalar) const
+            {
+                return {loc*scalar, rot*scalar};
             }
 
-            VehicleState operator+(const VehicleState & other) const
+            Pose operator+(const Pose & other) const
             {
-                return {x+other.x, dx+other.dx, y+other.y, dy+other.dy,
-                    z+other.z, dz+other.dz, phi+other.phi, dphi+other.dphi,
-                    theta+other.theta, dtheta+other.dtheta, psi+other.psi,
-                    dpsi+other.dpsi};
+                return {{loc+other.loc}, {rot+other.rot}};
             }
 
-            static auto Landed(const float x, const float y,
-                    const float psi) -> VehicleState
+    };
+
+    class State {
+
+        public:
+
+            // Pose and its first temporal derivative
+            Pose pose, dpose;
+
+            State() = default;
+
+            State(const State & other) = default;
+
+            State(Pose pose, Pose dpose) : pose(pose), dpose(dpose) {}
+
+            State operator+(const State & other) const
             {
-                return {x, 0, y, 0, 0, 0, 0, 0, 0, 0, psi, 0};
+                return {pose+other.pose, dpose+other.dpose};
+            }
+
+            State operator*(const float scalar) const
+            {
+                return State(pose*scalar, dpose*scalar);
             }
     };
 
@@ -87,26 +140,8 @@ namespace hf {
 
     } Mode;
 
-    class Axes {
-
-        public:
-
-            float thrust;  // positve upward
-            float roll;    // positive roll right
-            float pitch;   // positive nose down
-            float yaw;     // positive nose right
-
-            Axes() = default;
-
-            Axes
-                (const float t, const float r, const float p, const float y) 
-                : thrust(t), roll(r), pitch(p), yaw(y) {}
-
-            Axes& operator=(const Axes& other) = default;
-
-            Axes operator*(const float s) const
-            {
-                return {s*thrust, s*roll, s*pitch, s*yaw};
-            }
-    };
+    auto thrust(const Vec4 & v)  { return v.w; }
+    auto roll(const Vec4 & v)  { return v.x; }
+    auto pitch(const Vec4 & v)  { return v.y; }
+    auto yaw(const Vec4 & v)  { return v.z; }
 }

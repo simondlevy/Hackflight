@@ -47,4 +47,9 @@ class Num {
         {
             return a > b ? a : b;
         }
+
+        static auto Sign(const float x) -> float
+        {
+            return x < 0 ? -1 : x > 0 ? + 1 : 0;
+        }
 };

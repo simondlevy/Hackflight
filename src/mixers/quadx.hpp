@@ -56,12 +56,12 @@ namespace hf {
 
             QuadXMixer& operator=(const QuadXMixer& other) = default;
 
-            static auto Run(const Axes & setpoint)-> QuadXMixer
+            static auto Run(const Vec4 & setpoint)-> QuadXMixer
             {
-                const auto t = setpoint.thrust;
-                const auto r = setpoint.roll;
-                const auto p = setpoint.pitch;
-                const auto y = setpoint.yaw;
+                const auto t = thrust(setpoint);
+                const auto r = roll(setpoint);
+                const auto p = pitch(setpoint);
+                const auto y = yaw(setpoint);
 
                 return QuadXMixer(
                         t - r + p - y,

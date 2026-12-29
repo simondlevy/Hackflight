@@ -236,9 +236,9 @@ static void SendTelemetry(const hf::FlightController & fc)
 
 static hf::QuadXMixer mixer_;
 
-//static std::vector<uint8_t> kMotorPins = {23, 0, 8, 7};
+static std::vector<uint8_t> kMotorPins = {23, 0, 8, 7};
 //static std::vector<uint8_t> kMotorPins = {4, 5, 2, 3};
-static std::vector<uint8_t> kMotorPins = {5, 4, 7, 6};
+//static std::vector<uint8_t> kMotorPins = {5, 4, 7, 6};
 
 DshotTeensy4 motors_ = DshotTeensy4(kMotorPins);
 
@@ -262,7 +262,6 @@ static void RunMixerAndMotors(const hf::FlightController & fc)
     // Run motors if safe
     if (hf::FlightController::IsSafeToFly(fc)) {
         const auto motorvals = MotorsGetValues();
-        debugger_.Report(motorvals);
         motors_.run(hf::FlightController::IsArmed(fc), motorvals);
     }
 }

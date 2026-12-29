@@ -170,7 +170,7 @@ namespace hf {
                         fc.optical_flow_filter_,
                         fc.zranger_filter_,
                         fc.imu_filter_,
-                        EKF::getVehicleState(fc.ekf_),
+                        EKF::getState(fc.ekf_),
                         UpdateMode(fc, msec, control_level, ignore_flip),
                         UpdateFlyingStatus(fc, msec),
                         UpdateStartedFlyingTime(fc, msec, motorvals),
@@ -278,7 +278,7 @@ namespace hf {
                 //return GetFullTelemetryBytes(fc);
             }
 
-            static auto GetPidSetpoint(const FlightController & fc) -> Axes
+            static auto GetPidSetpoint(const FlightController & fc) -> Vec4
             {
                 return PidController::GetSetpoint(fc.pid_controller_);
             }
@@ -319,7 +319,7 @@ namespace hf {
 
             // For debugging
             static auto GetReceiverSetpoint(
-                    const FlightController & fc) -> Axes
+                    const FlightController & fc) -> Vec4
             {
                 return MakeReceiverSetpoint(fc);
             }
@@ -331,7 +331,7 @@ namespace hf {
                     const OpticalFlowFilter & optical_flow_filter,
                     const ZRangerFilter & zranger_filter,
                     const ImuFilter & imu_filter,
-                    const VehicleState & state,
+                    const State & state,
                     const Mode & mode,
                     const bool is_flying,
                     const uint32_t started_flying_msec,
@@ -385,10 +385,9 @@ namespace hf {
                 return timed_out ? false : true;
             } 
 
-            static auto IsFlipped(const VehicleState & state) -> bool
+            static auto IsFlipped(const Vec3 & rot) -> bool
             {
-                return IsFlippedAngle(state.theta) ||
-                    IsFlippedAngle(state.phi); 
+                return IsFlippedAngle(rot.x) || IsFlippedAngle(rot.y);
             }
 
             static auto IsFlippedAngle(const float angle) -> bool
@@ -396,9 +395,9 @@ namespace hf {
                 return fabs(angle) > kTiltAngleFlippedMinDeg;
             }
 
-            static auto MakeReceiverSetpoint(const FlightController & fc) -> Axes
+            static auto MakeReceiverSetpoint(const FlightController & fc) -> Vec4
             {                
-                return Axes(
+                return Vec4(
                         GetReceiverThrottle(fc),
                         GetReceiverRoll(fc),
                         GetReceiverPitch(fc),
@@ -468,7 +467,7 @@ namespace hf {
                 return 
 
                     //  Vehicle flipped over: enter panic mode
-                    IsFlipped(fc.state_) && !ignore_flip ? kModePanic :
+                    IsFlipped(fc.state_.pose.rot) && !ignore_flip ? kModePanic :
 
                     // Panic mode: can't recover
                     fc.mode_ == kModePanic ? kModePanic :
@@ -604,21 +603,21 @@ namespace hf {
 
                     fc.voltage_,
 
-                    setpoint.thrust,
-                    setpoint.roll,
-                    setpoint.pitch,
-                    setpoint.yaw,
+                    thrust(setpoint),
+                    roll(setpoint),
+                    pitch(setpoint),
+                    yaw(setpoint),
 
-                    fc.state_.dx,
-                    fc.state_.dy,
-                    fc.state_.z,
-                    fc.state_.dz,
-                    fc.state_.phi,
-                    fc.state_.dphi,
-                    fc.state_.theta,
-                    fc.state_.dtheta,
-                    fc.state_.psi,
-                    fc.state_.dpsi
+                    fc.state_.dpose.loc.x,
+                    fc.state_.dpose.loc.y,
+                    fc.state_.pose.loc.z,
+                    fc.state_.dpose.loc.z,
+                    fc.state_.pose.rot.x,
+                    fc.state_.dpose.rot.x,
+                    fc.state_.pose.rot.y,
+                    fc.state_.dpose.rot.y,
+                    fc.state_.pose.rot.z,
+                    fc.state_.dpose.rot.z
                 };
 
                 MspSerializer telemetry_serializer;
@@ -663,7 +662,7 @@ namespace hf {
             ImuFilter imu_filter_;
 
             // Vehicle state
-            VehicleState state_;
+            State state_;
 
             // Idle, armed, etc.
             Mode mode_;

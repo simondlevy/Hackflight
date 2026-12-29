@@ -29,7 +29,7 @@ namespace hf {
 
             static auto Run(
                     const Simulator::VehicleParams vparams,
-                    const Axes & setpoint) -> Axes
+                    const Vec4 & setpoint) -> Vec4
             {
                 static QuadXMixer mixer_;
 
@@ -47,7 +47,7 @@ namespace hf {
                         vparams, mixer_.lf_cw);
 
                 // Return forces along each axis (thrust, roll, pitch, yaw)
-                return Axes(
+                return Vec4(
                          o_rr_cw + o_rf_ccw + o_lr_ccw + o_lr_cw,
                         -o_rr_cw - o_rf_ccw + o_lr_ccw + o_lr_cw,
                          o_rr_cw - o_rf_ccw + o_lr_ccw - o_lr_cw,

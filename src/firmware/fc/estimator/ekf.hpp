@@ -18,7 +18,6 @@
 
 #include <array>
 
-#include <firmware/fc/estimator/quaternion.hpp>
 #include <firmware/fc/estimator/rotation.hpp>
 #include <firmware/fc/estimator/three_axis_subsampler.hpp>
 #include <firmware/fc/imu/filter.hpp>
@@ -44,15 +43,17 @@ namespace hf {
             static constexpr float kProcessNoiseVelocity = 0;
             static constexpr float kProcessNoisePosition = 0;
             static constexpr float kProcessNoiseAttitude = 0;
-            static constexpr float kMeasurementNoiseGyroRollPitch = 0.1f; // radians per second
-            static constexpr float kMeasurementNoiseGyroYaw = 0.1f;       // radians per second
+            static constexpr float kMeasurementNoiseGyroRollPitch = 0.1f; // rad/s
+            static constexpr float kMeasurementNoiseGyroYaw = 0.1f;       // rad/s
 
             static constexpr float kGravity = 9.81;
 
-            //We do get the measurements in 10x the motion pixels (experimentally measured)
+            //We do get the measurements in 10x the motion pixels
+            //(experimentally measured)
             static constexpr float kFlowResolution = 0.1;
 
-            // The bounds on the covariance, these shouldn't be hit, but sometimes are... why?
+            // The bounds on the covariance, these shouldn't be hit, but
+            // sometimes are... why?
             static constexpr float MaxCovariance = 100;
             static constexpr float MinCovariance = 1e-6;
 
@@ -124,15 +125,17 @@ namespace hf {
 
                 did_predict_ = false;
                 last_prediction_msec_ = 0;
+
+                q_ = {1, 0, 0, 0};
             }
 
             EKF(
                     const Core & core,
-                    const Quaternion & q,
+                    const Vec4 & q,
                     const Rotation & r,
-                    const ThreeAxis & gyro_latest,
-                    const ThreeAxisSubSampler & accel_subsampler,
-                    const ThreeAxisSubSampler & gyro_subsampler,
+                    const Vec3 & gyro_latest,
+                    const Vec3SubSampler & accel_subsampler,
+                    const Vec3SubSampler & gyro_subsampler,
                     const bool did_update_with_flow_deck,
                     const ZRangerFilter & zranger_filter_latest_,
                     const OpticalFlowFilter & optical_flow_filter_latest_,
@@ -149,7 +152,8 @@ namespace hf {
                     did_update_with_flow_deck_(did_update_with_flow_deck),
                     zranger_filter_latest_(zranger_filter_latest_),
                     optical_flow_filter_latest_(optical_flow_filter_latest_),
-                    last_process_noise_update_msec_(last_process_noise_update_msec_),
+                    last_process_noise_update_msec_(
+                            last_process_noise_update_msec_),
                     did_predict_(did_predict),
                     last_prediction_msec_(last_prediction_msec) {}
 
@@ -157,10 +161,10 @@ namespace hf {
                     const bool isFlying) -> EKF
             {
                 const auto accel_subsampler =
-                    ThreeAxisSubSampler::Finalize(ekf.accel_subsampler_);
+                    Vec3SubSampler::Finalize(ekf.accel_subsampler_);
 
                 const auto gyro_subsampler =
-                    ThreeAxisSubSampler::Finalize(ekf.gyro_subsampler_);
+                    Vec3SubSampler::Finalize(ekf.gyro_subsampler_);
 
                 const auto dt = (msec_curr - ekf.last_prediction_msec_) / 1000.f;
 
@@ -180,9 +184,12 @@ namespace hf {
                 const auto tmpSPY = ekf.core.x[kStateVy];
                 const auto tmpSPZ = ekf.core.x[kStateVz];
 
-                // position updates in the body frame (will be Rotated to inertial frame)
-                const auto dx = ekf.core.x[kStateVx] * dt + (isFlying ? 0 : accel.x * dt2 / 2);
-                const auto dy = ekf.core.x[kStateVy] * dt + (isFlying ? 0 : accel.y * dt2 / 2);
+                // position updates in the body frame (will be Rotated to
+                // inertial frame)
+                const auto dx = ekf.core.x[kStateVx] * dt + (isFlying ? 0 :
+                        accel.x * dt2 / 2);
+                const auto dy = ekf.core.x[kStateVy] * dt + (isFlying ? 0 :
+                        accel.y * dt2 / 2);
 
                 // thrust can only be produced in the body's Z direction
                 const auto dz = ekf.core.x[kStateVz] * dt + accel.z * dt2 / 2; 
@@ -193,40 +200,41 @@ namespace hf {
                 // body-velocity update: accelerometers - gyros cross velocity
                 // - gravity in body frame
                 auto x = Vector();
-                x[kStateZ] = ekf.core.x[kStateZ] + ekf.r_.zx * dx + ekf.r_.zy * dy +
-                    ekf.r_.zz * dz - kGravity * dt2 / 2;
+                x[kStateZ] = ekf.core.x[kStateZ] + ekf.r_.zx * dx + ekf.r_.zy *
+                    dy + ekf.r_.zz * dz - kGravity * dt2 / 2;
 
-                x[kStateVx] = ekf.core.x[kStateVx] + dt * (accelx + gyro.z * tmpSPY -
-                        gyro.y * tmpSPZ - kGravity * ekf.r_.zx);
+                x[kStateVx] = ekf.core.x[kStateVx] + dt * (accelx + gyro.z *
+                        tmpSPY - gyro.y * tmpSPZ - kGravity * ekf.r_.zx);
 
-                x[kStateVy] = ekf.core.x[kStateVy] + dt * (accely - gyro.z * tmpSPX +
-                        gyro.x * tmpSPZ - kGravity * ekf.r_.zy);
+                x[kStateVy] = ekf.core.x[kStateVy] + dt * (accely - gyro.z *
+                        tmpSPX + gyro.x * tmpSPZ - kGravity * ekf.r_.zy);
 
-                x[kStateVz] = ekf.core.x[kStateVz] + dt * (accel.z + gyro.y * tmpSPX -
-                        gyro.x * tmpSPY - kGravity * ekf.r_.zz);
+                x[kStateVz] = ekf.core.x[kStateVz] + dt * (accel.z + gyro.y *
+                        tmpSPX - gyro.x * tmpSPY - kGravity * ekf.r_.zz);
 
                 x[kStateD0] = ekf.core.x[kStateD0];
                 x[kStateD1] = ekf.core.x[kStateD1];
                 x[kStateD2] = ekf.core.x[kStateD2];
 
-                // Attitude update (Rotate by gyroscope): we do this in quaternions
-                // this is the gyroscope angular velocity integrated over the sample period
+                // Attitude update (Rotate by gyroscope): we do this in
+                // quaternions this is the gyroscope angular velocity
+                // integrated over the sample period
                 const auto dtw = gyro * dt;
 
                 // compute the quaternion values in [w,x,y,z] order
-                auto tmpq = Rotate(dtw, ekf.q_);
+                auto tmpq = RotateQuaternion(dtw, ekf.q_);
 
                 const auto keep = 1.0f - kRollPitchZeroReversion;
 
                 const auto newtmpq = isFlying ? tmpq : 
-                    Quaternion(
+                    Vec4(
                             tmpq.w = keep * tmpq.w + kRollPitchZeroReversion,
                             tmpq.x = keep * tmpq.x, 
                             tmpq.y = keep * tmpq.y, 
                             tmpq.z = keep * tmpq.z); 
 
                 // normalize and store the result
-                const auto q = newtmpq / Quaternion::L2Norm(newtmpq);
+                const auto q = newtmpq / L2Norm(newtmpq);
 
                 return EKF(
                         Core(x, P),
@@ -250,7 +258,8 @@ namespace hf {
                     const uint32_t msec_curr) -> EKF
             {
                 const auto dt =
-                    (msec_curr - ekf.last_process_noise_update_msec_) / 1000.0f;
+                    (msec_curr - ekf.last_process_noise_update_msec_) /
+                    1000.0f;
 
                 const auto dtpositive = dt > 0;
 
@@ -268,10 +277,10 @@ namespace hf {
                 const auto last_process_noise_update_msec_ =
                     dtpositive ? msec_curr : ekf.last_process_noise_update_msec_;
 
-                const auto accel_subsampler = ThreeAxisSubSampler::Accumulate(
+                const auto accel_subsampler = Vec3SubSampler::Accumulate(
                         ekf.accel_subsampler_, imudata.accel_gs);
 
-                const auto gyro_subsampler = ThreeAxisSubSampler::Accumulate(
+                const auto gyro_subsampler = Vec3SubSampler::Accumulate(
                         ekf.gyro_subsampler_, imudata.gyro_dps);
 
                 const auto gyro_latest = imudata.gyro_dps;
@@ -282,24 +291,28 @@ namespace hf {
 
                 const auto coreWithNoise = dtpositive ?
                     Core(ekf.core.x, 
-                            EnforceSymmetry(AddCovarianceNoise(ekf.core.p, noise))) :
-                    ekf.core;
+                            EnforceSymmetry(AddCovarianceNoise(ekf.core.p,
+                                    noise))) : ekf.core;
 
-                const auto coreWithRange = rangeok && ekf.did_update_with_flow_deck_ ?
-                    UpdateWithRange(
+                const auto coreWithRange = rangeok &&
+                    ekf.did_update_with_flow_deck_ ?  UpdateWithRange(
                             coreWithNoise, ekf.zranger_filter_latest_, rzz) :
                     coreWithNoise;
 
-                const auto core_with_range_and_flow = ekf.did_update_with_flow_deck_ ?  
-                    UpdateWithFlow(coreWithRange, ekf.optical_flow_filter_latest_,
+                const auto core_with_range_and_flow =
+                    ekf.did_update_with_flow_deck_ ?
+                    UpdateWithFlow(coreWithRange,
+                            ekf.optical_flow_filter_latest_,
                             gyro_latest, rzz):
                     coreWithRange;
 
-                const auto ready = ekf.did_update_with_flow_deck_ || ekf.did_predict_;
+                const auto ready = ekf.did_update_with_flow_deck_ ||
+                    ekf.did_predict_;
 
-                // Incorporate the attitude error (Kalman filter state) with the attitude
-                const auto v = ThreeAxis(
-                        ekf.core.x[kStateD0], ekf.core.x[kStateD1], ekf.core.x[kStateD2]);
+                // Incorporate the attitude error (Kalman filter state) with
+                // the attitude
+                const auto v = Vec3(ekf.core.x[kStateD0],
+                        ekf.core.x[kStateD1], ekf.core.x[kStateD2]);
 
                 // reset the attitude error
                 const auto x = Vector{
@@ -312,9 +325,10 @@ namespace hf {
                 const auto p = EnforceSymmetry(core_with_range_and_flow.p);
 
                 const auto q = ready &&
-                    (IsBigEnough(v.x) || IsBigEnough(v.y) || IsBigEnough(v.z)) &&
-                    IsSmallEnough(v.x) && IsSmallEnough(v.y) && IsSmallEnough(v.z) ?
-                    ekf.q_ / Quaternion::L2Norm(Rotate(v, ekf.q_)) : ekf.q_;
+                    (IsBigEnough(v.x) || IsBigEnough(v.y) || IsBigEnough(v.z))
+                    && IsSmallEnough(v.x) && IsSmallEnough(v.y) &&
+                    IsSmallEnough(v.z) ?  ekf.q_ / L2Norm(RotateQuaternion(v,
+                                ekf.q_)) : ekf.q_;
 
                 // Convert the new attitude to a rotation matrix, such that we can
                 // Rotate body-frame velocity and accel
@@ -330,7 +344,7 @@ namespace hf {
                             2 * q.x * q.z - 2 * q.w * q.y,
                             2 * q.y * q.z + 2 * q.w * q.x,
                             q.w * q.w - q.x * q.x - q.y * q.y + q.z * q.z) :
-                        
+
                         ekf.r_;
 
                 const auto core = ready ? Core(x, p) : core_with_range_and_flow;
@@ -371,7 +385,7 @@ namespace hf {
                         ekf. last_prediction_msec_);
             }
 
-            static auto getVehicleState(const EKF & ekf) -> VehicleState
+            static auto getState(const EKF & ekf) -> State
             {
                 const auto x = ekf.core.x;
 
@@ -412,26 +426,31 @@ namespace hf {
 
                 const auto dpsi = ekf.gyro_latest_.z;
 
-                // Return psi/dpsi nose-right positive
-                return VehicleState(
-                        0, dx, 0, dy, z, dz, phi, dphi, theta, dtheta, -psi, -dpsi);
+                // Return psi,dpsi nose-right positive
+                return State(
+                        Pose(Vec3(0 ,0, z), Vec3(phi, theta, -psi)),
+                        Pose(Vec3(dx, dy, dz), Vec3(dphi, dtheta, -dpsi)));
+
             }
 
         private:
 
-            // The vehicle's attitude as a quaternion (w,x,y,z) We store as a quaternion
-            // to allow easy normalization (in comparison to a rotation matrix),
-            // while also being robust against singularities (in comparison to euler angles)
-            Quaternion q_;
+            // The vehicle's attitude as a quaternion (w,x,y,z) We store as a
+            // quaternion to allow easy normalization (in comparison to a
+            // rotation matrix), while also being robust against singularities
+            // (in comparison to Euler angles)
+            Vec4 q_;
 
-            // The vehicle's attitude as a rotation matrix (used by the prediction,
-            // updated by the finalization)
+            // The vehicle's attitude as a rotation matrix (used by the
+            // prediction, updated by the finalization)
             Rotation r_;
 
-            ThreeAxis gyro_latest_;
+            Vec3 gyro_latest_;
 
-            ThreeAxisSubSampler accel_subsampler_ = ThreeAxisSubSampler(kGravity);
-            ThreeAxisSubSampler gyro_subsampler_ = ThreeAxisSubSampler(Num::kDeg2Rad);
+            Vec3SubSampler accel_subsampler_ =
+                Vec3SubSampler(kGravity);
+            Vec3SubSampler gyro_subsampler_ =
+                Vec3SubSampler(Num::kDeg2Rad);
 
             bool did_update_with_flow_deck_;
 
@@ -445,7 +464,7 @@ namespace hf {
 
             static auto makeJacobian(
                     const float dt,
-                    const ThreeAxis & gyro,
+                    const Vec3 & gyro,
                     const Vector x,
                     const Rotation & r) -> Matrix
             {
@@ -524,13 +543,15 @@ namespace hf {
             static auto UpdateWithFlow(
                     const Core & core,
                     const OpticalFlowFilter & offilter,
-                    const ThreeAxis & gyro, const float r22) -> Core
+                    const Vec3 & gyro, const float r22) -> Core
             {
                 const auto newcore = UpdateWithFlowAxis(core, offilter.dt, r22,
-                        offilter.dpixelx, offilter.std_dev_x, kStateVx, gyro.y);
+                        offilter.dpixelx, offilter.std_dev_x, kStateVx,
+                        gyro.y);
 
                 return UpdateWithFlowAxis(newcore, offilter.dt, r22,
-                        offilter.dpixely, offilter.std_dev_y, kStateVy, gyro.x);
+                        offilter.dpixely, offilter.std_dev_y, kStateVy,
+                        gyro.x);
             }
 
             static auto UpdateWithRange(
@@ -567,8 +588,8 @@ namespace hf {
 
                 //float thetapix = Num::kDeg2Rad * 4.0f;
                 // [rad]    (same in x and y)
-                // 2*sin(42/2); 42degree is the agnle of aperture, here we computed the
-                // corresponding ground length
+                // 2*sin(42/2); 42degree is the agnle of aperture, here we
+                // computed the corresponding ground length
                 const float thetapix = 0.71674f;
 
                 // Saturate elevation in prediction and correction to avoid
@@ -637,7 +658,8 @@ namespace hf {
                     x[i] = core.x[i] + g[i] * error; 
                 }
 
-                // Add the measurement variance and ensure boundedness and symmetry
+                // Add the measurement variance and ensure boundedness and
+                // symmetry
                 for (int i=0; i<kStateDim; i++) {
 
                     for (int j=i; j<kStateDim; j++) {
@@ -742,7 +764,8 @@ namespace hf {
                     for (int j=0; j<kStateDim; ++j) {
                         c[i*kStateDim+j] = 0;
                         for (int k=0; k<kStateDim; ++k) {
-                            c[i*kStateDim+j] += a[i*kStateDim+k] * b[k*kStateDim+j];
+                            c[i*kStateDim+j] += a[i*kStateDim+k] *
+                                b[k*kStateDim+j];
                         }
                     }
                 }
@@ -765,20 +788,28 @@ namespace hf {
                 return y;
             }
 
-            static auto Rotate(
-                    const ThreeAxis & v, const Quaternion & q)-> Quaternion
+            static auto RotateQuaternion(
+                    const Vec3 & v, const Vec4 & q)-> Vec4
             {
-                const auto angle = ThreeAxis::L2Norm(v);
+                const auto angle = 
+                    sqrtf(v.x*v.x + v.y*v.y + v.z*v.z) + Num::kEpsilon;
+
                 const auto ca = cos(angle / 2);
                 const auto sa = sin(angle / 2);
-                const auto dq = Quaternion(
+                const auto dq = Vec4(
                         ca, sa*v.x/angle, sa*v.y/angle, sa*v.z/angle);
 
-                return Quaternion(
+                return {
                         dq.w*q.w - dq.x*q.x - dq.y*q.y - dq.z*q.z,
                         dq.x*q.w + dq.w*q.x + dq.z*q.y - dq.y*q.z,
                         dq.y*q.w - dq.z*q.x + dq.w*q.y + dq.x*q.z,
-                        dq.z*q.w + dq.y*q.x - dq.x*q.y + dq.w*q.z);
+                        dq.z*q.w + dq.y*q.x - dq.x*q.y + dq.w*q.z};
+            }
+
+            static auto L2Norm(const Vec4& q) -> float
+            {
+                return sqrtf(q.w*q.w + q.x*q.x + q.y*q.y + q.z*q.z) +
+                    Num::kEpsilon;
             }
     };
 }

@@ -29,7 +29,7 @@ static const uint8_t kRangefinderDisplayScaleup = 64;
 
 static AutopilotHelper * ahelper_;
 
-static auto getSetpoint(const int * rangefinder_distances_mm) -> hf::Axes
+static auto getSetpoint(const int * rangefinder_distances_mm) -> hf::Vec4
 {
     const int * d = rangefinder_distances_mm;
 
@@ -42,7 +42,7 @@ static auto getSetpoint(const int * rangefinder_distances_mm) -> hf::Axes
     // Otherwise, yaw rightward
     const auto yaw = center_is_clear ? 0 : 0.2;
 
-    return hf::Axes(0, 0, pitch, yaw);
+    return hf::Vec4(0, 0, pitch, yaw);
 }        
 
 

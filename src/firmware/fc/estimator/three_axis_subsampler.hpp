@@ -16,27 +16,25 @@
 
 #pragma once
 
-#include <firmware/fc/imu/three_axis.hpp>
-
 namespace hf {
 
-    class ThreeAxisSubSampler {
+    class Vec3SubSampler {
 
         public:
 
             float conversion_factor;
-            ThreeAxis sum;
-            ThreeAxis sub_sample;
+            Vec3 sum;
+            Vec3 sub_sample;
             uint32_t count;
 
-            ThreeAxisSubSampler() = default;
+            Vec3SubSampler() = default;
 
-            ThreeAxisSubSampler& operator=(const ThreeAxisSubSampler& other) = default;
+            Vec3SubSampler& operator=(const Vec3SubSampler& other) = default;
  
-            ThreeAxisSubSampler
+            Vec3SubSampler
                 (const float conversion_factor,
-                 const ThreeAxis sum={},
-                 const ThreeAxis sub_sample={},
+                 const Vec3 sum={},
+                 const Vec3 sub_sample={},
                  const uint32_t count={})
                 :
                     conversion_factor(conversion_factor),
@@ -44,14 +42,14 @@ namespace hf {
                     sub_sample(sub_sample),
                     count(count) {}
 
-            static auto Accumulate(const ThreeAxisSubSampler & sub_sampler,
-                    const ThreeAxis & sample) -> ThreeAxisSubSampler
+            static auto Accumulate(const Vec3SubSampler & sub_sampler,
+                    const Vec3 & sample) -> Vec3SubSampler
             {
                 const auto sum = sub_sampler.sum;
 
-                return ThreeAxisSubSampler(
+                return Vec3SubSampler(
                         sub_sampler.conversion_factor,
-                        ThreeAxis(
+                        Vec3(
                             sum.x + sample.x,
                             sum.y + sample.y,
                             sum.z + sample.z),
@@ -59,8 +57,8 @@ namespace hf {
                         sub_sampler.count + 1);
             }
 
-            static auto Finalize(const ThreeAxisSubSampler & sub_sampler
-                    )-> ThreeAxisSubSampler
+            static auto Finalize(const Vec3SubSampler & sub_sampler
+                    )-> Vec3SubSampler
             {
                 const auto count = sub_sampler.count;
                 const auto sum = sub_sampler.sum;
@@ -68,10 +66,10 @@ namespace hf {
 
                 return sub_sampler.count > 0 ?
 
-                    ThreeAxisSubSampler(
+                    Vec3SubSampler(
                             conversion_factor,
-                            ThreeAxis(), // sum
-                            ThreeAxis(
+                            Vec3(), // sum
+                            Vec3(
                                 sum.x * conversion_factor / count,
                                 sum.y * conversion_factor / count,
                                 sum.z * conversion_factor / count),
