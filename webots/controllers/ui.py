@@ -49,7 +49,7 @@ class UI:
 
     # Graphics attributes for display
     DISPLAY_BG_COLOR = 0x1E1E1E
-    DISPLAY_BG_ALPHA = 0.85 # 0.0 (transparent) to 1.0 (opaque)
+    DISPLAY_BG_ALPHA = 0.85  # 0.0 (transparent) to 1.0 (opaque)
     DISPLAY_CROSSHAIR_LEN = 110
     DISPLAY_LEFT_STICK_X = 120
     DISPLAY_RIGHT_STICK_X = 400
@@ -161,37 +161,37 @@ class UI:
         width = self.display.getWidth()
         height = self.display.getHeight()
         display.setColor(self.DISPLAY_BG_COLOR)
-        display.setAlpha(self.DISPLAY_BG_ALPHA)  
+        display.setAlpha(self.DISPLAY_BG_ALPHA)
         display.fillRectangle(0, 0, width, height)
 
         # Reset alpha to fully opaque for foreground elements
         display.setAlpha(1.0)
 
         self._showStick(display, width, height, sticks[3], sticks[0],
-                self.DISPLAY_LEFT_STICK_X, 'THR/YAW',
-                self.DISPLAY_LEFT_STICK_COLOR)
+                        self.DISPLAY_LEFT_STICK_X, 'THR/YAW',
+                        self.DISPLAY_LEFT_STICK_COLOR)
 
         self._showStick(display, width, height, sticks[1], sticks[2],
-                self.DISPLAY_RIGHT_STICK_X, 'PIT/ROL',
-                self.DISPLAY_RIGHT_STICK_COLOR)
+                        self.DISPLAY_RIGHT_STICK_X, 'PIT/ROL',
+                        self.DISPLAY_RIGHT_STICK_COLOR)
 
         self._drawVerticalSeparator(
                 display, height, self.DISPLAY_FIRST_SEPARATOR_X)
 
         self._showControlLevel(display, 'ALT-HOLD', self.DISPLAY_ALT_HOLD_Y,
-                True)
+                               True)
 
         self._showControlLevel(display, 'POS-HOLD', self.DISPLAY_POS_HOLD_Y,
-                control_level == self.PID_POS_HOLD)
+                               control_level == self.PID_POS_HOLD)
 
         self._drawVerticalSeparator(
                 display, height, self.DISPLAY_SECOND_SEPARATOR_X)
 
         self._showCrosshair(display, width, height,
-                self._normalizeWindSpeed(wind_speed[1]),
-                self._normalizeWindSpeed(wind_speed[0]),
-                self.DISPLAY_WIND_X, 'Wind (kph)',
-                self.DISPLAY_WIND_COLOR, self.DISPLAY_WIND_COLOR)
+                            self._normalizeWindSpeed(wind_speed[1]),
+                            self._normalizeWindSpeed(wind_speed[0]),
+                            self.DISPLAY_WIND_X, 'Wind (kph)',
+                            self.DISPLAY_WIND_COLOR, self.DISPLAY_WIND_COLOR)
 
     def _normalizeWindSpeed(self, ws):
         return ws / self.DISPLAY_WIND_SPEED_MAX_KPH
@@ -204,23 +204,24 @@ class UI:
     def _showControlLevel(self, display, name, pos_y, is_on):
 
         self._drawText(display, name, self.DISPLAY_CONTROL_LEVEL_X, pos_y,
-                (self.DISPLAY_CONTROL_LEVEL_COLOR_ON if is_on else
-                self.DISPLAY_CONTROL_LEVEL_COLOR_OFF),
-                self.DISPLAY_CONTROL_LEVEL_FONT_SIZE)
+                       (self.DISPLAY_CONTROL_LEVEL_COLOR_ON if is_on else
+                        self.DISPLAY_CONTROL_LEVEL_COLOR_OFF),
+                       self.DISPLAY_CONTROL_LEVEL_FONT_SIZE)
 
     def _showStick(self, display, width, height, value_x, value_y,
-            ctrx, label, indicator_color):
+                   ctrx, label, indicator_color):
 
         self._showCrosshair(display, width, height, value_x, value_y,
-            ctrx, label, self.DISPLAY_STICK_LABEL_COLOR, indicator_color)
+                            ctrx, label, self.DISPLAY_STICK_LABEL_COLOR,
+                            indicator_color)
 
     def _showCrosshair(self, display, width, height, value_x, value_y,
-            ctrx, label, font_color, indicator_color):
+                       ctrx, label, font_color, indicator_color):
 
         self._drawText(display, label,
-                ctrx-self.DISPLAY_CROSSHAIR_X_OFFSET,
-                height-self.DISPLAY_CROSSHAIR_Y_OFFSET,
-                font_color, self.DISPLAY_STICK_LABEL_FONT_SIZE)
+                       ctrx-self.DISPLAY_CROSSHAIR_X_OFFSET,
+                       height-self.DISPLAY_CROSSHAIR_Y_OFFSET,
+                       font_color, self.DISPLAY_STICK_LABEL_FONT_SIZE)
 
         display.setColor(self.DISPLAY_CROSSHAIR_COLOR)
         h2 = height / 2
@@ -233,7 +234,8 @@ class UI:
 
         y1 = h2 - self.DISPLAY_CROSSHAIR_LEN
         y2 = h2 + self.DISPLAY_CROSSHAIR_LEN
-        display.fillRectangle(ctrx - half, y1, self.DISPLAY_CROSSHAIR_THICKNESS,
+        display.fillRectangle(ctrx - half, y1,
+                              self.DISPLAY_CROSSHAIR_THICKNESS,
                               abs(y2 - y1) + 1)
 
         # Animate moving dot
@@ -248,7 +250,6 @@ class UI:
         display.setFont('Arial', size, True)
         display.setColor(color)
         display.drawText(text, x, y)
-
 
     def _addWind(self, index, incval, reset):
         return 0 if reset else self.message[index] + incval
@@ -266,16 +267,16 @@ class UI:
         return (
 
                 self.MODE_HOVER if (mode == self.MODE_ARMED
-                    and what == 'takeoff') else
+                                    and what == 'takeoff') else
 
                 self.MODE_ARMED if (mode == self.MODE_HOVER
-                    and what == 'takeoff') else
+                                    and what == 'takeoff') else
 
                 self.MODE_AUTO if (mode == self.MODE_HOVER
-                    and what == 'autopilot') else
+                                   and what == 'autopilot') else
 
                 self.MODE_HOVER if (mode == self.MODE_AUTO
-                    and what == 'autopilot') else
+                                    and what == 'autopilot') else
 
                 mode)
 
@@ -293,10 +294,10 @@ class UI:
     def _checkPressedMode(self, button, target, what, buttons_down, mode):
 
         return self._checkPressed(button, target, what, buttons_down, mode,
-                self._switchMode)
+                                  self._switchMode)
 
     def _checkPressed(self, button, target, what, buttons_down, value,
-            switchfun):
+                      switchfun):
 
         if button == target:
             if not buttons_down[what]:
@@ -318,21 +319,20 @@ class UI:
                 self._readJoystickRaw(joystick, index))
 
     def _getSettingsFromButtonOrKeyboard(self, button, takeoff_button,
-            autopilot_button, pos_hold_button,
-            buttons_down):
+                                         autopilot_button, pos_hold_button,
+                                         buttons_down):
 
         mode = self.message[0]
         mode = self._checkPressedMode(button, takeoff_button, 'takeoff',
-                buttons_down, mode)
+                                      buttons_down, mode)
         mode = self._checkPressedMode(button, autopilot_button, 'autopilot',
-                buttons_down, mode)
+                                      buttons_down, mode)
 
         pid_level = self.message[1]
         pid_level = (
-                self._checkPressed(button, pos_hold_button,
-                    'pos_hold', buttons_down,
-                    pid_level,
-                    self._switchPidControl))
+                self._checkPressed(button, pos_hold_button, 'pos_hold',
+                                   buttons_down, pid_level,
+                                   self._switchPidControl))
 
         return mode, pid_level
 
