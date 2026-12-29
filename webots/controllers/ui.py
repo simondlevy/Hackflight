@@ -16,8 +16,6 @@
    along with this program. If not, see <http:--www.gnu.org/licenses/>.
 '''
 
-import tkinter as tk
-
 from comms import Comms
 
 
@@ -99,7 +97,6 @@ class UI:
                 0, 0, 0, 0,       # setpoint
                 0, 0)             # wind speed
 
-        self._makeWindSpeedControl()
         self._wind_speed = [0., 0.]
 
     def startMotorClockwise(self, name):
@@ -124,7 +121,7 @@ class UI:
 
         self.message = (cmd[0], cmd[1], *cmd[2], newwindn, newwinde)
 
-        self._showDisplay(cmd[1], cmd[2], (newwindn, newwinde))
+        self._showDisplay(self.display, cmd[1], cmd[2], (newwindn, newwinde))
 
         return self.comms.step(self.message) != -1
 
@@ -133,15 +130,69 @@ class UI:
 
     # ------------------------------------------------------------------------
 
-    def _showDisplay(self, control_level, sticks, windspeed):
+    def _showDisplay(self, display, control_level, sticks, windspeed):
 
         print(control_level, sticks, windspeed)
-        
+
+        # Clear background
         width = self.display.getWidth()
         height = self.display.getHeight()
-        self.display.setColor(self.DISPLAY_COLOR)
-        self.display.setAlpha(self.DISPLAY_ALPHA)  
-        self.display.fillRectangle(0, 0, width, height)
+        display.setColor(self.DISPLAY_COLOR)
+        display.setAlpha(self.DISPLAY_ALPHA)  
+        display.fillRectangle(0, 0, width, height)
+
+        # Reset alpha to fully opaque for foreground elements
+        display.setAlpha(1.0)
+
+        # Draw Border & Shapes
+        #display.setColor(0x00FF88)      # Bright green
+        #display.drawRectangle(2, 2, width - 4, height - 4)
+
+        self._showStick(display, width, height, 0.5, 0.5,
+                width * 0.25, 'THR/YAW', 0x00EEFF)  # light blue dot
+
+    def _showStick(self, display, width, height, chanval_x, chanval_y, ctrx,
+            label, color):
+
+        axis_len = 250
+        dot_radius = 20
+        crosshair_thickness = 4
+
+        # Show label in white
+        self._drawText(display, label, ctrx-120, height-100, 0xFFFFFF, 40)
+
+        # Draw crosshair
+
+        display.setColor(0x888888)
+        h2 = height / 2
+        half = crosshair_thickness // 2
+
+        x1 = ctrx - axis_len
+        x2 = ctrx + axis_len
+        display.fillRectangle(x1, h2 - half, abs(x2 - x1) + 1,
+                              crosshair_thickness)
+
+        y1 = h2 - axis_len
+        y2 = h2 + axis_len
+        display.fillRectangle(ctrx - half, y1, crosshair_thickness,
+                              abs(y2 - y1) + 1)
+
+        # Animate moving dot
+        display.setColor(color)
+        '''
+        display.fillOval(
+                ctrx + pwm_to_pix(axis_len, chanval_x),
+                height/2 - pwm_to_pix(axis_len, chanval_y),
+                dot_radius,
+                dot_radius)
+        '''
+
+    def _drawText(self, display, label, x, y, color, size):
+
+        display.setFont('Arial', size, True)
+        display.setColor(color)
+        display.drawText(label, x, y)
+
 
     def _addWind(self, index, incval, reset):
         return 0 if reset else self.message[index] + incval
@@ -158,38 +209,38 @@ class UI:
 
         return (
 
-            self.MODE_HOVER if (mode == self.MODE_ARMED
-                                and what == 'takeoff') else
+                self.MODE_HOVER if (mode == self.MODE_ARMED
+                    and what == 'takeoff') else
 
-            self.MODE_ARMED if (mode == self.MODE_HOVER
-                                and what == 'takeoff') else
+                self.MODE_ARMED if (mode == self.MODE_HOVER
+                    and what == 'takeoff') else
 
-            self.MODE_AUTO if (mode == self.MODE_HOVER
-                               and what == 'autopilot') else
+                self.MODE_AUTO if (mode == self.MODE_HOVER
+                    and what == 'autopilot') else
 
-            self.MODE_HOVER if (mode == self.MODE_AUTO
-                                and what == 'autopilot') else
+                self.MODE_HOVER if (mode == self.MODE_AUTO
+                    and what == 'autopilot') else
 
-            mode)
+                mode)
 
     def _switchPidControl(self, level, _):
         '''Another little state-transition machine'''
 
         return (
 
-            self.PID_POS_HOLD if level == self.PID_ALT_HOLD else
+                self.PID_POS_HOLD if level == self.PID_ALT_HOLD else
 
-            self.PID_ALT_HOLD if level == self.PID_POS_HOLD else
+                self.PID_ALT_HOLD if level == self.PID_POS_HOLD else
 
-            level)
+                level)
 
     def _checkPressedMode(self, button, target, what, buttons_down, mode):
 
         return self._checkPressed(button, target, what, buttons_down, mode,
-                                  self._switchMode)
+                self._switchMode)
 
     def _checkPressed(self, button, target, what, buttons_down, value,
-                      switchfun):
+            switchfun):
 
         if button == target:
             if not buttons_down[what]:
@@ -211,21 +262,21 @@ class UI:
                 self._readJoystickRaw(joystick, index))
 
     def _getSettingsFromButtonOrKeyboard(self, button, takeoff_button,
-                                         autopilot_button, pos_hold_button,
-                                         buttons_down):
+            autopilot_button, pos_hold_button,
+            buttons_down):
 
         mode = self.message[0]
         mode = self._checkPressedMode(button, takeoff_button, 'takeoff',
-                                      buttons_down, mode)
+                buttons_down, mode)
         mode = self._checkPressedMode(button, autopilot_button, 'autopilot',
-                                      buttons_down, mode)
+                buttons_down, mode)
 
         pid_level = self.message[1]
         pid_level = (
                 self._checkPressed(button, pos_hold_button,
-                                   'pos_hold', buttons_down,
-                                   pid_level,
-                                   self._switchPidControl))
+                    'pos_hold', buttons_down,
+                    pid_level,
+                    self._switchPidControl))
 
         return mode, pid_level
 
@@ -293,56 +344,3 @@ class UI:
 
     def _useKeyboard(self):
         return self.joystick_method is None
-
-    def _makeWindSpeedControl(self):
-
-        # Color
-        BACKGROUND = '#222222'
-
-        self.tkroot = tk.Tk()
-        self.tkroot.title('Wind Speed [km/h]')
-        self.tkroot.geometry('400x270')
-        self.tkroot.configure(bg=BACKGROUND)
-
-        frame = tk.Frame(self.tkroot, bd=2, relief='groove', padx=20, pady=15,
-                         bg=BACKGROUND)
-        frame.pack(pady=10, padx=20, fill='x')
-
-        self._makeSlider(self.tkroot, 'North', self._onNorthSliderChange)
-        self._makeSlider(self.tkroot, 'East', self._onEastSliderChange)
-
-    def _makeSlider(self, root, name, callback):
-
-        # Colors
-        FOREGROUND = '#FFFFFF'
-        TROUGH = '#111111'
-
-        frame = tk.Frame(root, bd=2, relief='groove', padx=20, pady=15,
-                         bg=root['bg'])
-        frame.pack(pady=10, padx=20, fill='x')
-
-        slider = tk.Scale(frame,
-                          from_=-self.MAX_WIND_SPEED_KPH,
-                          to=+self.MAX_WIND_SPEED_KPH,
-                          orient='horizontal',
-                          bg=root['bg'], fg=FOREGROUND,
-                          troughcolor=TROUGH,
-                          command=callback)
-        slider.set(0)
-        slider.pack(fill='x')
-
-        label = tk.Label(frame, text=name, font=('Arial', 11),
-                         bg=root['bg'], fg=FOREGROUND)
-        label.pack()
-
-        return slider
-
-    def _updateWindSpeedControl(self):
-        self.tkroot.update_idletasks()
-        self.tkroot.update()
-
-    def _onNorthSliderChange(self, value):
-        self._wind_speed[0] = float(value)
-
-    def _onEastSliderChange(self, value):
-        self._wind_speed[1] = float(value)
