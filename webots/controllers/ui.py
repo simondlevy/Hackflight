@@ -195,7 +195,7 @@ class UI:
                             self._normalizeWindSpeed(ws_e),
                             self._normalizeWindSpeed(ws_n),
                             self.DISPLAY_WIND_X,
-                            '%+d %s %+d %s' % (ws_n, 'N', ws_e, 'E'),
+                            self._windSignToName(ws_n, 'SN'),
                             self.DISPLAY_WIND_COLOR,
                             self.DISPLAY_WIND_COLOR)
 
@@ -206,6 +206,9 @@ class UI:
                 self.DISPLAY_WIND_COLOR,
                 self.DISPLAY_WIND_SPEED_FONT_SIZE)
         '''
+
+    def _windSignToName(self, val, names):
+        return ('%d %s' % (abs(val), names[0] if val < 0 else names[1]))
 
     def _normalizeWindSpeed(self, ws):
         return ws / self.DISPLAY_WIND_SPEED_MAX_KPH
