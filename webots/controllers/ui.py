@@ -48,8 +48,12 @@ class UI:
     MAX_WIND_SPEED_KPH = 20
 
     # Graphics attributes for display
-    DISPLAY_COLOR = 0x1E1E1E
-    DISPLAY_ALPHA = 0.85 # 0.0 (transparent) to 1.0 (opaque)
+    DISPLAY_BG_COLOR = 0x1E1E1E
+    DISPLAY_BG_ALPHA = 0.85 # 0.0 (transparent) to 1.0 (opaque)
+    DISPLAY_AXIS_LEN = 110
+    DISPLAY_CROSSHAIR_THICKNESS = 3
+    DISPLAY_CROSSHAIR_COLOR = 0x888888
+    DISPLAY_FONT_COLOR = 0xFFFFFF
 
     def __init__(self):
 
@@ -137,8 +141,8 @@ class UI:
         # Clear background
         width = self.display.getWidth()
         height = self.display.getHeight()
-        display.setColor(self.DISPLAY_COLOR)
-        display.setAlpha(self.DISPLAY_ALPHA)  
+        display.setColor(self.DISPLAY_BG_COLOR)
+        display.setAlpha(self.DISPLAY_BG_ALPHA)  
         display.fillRectangle(0, 0, width, height)
 
         # Reset alpha to fully opaque for foreground elements
@@ -149,40 +153,39 @@ class UI:
         #display.drawRectangle(2, 2, width - 4, height - 4)
 
         self._showStick(display, width, height, 0.5, 0.5,
-                width * 0.25, 'THR/YAW', 0x00EEFF)  # light blue dot
+                width * 0.125, 'THR/YAW', 0x00EEFF)  # light blue dot
 
     def _showStick(self, display, width, height, chanval_x, chanval_y, ctrx,
             label, color):
 
-        axis_len = 250
         dot_radius = 20
-        crosshair_thickness = 4
-
+        
         # Show label in white
-        self._drawText(display, label, ctrx-120, height-100, 0xFFFFFF, 40)
+        self._drawText(display, label, ctrx-80, height-30,
+                self.DISPLAY_FONT_COLOR, 25)
 
         # Draw crosshair
 
-        display.setColor(0x888888)
+        display.setColor(self.DISPLAY_CROSSHAIR_COLOR)
         h2 = height / 2
-        half = crosshair_thickness // 2
+        half = self.DISPLAY_CROSSHAIR_THICKNESS // 2
 
-        x1 = ctrx - axis_len
-        x2 = ctrx + axis_len
+        x1 = ctrx - self.DISPLAY_AXIS_LEN
+        x2 = ctrx + self.DISPLAY_AXIS_LEN
         display.fillRectangle(x1, h2 - half, abs(x2 - x1) + 1,
-                              crosshair_thickness)
+                              self.DISPLAY_CROSSHAIR_THICKNESS)
 
-        y1 = h2 - axis_len
-        y2 = h2 + axis_len
-        display.fillRectangle(ctrx - half, y1, crosshair_thickness,
+        y1 = h2 - self.DISPLAY_AXIS_LEN
+        y2 = h2 + self.DISPLAY_AXIS_LEN
+        display.fillRectangle(ctrx - half, y1, self.DISPLAY_CROSSHAIR_THICKNESS,
                               abs(y2 - y1) + 1)
 
         # Animate moving dot
         display.setColor(color)
         '''
         display.fillOval(
-                ctrx + pwm_to_pix(axis_len, chanval_x),
-                height/2 - pwm_to_pix(axis_len, chanval_y),
+                ctrx + pwm_to_pix(self.DISPLAY_AXIS_LEN, chanval_x),
+                height/2 - pwm_to_pix(self.DISPLAY_AXIS_LEN, chanval_y),
                 dot_radius,
                 dot_radius)
         '''
