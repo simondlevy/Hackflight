@@ -74,6 +74,7 @@ class UI:
     DISPLAY_WIND_COLOR = 0x00FF00
     DISPLAY_CROSSHAIR_X_OFFSET = 80
     DISPLAY_CROSSHAIR_Y_OFFSET = 30
+    DISPLAY_WIND_SPEED_MAX_KPH = 30
 
     def __init__(self):
 
@@ -154,7 +155,7 @@ class UI:
 
     # ------------------------------------------------------------------------
 
-    def _showDisplay(self, display, control_level, sticks, windspeed):
+    def _showDisplay(self, display, control_level, sticks, wind_speed):
 
         # Clear background
         width = self.display.getWidth()
@@ -186,9 +187,14 @@ class UI:
         self._drawVerticalSeparator(
                 display, height, self.DISPLAY_SECOND_SEPARATOR_X)
 
-        self._showCrosshair(display, width, height, 0, 0,
+        self._showCrosshair(display, width, height,
+                self._normalizeWindSpeed(wind_speed[1]),
+                self._normalizeWindSpeed(wind_speed[0]),
                 self.DISPLAY_WIND_X, 'Wind (kph)',
                 self.DISPLAY_WIND_COLOR, self.DISPLAY_WIND_COLOR)
+
+    def _normalizeWindSpeed(self, ws):
+        return ws / self.DISPLAY_WIND_SPEED_MAX_KPH
 
     def _drawVerticalSeparator(self, display, height, x):
 
@@ -202,13 +208,13 @@ class UI:
                 self.DISPLAY_CONTROL_LEVEL_COLOR_OFF),
                 self.DISPLAY_CONTROL_LEVEL_FONT_SIZE)
 
-    def _showStick(self, display, width, height, chanval_x, chanval_y,
+    def _showStick(self, display, width, height, value_x, value_y,
             ctrx, label, indicator_color):
 
-        self._showCrosshair(display, width, height, chanval_x, chanval_y,
+        self._showCrosshair(display, width, height, value_x, value_y,
             ctrx, label, self.DISPLAY_STICK_LABEL_COLOR, indicator_color)
 
-    def _showCrosshair(self, display, width, height, chanval_x, chanval_y,
+    def _showCrosshair(self, display, width, height, value_x, value_y,
             ctrx, label, font_color, indicator_color):
 
         self._drawText(display, label,
@@ -233,8 +239,8 @@ class UI:
         # Animate moving dot
         display.setColor(indicator_color)
         display.fillOval(
-                ctrx + self.DISPLAY_CROSSHAIR_LEN * chanval_x,
-                height/2 - self.DISPLAY_CROSSHAIR_LEN * chanval_y,
+                ctrx + self.DISPLAY_CROSSHAIR_LEN * value_x,
+                height/2 - self.DISPLAY_CROSSHAIR_LEN * value_y,
                 self.DISPLAY_STICK_DOT_RADIUS, self.DISPLAY_STICK_DOT_RADIUS)
 
     def _drawText(self, display, text, x, y, color, size):
