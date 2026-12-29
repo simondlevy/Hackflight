@@ -54,6 +54,11 @@ class UI:
     DISPLAY_LEFT_STICK_X = 120
     DISPLAY_RIGHT_STICK_X = 400
     DISPLAY_CONTROL_LEVEL_X = 550
+    DISPLAY_ALT_HOLD_Y = 75
+    DISPLAY_POS_HOLD_Y = 200
+    DISPLAY_CONTROL_LEVEL_FONT_SIZE = 30
+    DISPLAY_CONTROL_LEVEL_COLOR_ON = 0xFF0000
+    DISPLAY_CONTROL_LEVEL_COLOR_OFF = 0x555555
     DISPLAY_CROSSHAIR_THICKNESS = 3
     DISPLAY_CROSSHAIR_COLOR = 0x888888
     DISPLAY_FONT_COLOR = 0xFFFFFF
@@ -165,10 +170,18 @@ class UI:
                 self.DISPLAY_RIGHT_STICK_X, 'PIT/ROL',
                 self.DISPLAY_RIGHT_STICK_COLOR)
 
-        self._drawText(display, "ALT-HOLD", self.DISPLAY_CONTROL_LEVEL_X,
-                height/4, 0xFFFFFF, 30)
-        self._drawText(display, "POS-HOLD", self.DISPLAY_CONTROL_LEVEL_X,
-                height/1.5, 0xFFFFFF, 30)
+        self._showControlLevel(display, 'ALT-HOLD', self.DISPLAY_ALT_HOLD_Y,
+                True)
+
+        self._showControlLevel(display, 'POS-HOLD', self.DISPLAY_POS_HOLD_Y,
+                control_level == self.PID_POS_HOLD)
+
+    def _showControlLevel(self, display, name, pos_y, is_on):
+
+        self._drawText(display, name, self.DISPLAY_CONTROL_LEVEL_X, pos_y,
+                (self.DISPLAY_CONTROL_LEVEL_COLOR_ON if is_on else
+                self.DISPLAY_CONTROL_LEVEL_COLOR_OFF),
+                self.DISPLAY_CONTROL_LEVEL_FONT_SIZE)
 
     def _showStick(self, display, width, height, chanval_x, chanval_y, ctrx,
             label, color):
