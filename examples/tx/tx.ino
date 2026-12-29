@@ -27,8 +27,8 @@ static const bool kIsTraditional = true;
 static const uint8_t kReceiverAddress[6] = {
 
     //0x98,0x3D,0xAE,0xEF,0x59,0x7C
-    //0x98,0x3D,0xAE,0xEF,0x5E,0xCC 
-    0x98,0x3D,0xAE,0xEF,0x0F,0x38
+    0x98,0x3D,0xAE,0xEF,0x5E,0xCC 
+    //0x98,0x3D,0xAE,0xEF,0x0F,0x38
 };
 
 
@@ -40,7 +40,7 @@ static const uint8_t kYawPin = A1;
 static const uint8_t kVoltageDividerPin = A6;
 static const uint8_t kArmingButtonPin = A8;
 static const uint8_t kHoverButtonPin = A0;
-static const uint8_t kAutonomousButtonPin = A7;
+static const uint8_t kAutopilotButtonPin = A7;
 static const uint8_t kLedPin = 21;
 
 
@@ -194,7 +194,7 @@ void loop()
 
     static MomentaryButton autonomous_button_;
     autonomous_button_ = MomentaryButton::Update(
-            autonomous_button_, analogRead(kAutonomousButtonPin), is_idle);
+            autonomous_button_, analogRead(kAutopilotButtonPin), is_idle);
 
     // 12-bit voltage reading
     const auto volts = hf::VoltageDivider::Convert(
@@ -246,9 +246,9 @@ void loop()
 
         mode_ == hf::kModeHover &&
         MomentaryButton::GetState(autonomous_button_) ? 
-        hf::kModeAutonomous :
+        hf::kModeAutopilot :
 
-        mode_ == hf::kModeAutonomous &&
+        mode_ == hf::kModeAutopilot &&
         !MomentaryButton::GetState(autonomous_button_) ? 
         hf::kModeHover :
 
