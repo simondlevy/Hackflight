@@ -50,22 +50,24 @@ class UI:
     # Graphics attributes for display
     DISPLAY_BG_COLOR = 0x1E1E1E
     DISPLAY_BG_ALPHA = 0.85 # 0.0 (transparent) to 1.0 (opaque)
-    DISPLAY_AXIS_LEN = 110
+    DISPLAY_CROSSHAIR_LEN = 110
     DISPLAY_LEFT_STICK_X = 120
     DISPLAY_RIGHT_STICK_X = 400
-    DISPLAY_CONTROL_LEVEL_X = 550
+    DISPLAY_CONTROL_LEVEL_X = 600 
     DISPLAY_ALT_HOLD_Y = 75
     DISPLAY_POS_HOLD_Y = 200
     DISPLAY_CONTROL_LEVEL_FONT_SIZE = 30
-    DISPLAY_CONTROL_LEVEL_COLOR_ON = 0x00FF00
+    DISPLAY_CONTROL_LEVEL_COLOR_ON = 0xFF0000
     DISPLAY_CONTROL_LEVEL_COLOR_OFF = 0x555555
     DISPLAY_CROSSHAIR_THICKNESS = 3
     DISPLAY_CROSSHAIR_COLOR = 0x888888
-    DISPLAY_FONT_COLOR = 0xFFFFFF
+    DISPLAY_LABEL_COLOR = 0xFFFFFF
     DISPLAY_LEFT_STICK_COLOR = 0x00EEFF
     DISPLAY_RIGHT_STICK_COLOR = 0xFFAB00
     DISPLAY_STICK_DOT_RADIUS = 10
-        
+    DISPLAY_BORDER_COLOR = 0x00FFFF
+    DISPLAY_FIRST_SEPARATOR_X = 550
+    DISPLAY_SECOND_SEPARATOR_X = 900
 
     def __init__(self):
 
@@ -158,10 +160,6 @@ class UI:
         # Reset alpha to fully opaque for foreground elements
         display.setAlpha(1.0)
 
-        # Draw Border & Shapes
-        #display.setColor(0x00FF88)      # Bright green
-        #display.drawRectangle(2, 2, width - 4, height - 4)
-
         self._showStick(display, width, height, sticks[3], sticks[0],
                 self.DISPLAY_LEFT_STICK_X, 'THR/YAW',
                 self.DISPLAY_LEFT_STICK_COLOR)
@@ -170,11 +168,22 @@ class UI:
                 self.DISPLAY_RIGHT_STICK_X, 'PIT/ROL',
                 self.DISPLAY_RIGHT_STICK_COLOR)
 
+        self._drawVerticalSeparator(
+                display, height, self.DISPLAY_FIRST_SEPARATOR_X)
+
         self._showControlLevel(display, 'ALT-HOLD', self.DISPLAY_ALT_HOLD_Y,
                 True)
 
         self._showControlLevel(display, 'POS-HOLD', self.DISPLAY_POS_HOLD_Y,
                 control_level == self.PID_POS_HOLD)
+
+        self._drawVerticalSeparator(
+                display, height, self.DISPLAY_SECOND_SEPARATOR_X)
+
+    def _drawVerticalSeparator(self, display, height, x):
+
+        display.setColor(self.DISPLAY_BORDER_COLOR)
+        display.drawLine(x, 0, x, height)
 
     def _showControlLevel(self, display, name, pos_y, is_on):
 
@@ -186,9 +195,8 @@ class UI:
     def _showStick(self, display, width, height, chanval_x, chanval_y, ctrx,
             label, color):
 
-        # Show label in white
         self._drawText(display, label, ctrx-80, height-30,
-                self.DISPLAY_FONT_COLOR, 25)
+                self.DISPLAY_LABEL_COLOR, 25)
 
         # Draw crosshair
 
@@ -196,21 +204,21 @@ class UI:
         h2 = height / 2
         half = self.DISPLAY_CROSSHAIR_THICKNESS // 2
 
-        x1 = ctrx - self.DISPLAY_AXIS_LEN
-        x2 = ctrx + self.DISPLAY_AXIS_LEN
+        x1 = ctrx - self.DISPLAY_CROSSHAIR_LEN
+        x2 = ctrx + self.DISPLAY_CROSSHAIR_LEN
         display.fillRectangle(x1, h2 - half, abs(x2 - x1) + 1,
                               self.DISPLAY_CROSSHAIR_THICKNESS)
 
-        y1 = h2 - self.DISPLAY_AXIS_LEN
-        y2 = h2 + self.DISPLAY_AXIS_LEN
+        y1 = h2 - self.DISPLAY_CROSSHAIR_LEN
+        y2 = h2 + self.DISPLAY_CROSSHAIR_LEN
         display.fillRectangle(ctrx - half, y1, self.DISPLAY_CROSSHAIR_THICKNESS,
                               abs(y2 - y1) + 1)
 
         # Animate moving dot
         display.setColor(color)
         display.fillOval(
-                ctrx + self.DISPLAY_AXIS_LEN * chanval_x,
-                height/2 - self.DISPLAY_AXIS_LEN * chanval_y,
+                ctrx + self.DISPLAY_CROSSHAIR_LEN * chanval_x,
+                height/2 - self.DISPLAY_CROSSHAIR_LEN * chanval_y,
                 self.DISPLAY_STICK_DOT_RADIUS, self.DISPLAY_STICK_DOT_RADIUS)
 
     def _drawText(self, display, text, x, y, color, size):
