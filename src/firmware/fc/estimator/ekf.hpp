@@ -27,31 +27,6 @@
 
 namespace hf {
 
-    class Quaternion {
-
-        public:
-
-            float w, x, y, z;
-
-            Quaternion()  = default;
-
-            Quaternion
-                (const float w, const float x, const float y, const float z)
-                : w(w), x(x), y(y), z(z) {}
-
-            Quaternion& operator=(const Quaternion& other) = default;
-
-            Quaternion operator/(const float s) const
-            {
-                return Quaternion(w/s, x/s, y/s, z/s);
-            }
-
-            Quaternion operator*(const float s) const
-            {
-                return Quaternion(w*s, x*s, y*s, z*s);
-            }
-    };
-
     class EKF { 
 
         private:
@@ -156,7 +131,7 @@ namespace hf {
 
             EKF(
                     const Core & core,
-                    const Quaternion & q,
+                    const Vec4 & q,
                     const Rotation & r,
                     const Vec3 & gyro_latest,
                     const Vec3SubSampler & accel_subsampler,
@@ -252,7 +227,7 @@ namespace hf {
                 const auto keep = 1.0f - kRollPitchZeroReversion;
 
                 const auto newtmpq = isFlying ? tmpq : 
-                    Quaternion(
+                    Vec4(
                             tmpq.w = keep * tmpq.w + kRollPitchZeroReversion,
                             tmpq.x = keep * tmpq.x, 
                             tmpq.y = keep * tmpq.y, 
@@ -464,7 +439,7 @@ namespace hf {
             // quaternion to allow easy normalization (in comparison to a
             // rotation matrix), while also being robust against singularities
             // (in comparison to Euler angles)
-            Quaternion q_;
+            Vec4 q_;
 
             // The vehicle's attitude as a rotation matrix (used by the
             // prediction, updated by the finalization)
@@ -814,14 +789,14 @@ namespace hf {
             }
 
             static auto RotateQuaternion(
-                    const Vec3 & v, const Quaternion & q)-> Quaternion
+                    const Vec3 & v, const Vec4 & q)-> Vec4
             {
                 const auto angle = 
                     sqrtf(v.x*v.x + v.y*v.y + v.z*v.z) + Num::kEpsilon;
 
                 const auto ca = cos(angle / 2);
                 const auto sa = sin(angle / 2);
-                const auto dq = Quaternion(
+                const auto dq = Vec4(
                         ca, sa*v.x/angle, sa*v.y/angle, sa*v.z/angle);
 
                 return {
@@ -831,7 +806,7 @@ namespace hf {
                         dq.z*q.w + dq.y*q.x - dq.x*q.y + dq.w*q.z};
             }
 
-            static auto L2Norm(const Quaternion& q) -> float
+            static auto L2Norm(const Vec4& q) -> float
             {
                 return sqrtf(q.w*q.w + q.x*q.x + q.y*q.y + q.z*q.z) +
                     Num::kEpsilon;

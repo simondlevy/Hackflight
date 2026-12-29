@@ -164,9 +164,6 @@ namespace hf {
                 // Most updates run on milliseconds
                 const auto msec = usec / 1000;
 
-                static Debugger debugger_;
-                debugger_.Report(fc.state_);
-
                 return FlightController(
 
                         UpdateStateEstimator(fc, msec),

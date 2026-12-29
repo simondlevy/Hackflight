@@ -75,8 +75,9 @@ namespace hf {
                 : w(w), x(x), y(y), z(z) {}
 
             Vec4& operator=(const Vec4& other) = default;
-            Vec4 operator*(const float s) const {return {s*w, s*x, s*y, s*z};}
-            Vec4 operator/(const float s) const {return {s/w, s/x, s/y, s/z};}
+
+            Vec4 operator*(const float s) const {return {w*s, x*s, y*s, z*s};}
+            Vec4 operator/(const float s) const {return {w/s, x/s, y/s, z/s};}
     };
 
 
