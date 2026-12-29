@@ -5699,7 +5699,7 @@
 		)
 	)
 	(gr_text "_"
-		(at 132.86 103.52 0)
+		(at 137.35 107.56 0)
 		(layer "B.SilkS")
 		(uuid "742e444a-995f-496f-bc86-06c62d5c4959")
 		(effects
@@ -5711,7 +5711,7 @@
 		)
 	)
 	(gr_text "+"
-		(at 153.677098 104.840653 0)
+		(at 151.57 109.41 0)
 		(layer "B.SilkS")
 		(uuid "bead4121-b8b4-4493-b06d-c2fbca68d3cf")
 		(effects

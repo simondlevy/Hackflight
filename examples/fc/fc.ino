@@ -38,7 +38,7 @@
 #include <mixers/quadx.hpp>
 
 static constexpr uint8_t kVoltageInputPin = A9;
-static const uint8_t kLedPin = 2;
+static const uint8_t kLedPin = 9;
 
 static const auto kControlLevel = hf::PidController::kControlStabilize;
 
