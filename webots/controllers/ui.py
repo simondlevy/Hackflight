@@ -68,6 +68,8 @@ class UI:
     DISPLAY_BORDER_COLOR = 0x00FFFF
     DISPLAY_FIRST_SEPARATOR_X = 550
     DISPLAY_SECOND_SEPARATOR_X = 900
+    DISPLAY_WIND_X = 1050
+    DISPLAY_WIND_COLOR = 0x00FF00
 
     def __init__(self):
 
@@ -160,13 +162,13 @@ class UI:
         # Reset alpha to fully opaque for foreground elements
         display.setAlpha(1.0)
 
-        self._showStick(display, width, height, sticks[3], sticks[0],
+        self._showCrosshair(display, width, height, sticks[3], sticks[0],
                 self.DISPLAY_LEFT_STICK_X, 'THR/YAW',
-                self.DISPLAY_LEFT_STICK_COLOR)
+                0xFFFFFF, self.DISPLAY_LEFT_STICK_COLOR)
 
-        self._showStick(display, width, height, sticks[1], sticks[2],
+        self._showCrosshair(display, width, height, sticks[1], sticks[2],
                 self.DISPLAY_RIGHT_STICK_X, 'PIT/ROL',
-                self.DISPLAY_RIGHT_STICK_COLOR)
+                0xFFFFFF, self.DISPLAY_RIGHT_STICK_COLOR)
 
         self._drawVerticalSeparator(
                 display, height, self.DISPLAY_FIRST_SEPARATOR_X)
@@ -180,6 +182,10 @@ class UI:
         self._drawVerticalSeparator(
                 display, height, self.DISPLAY_SECOND_SEPARATOR_X)
 
+        self._showCrosshair(display, width, height, 0, 0,
+                self.DISPLAY_WIND_X, 'Wind (kph)',
+                0x00FF00, self.DISPLAY_WIND_COLOR)
+
     def _drawVerticalSeparator(self, display, height, x):
 
         display.setColor(self.DISPLAY_BORDER_COLOR)
@@ -192,11 +198,11 @@ class UI:
                 self.DISPLAY_CONTROL_LEVEL_COLOR_OFF),
                 self.DISPLAY_CONTROL_LEVEL_FONT_SIZE)
 
-    def _showStick(self, display, width, height, chanval_x, chanval_y, ctrx,
-            label, color):
+    def _showCrosshair(self, display, width, height, chanval_x, chanval_y,
+            ctrx, label, font_color, indicator_color):
 
         self._drawText(display, label, ctrx-80, height-30,
-                self.DISPLAY_LABEL_COLOR, 25)
+                font_color, 25)
 
         # Draw crosshair
 
@@ -215,7 +221,7 @@ class UI:
                               abs(y2 - y1) + 1)
 
         # Animate moving dot
-        display.setColor(color)
+        display.setColor(indicator_color)
         display.fillOval(
                 ctrx + self.DISPLAY_CROSSHAIR_LEN * chanval_x,
                 height/2 - self.DISPLAY_CROSSHAIR_LEN * chanval_y,
