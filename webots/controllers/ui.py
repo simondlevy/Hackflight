@@ -66,7 +66,7 @@ class UI:
     DISPLAY_STICK_LABEL_COLOR = 0xFFFFFF
     DISPLAY_LEFT_STICK_COLOR = 0x00EEFF
     DISPLAY_RIGHT_STICK_COLOR = 0xFFAB00
-    DISPLAY_STICK_DOT_RADIUS = 10
+    DISPLAY_CROSSHAIR_DOT_RADIUS = 10
     DISPLAY_BORDER_COLOR = 0x00FFFF
     DISPLAY_FIRST_SEPARATOR_X = 550
     DISPLAY_SECOND_SEPARATOR_X = 900
@@ -75,6 +75,7 @@ class UI:
     DISPLAY_CROSSHAIR_X_OFFSET = 80
     DISPLAY_CROSSHAIR_Y_OFFSET = 30
     DISPLAY_WIND_SPEED_MAX_KPH = 30
+    DISPLAY_WIND_SPEED_FONT_SIZE = 20
 
     def __init__(self):
 
@@ -187,11 +188,24 @@ class UI:
         self._drawVerticalSeparator(
                 display, height, self.DISPLAY_SECOND_SEPARATOR_X)
 
+        ws_e = wind_speed[1]
+        ws_n = wind_speed[0]
+
         self._showCrosshair(display, width, height,
-                            self._normalizeWindSpeed(wind_speed[1]),
-                            self._normalizeWindSpeed(wind_speed[0]),
-                            self.DISPLAY_WIND_X, 'Wind (kph)',
-                            self.DISPLAY_WIND_COLOR, self.DISPLAY_WIND_COLOR)
+                            self._normalizeWindSpeed(ws_e),
+                            self._normalizeWindSpeed(ws_n),
+                            self.DISPLAY_WIND_X,
+                            '%+d %s %+d %s' % (ws_n, 'N', ws_e, 'E'),
+                            self.DISPLAY_WIND_COLOR,
+                            self.DISPLAY_WIND_COLOR)
+
+        '''
+        self._drawText(display, '(N=%d,E=%d)' % (ws_n, ws_e),
+                ws_dot_x+self.DISPLAY_CROSSHAIR_DOT_RADIUS,
+                ws_dot_y-3*self.DISPLAY_CROSSHAIR_DOT_RADIUS,
+                self.DISPLAY_WIND_COLOR,
+                self.DISPLAY_WIND_SPEED_FONT_SIZE)
+        '''
 
     def _normalizeWindSpeed(self, ws):
         return ws / self.DISPLAY_WIND_SPEED_MAX_KPH
@@ -238,12 +252,11 @@ class UI:
                               self.DISPLAY_CROSSHAIR_THICKNESS,
                               abs(y2 - y1) + 1)
 
-        # Animate moving dot
         display.setColor(indicator_color)
-        display.fillOval(
-                ctrx + self.DISPLAY_CROSSHAIR_LEN * value_x,
-                height/2 - self.DISPLAY_CROSSHAIR_LEN * value_y,
-                self.DISPLAY_STICK_DOT_RADIUS, self.DISPLAY_STICK_DOT_RADIUS)
+        display.fillOval(ctrx + self.DISPLAY_CROSSHAIR_LEN * value_x,
+                         height/2 - self.DISPLAY_CROSSHAIR_LEN * value_y,
+                         self.DISPLAY_CROSSHAIR_DOT_RADIUS,
+                         self.DISPLAY_CROSSHAIR_DOT_RADIUS)
 
     def _drawText(self, display, text, x, y, color, size):
 
