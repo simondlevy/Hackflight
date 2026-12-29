@@ -51,6 +51,9 @@ class UI:
     DISPLAY_BG_COLOR = 0x1E1E1E
     DISPLAY_BG_ALPHA = 0.85 # 0.0 (transparent) to 1.0 (opaque)
     DISPLAY_AXIS_LEN = 110
+    DISPLAY_LEFT_STICK_X = 120
+    DISPLAY_RIGHT_STICK_X = 400
+    DISPLAY_CONTROL_LEVEL_X = 550
     DISPLAY_CROSSHAIR_THICKNESS = 3
     DISPLAY_CROSSHAIR_COLOR = 0x888888
     DISPLAY_FONT_COLOR = 0xFFFFFF
@@ -154,13 +157,18 @@ class UI:
         #display.setColor(0x00FF88)      # Bright green
         #display.drawRectangle(2, 2, width - 4, height - 4)
 
-        print(sticks)
-
         self._showStick(display, width, height, sticks[3], sticks[0],
-                width * 0.125, 'THR/YAW', self.DISPLAY_LEFT_STICK_COLOR)
+                self.DISPLAY_LEFT_STICK_X, 'THR/YAW',
+                self.DISPLAY_LEFT_STICK_COLOR)
 
         self._showStick(display, width, height, sticks[1], sticks[2],
-                width * 0.400, 'PIT/ROL', self.DISPLAY_RIGHT_STICK_COLOR)
+                self.DISPLAY_RIGHT_STICK_X, 'PIT/ROL',
+                self.DISPLAY_RIGHT_STICK_COLOR)
+
+        self._drawText(display, "ALT-HOLD", self.DISPLAY_CONTROL_LEVEL_X,
+                height/4, 0xFFFFFF, 30)
+        self._drawText(display, "POS-HOLD", self.DISPLAY_CONTROL_LEVEL_X,
+                height/1.5, 0xFFFFFF, 30)
 
     def _showStick(self, display, width, height, chanval_x, chanval_y, ctrx,
             label, color):
@@ -192,11 +200,11 @@ class UI:
                 height/2 - self.DISPLAY_AXIS_LEN * chanval_y,
                 self.DISPLAY_STICK_DOT_RADIUS, self.DISPLAY_STICK_DOT_RADIUS)
 
-    def _drawText(self, display, label, x, y, color, size):
+    def _drawText(self, display, text, x, y, color, size):
 
         display.setFont('Arial', size, True)
         display.setColor(color)
-        display.drawText(label, x, y)
+        display.drawText(text, x, y)
 
 
     def _addWind(self, index, incval, reset):
