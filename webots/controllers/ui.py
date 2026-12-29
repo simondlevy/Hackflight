@@ -49,6 +49,10 @@ class UI:
     #  Wind-speed GUI
     MAX_WIND_SPEED_KPH = 20
 
+    # Graphics attributes for display
+    DISPLAY_COLOR = 0x1E1E1E
+    DISPLAY_ALPHA = 0.85 # 0.0 (transparent) to 1.0 (opaque)
+
     def __init__(self):
 
         self.joystick_method_map = {
@@ -120,7 +124,7 @@ class UI:
 
         self.message = (cmd[0], cmd[1], *cmd[2], newwindn, newwinde)
 
-        self._displayInfo(cmd[1], cmd[2], (newwindn, newwinde))
+        self._showDisplay(cmd[1], cmd[2], (newwindn, newwinde))
 
         return self.comms.step(self.message) != -1
 
@@ -129,9 +133,15 @@ class UI:
 
     # ------------------------------------------------------------------------
 
-    def _displayInfo(self, control_level, sticks, windspeed):
+    def _showDisplay(self, control_level, sticks, windspeed):
 
         print(control_level, sticks, windspeed)
+        
+        width = self.display.getWidth()
+        height = self.display.getHeight()
+        self.display.setColor(self.DISPLAY_COLOR)
+        self.display.setAlpha(self.DISPLAY_ALPHA)  
+        self.display.fillRectangle(0, 0, width, height)
 
     def _addWind(self, index, incval, reset):
         return 0 if reset else self.message[index] + incval

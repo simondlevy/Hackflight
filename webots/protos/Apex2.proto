@@ -100,8 +100,8 @@ PROTO Apex2 [
 
             Display {
               name "display"
-              width 1400
-              height 800
+              width 1000
+              height 300
             }
 
             DEF emitter Emitter {
