@@ -54,6 +54,9 @@ class UI:
     DISPLAY_CROSSHAIR_THICKNESS = 3
     DISPLAY_CROSSHAIR_COLOR = 0x888888
     DISPLAY_FONT_COLOR = 0xFFFFFF
+    DISPLAY_LEFT_STICK_COLOR = 0x00EEFF
+    DISPLAY_STICK_DOT_RADIUS = 10
+        
 
     def __init__(self):
 
@@ -136,8 +139,6 @@ class UI:
 
     def _showDisplay(self, display, control_level, sticks, windspeed):
 
-        print(control_level, sticks, windspeed)
-
         # Clear background
         width = self.display.getWidth()
         height = self.display.getHeight()
@@ -152,14 +153,14 @@ class UI:
         #display.setColor(0x00FF88)      # Bright green
         #display.drawRectangle(2, 2, width - 4, height - 4)
 
-        self._showStick(display, width, height, 0.5, 0.5,
-                width * 0.125, 'THR/YAW', 0x00EEFF)  # light blue dot
+        print(sticks)
+
+        self._showStick(display, width, height, sticks[3], sticks[0],
+                width * 0.125, 'THR/YAW', self.DISPLAY_LEFT_STICK_COLOR)
 
     def _showStick(self, display, width, height, chanval_x, chanval_y, ctrx,
             label, color):
 
-        dot_radius = 20
-        
         # Show label in white
         self._drawText(display, label, ctrx-80, height-30,
                 self.DISPLAY_FONT_COLOR, 25)
@@ -182,13 +183,10 @@ class UI:
 
         # Animate moving dot
         display.setColor(color)
-        '''
         display.fillOval(
-                ctrx + pwm_to_pix(self.DISPLAY_AXIS_LEN, chanval_x),
-                height/2 - pwm_to_pix(self.DISPLAY_AXIS_LEN, chanval_y),
-                dot_radius,
-                dot_radius)
-        '''
+                ctrx + self.DISPLAY_AXIS_LEN * chanval_x,
+                height/2 - self.DISPLAY_AXIS_LEN * chanval_y,
+                self.DISPLAY_STICK_DOT_RADIUS, self.DISPLAY_STICK_DOT_RADIUS)
 
     def _drawText(self, display, label, x, y, color, size):
 
