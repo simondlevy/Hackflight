@@ -98,6 +98,12 @@ PROTO Apex2 [
                     ]
             }
 
+            Display {
+              name "display"
+              width 1400
+              height 800
+            }
+
             DEF emitter Emitter {
                 model "radio"
                     bufferSize 1000

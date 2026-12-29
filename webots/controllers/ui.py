@@ -61,6 +61,8 @@ class UI:
 
         self.robot = self.comms.robot
 
+        self.display = self.robot.getDevice('display')
+
         self.joystick = self.robot.getJoystick()
         self.joystick.enable(self.comms.timestep)
 
@@ -118,12 +120,18 @@ class UI:
 
         self.message = (cmd[0], cmd[1], *cmd[2], newwindn, newwinde)
 
+        self._displayInfo(cmd[1], cmd[2], (newwindn, newwinde))
+
         return self.comms.step(self.message) != -1
 
     def getYawCommand(self):
         return self.message[4]
 
     # ------------------------------------------------------------------------
+
+    def _displayInfo(self, control_level, sticks, windspeed):
+
+        print(control_level, sticks, windspeed)
 
     def _addWind(self, index, incval, reset):
         return 0 if reset else self.message[index] + incval
