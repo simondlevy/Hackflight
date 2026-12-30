@@ -95,7 +95,7 @@ namespace hf {
                 printf("  translation: x=%+3.3fm y=%+3.3fm z=%+3.3fm\n",
                         translation.x, translation.y, translation.z);
                 printf("  rotation: x=%+3.3f y=%+3.3f z=%+3.3f alpha=%+3.3fr\n",
-                        rotation.x, rotation.y, rotation.z, rotation.alpha);
+                        rotation.w, rotation.x, rotation.y, rotation.z);
                 printf("\n");
             }
 
@@ -103,7 +103,7 @@ namespace hf {
 
             float field_of_view_radians;
             Vec3 translation;
-            Rotation rotation;
+            Vec4 rotation;
             string name;
 
             friend class RangefinderVisualizer;

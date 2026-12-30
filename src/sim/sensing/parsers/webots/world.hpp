@@ -125,7 +125,7 @@ namespace hf {
                     world.robotPose.loc.z = trans.z;
                 }
 
-                Rotation rot = {};
+                Vec4 rot = {};
                 if (ParserUtils::try_parse_rotation(line, "rotation",
                             rot)) {
                     Vec3 euler = {};

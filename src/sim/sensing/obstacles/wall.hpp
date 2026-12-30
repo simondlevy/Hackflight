@@ -23,8 +23,6 @@
 #include <string>
 using namespace std;
 
-#include <sim/sensing/rotation.hpp>
-
 namespace hf {
 
     class Wall {
@@ -32,16 +30,16 @@ namespace hf {
         public:
 
             Vec3 translation;
-            Rotation rotation;
+            Vec4 rotation;
             Vec3 size;
             string name;
 
             Wall()
             {
+                rotation.w = 0;
                 rotation.x = 0;
-                rotation.y = 0;
-                rotation.z = 1;
-                rotation.alpha = 0;
+                rotation.y = 1;
+                rotation.z = 0;
             }
 
             Wall(const Wall & other) :
@@ -56,7 +54,7 @@ namespace hf {
                 printf("  translation: x=%+3.3fm y=%+3.3fm z=%+3.3fm\n",
                         translation.x, translation.y, translation.z);
                 printf("  rotation: x=%+3.3f y=%+3.3f z=%+3.3f alpha=%+3.3fr\n",
-                        rotation.x, rotation.y, rotation.z, rotation.alpha);
+                        rotation.w, rotation.x, rotation.y, rotation.z);
                 printf("  size: x=%3.3fm y=%3.3fm z=%3.3fm\n",
                         size.x, size.y, size.z);
                 printf("\n");

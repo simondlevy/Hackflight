@@ -20,19 +20,18 @@
 
 #include <math.h>
 
-#include <sim/sensing/rotation.hpp>
 #include <sim/sensing/obstacles/wall.hpp>
 
 namespace hf {
 
     // https://www.euclideanspace.com/maths/geometry/rotations/conversions/angleToEuler/index.htm
-    static void rotation_to_euler(const Rotation & rotation, Vec3 & angles,
+    static void rotation_to_euler(const Vec4 & rotation, Vec3 & angles,
             float TOL = 2e-2)
     {
-        const auto x = rotation.x;
-        const auto y = rotation.y;
-        const auto z = rotation.z;
-        const auto alpha = rotation.alpha;
+        const auto x = rotation.w;
+        const auto y = rotation.x;
+        const auto z = rotation.y;
+        const auto alpha = rotation.z;
 
         const auto s = sin(alpha);
         const auto c = cos(alpha);
@@ -109,7 +108,7 @@ namespace hf {
 
 
         // Get wall endpoints
-        const auto psi = wall.rotation.alpha; // rot.  always 0 0 1 alpha
+        const auto psi = wall.rotation.z; // rot.  always 0 0 1 alpha
         const auto len = wall.size.y / 2;
         const auto wall_dx = len * sin(psi);
         const auto wall_dy = len * cos(psi);

@@ -28,8 +28,6 @@
 #include <vector>
 using namespace std;
 
-#include <sim/sensing/rotation.hpp>
-
 namespace hf {
 
     class ParserUtils {
@@ -75,14 +73,14 @@ namespace hf {
             }
 
             static bool try_parse_rotation(const string line, const string field_name,
-                    Rotation & rot) 
+                    Vec4 & rot) 
             {
                 if (string_contains(line, field_name)) {
                     const auto toks = split_string(line, ' ');
-                    rot.x = stof(toks[1]);
-                    rot.y = stof(toks[2]);
-                    rot.z = stof(toks[3]);
-                    rot.alpha = stof(toks[4]);
+                    rot.w = stof(toks[1]);
+                    rot.x = stof(toks[2]);
+                    rot.y = stof(toks[3]);
+                    rot.z = stof(toks[4]);
                     return true;
                 }
 
