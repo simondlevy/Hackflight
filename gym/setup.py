@@ -19,21 +19,27 @@
    Hackflight. If not, see <https://www.gnu.org/licenses/>.
 '''
 
-from setuptools import setup, Extension
+from setuptools import setup
+from pybind11.setup_helpers import Pybind11Extension, build_ext
 
-module = Extension('pybreezyslam',
-                   sources=['pygymcopter.cpp'],
-                   extra_compile_args=['-Wall', '-I../src'])
+ext_modules = [
+    Pybind11Extension(
+        "pygymcopter",
+        ["pygymcopter.cpp"],
+        cxx_std=17, 
+        extra_compile_args = ['-I../src']
+    )
+]
 
 setup(name='gym_copter',
       version='0.1',
-      install_requires=['gymnasium', 'numpy', 'matplotlib'],
+      install_requires=['gymnasium', 'numpy', 'matplotlib', 'pybind11'],
       description='Gym environment for multicopters',
       packages=['gym_copter',
                 'gym_copter.dynamics',
                 'gym_copter.vehicles',
                 'gym_copter.envs'],
-      ext_modules=[module],
+      ext_modules=ext_modules,
       author='Simon D. Levy',
       author_email='simon.d.levy@gmail.com',
       url='https://github.com/simondlevy/hackflight/gym',
