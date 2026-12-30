@@ -16,18 +16,14 @@
  * along with this program. If not, see <http:--www.gnu.org/licenses/>.
  */
 
-// C
 #include <stdlib.h>
 #include <time.h>
 
-// Hackflight
 #include <helper.hpp>
 #include "../autopilot.hpp"
-
-// SimSensors
-#include <simsensors/src/world.hpp>
-#include <simsensors/src/robot.hpp>
-#include <simsensors/src/sensors/rangefinder.hpp>
+#include <sim/sensing/world.hpp>
+#include <sim/sensing/robot.hpp>
+#include <sim/sensing/sensors/rangefinder.hpp>
 
 // TennLab FPGS
 #include "network_config.h"
