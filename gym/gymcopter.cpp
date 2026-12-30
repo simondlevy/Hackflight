@@ -28,13 +28,15 @@ int add(int i, int j) {
 
 namespace py = pybind11;
 
-class Robot {
+class GymCopterPlugin {
 
     public:
 
-        Robot(const std::string &name, double x = 0.0) : name(name), x(x) {}
+        GymCopterPlugin(
+                const std::string &name, double x = 0.0) : name(name), x(x) {}
 
         void move(double dx) { x += dx; }
+
         double get_x() const { return x; }
 
         std::string name;
@@ -49,13 +51,16 @@ PYBIND11_MODULE(gymcopter_ext, m) {
 
     m.def("add", &add, "A function that adds two numbers");
 
-    py::class_<Robot>(m, "Robot")
+    py::class_<GymCopterPlugin>(m, "GymCopterPlugin")
+
         // Bind the constructor (matching argument types)
         .def(py::init<const std::string &, double>(),
                 py::arg("name"), py::arg("x") = 0.0)
+
         // Bind methods
-        .def("move", &Robot::move)
-        .def("get_x", &Robot::get_x)
+        .def("move", &GymCopterPlugin::move)
+        .def("get_x", &GymCopterPlugin::get_x)
+
         // Bind public member variables directly
-        .def_readwrite("name", &Robot::name);
+        .def_readwrite("name", &GymCopterPlugin::name);
 }
