@@ -19,4 +19,4 @@ install:
 	pip3 install .
 
 clean:
-	rm -rf build/ *.egg-info
+	rm -rf *.egg-info build/ gym_mygame/__pycache__/
