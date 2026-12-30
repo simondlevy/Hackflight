@@ -19,7 +19,7 @@ install:
 	pip3 install .
 
 test:
-	python3 test.py
+	python3 lander.py
 
 clean:
 	rm -rf *.egg-info build/ gym_copter/__pycache__/ \
