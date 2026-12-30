@@ -116,7 +116,8 @@ namespace hf {
                 // positive
                 const auto airborne =
                     ddpose.loc.z > 0 ? true :
-                    dynamics.airborne  && dpose.loc.z < 0 && pose.loc.z <= 0 ? false :
+                    dynamics.airborne  && dpose.loc.z < 0 && pose.loc.z <= 0 ?
+                    false :
                     dynamics.airborne;
 
                 // Compute new state : if airborne, integrate derivatives;
