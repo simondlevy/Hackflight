@@ -17,4 +17,10 @@
    Hackflight. If not, see <https://www.gnu.org/licenses/>.
 '''
 
-from gym_copter.envs.lander import Lander
+from gymnasium.envs.registration import register
+
+register(
+    id='Lander-v0',
+    entry_point='gymcopter.envs:Lander',
+    max_episode_steps=1000
+)

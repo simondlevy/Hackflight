@@ -20,27 +20,15 @@
 '''
 
 from setuptools import setup
-from pybind11.setup_helpers import Pybind11Extension, build_ext
 
-ext_modules = [
-    Pybind11Extension(
-        'gymcopter',
-        ['gymcopter.cpp'],
-        cxx_std=17, 
-        extra_compile_args = ['-I../src']
-    )
-]
-
-setup(name='gym_copter',
+setup(name='gymcopter',
       version='0.1',
       install_requires=['gymnasium', 'numpy', 'matplotlib', 'pybind11'],
       description='Gym environment for multicopters',
-      packages=['gym_copter',
-                'gym_copter.dynamics',
-                'gym_copter.vehicles',
-                'gym_copter.envs'],
-      ext_modules=ext_modules,
-      cmdclass={'build_ext': build_ext},
+      packages=['gymcopter',
+                'gymcopter.dynamics',
+                'gymcopter.vehicles',
+                'gymcopter.envs'],
       author='Simon D. Levy',
       author_email='simon.d.levy@gmail.com',
       url='https://github.com/simondlevy/hackflight/gym',

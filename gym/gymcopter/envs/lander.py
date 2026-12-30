@@ -22,7 +22,7 @@
 
 import numpy as np
 
-from gym_copter.envs.task import _Task
+from gymcopter.envs.task import _Task
 
 
 class Lander(_Task):

@@ -29,7 +29,7 @@ import numpy as np
 
 import gymnasium as gym
 
-from gym_copter.rendering import ThreeDLanderRenderer
+from gymcopter.rendering import ThreeDLanderRenderer
 
 MOTORVAL = 1.625e-2
 
@@ -90,7 +90,7 @@ def parse_view_angles(args):
 
 def main():
 
-    env = gym.make('gym_copter:Lander-v0')
+    env = gym.make('gymcopter:Lander-v0')
 
     parser = argparse.ArgumentParser(
             formatter_class=ArgumentDefaultsHelpFormatter)
