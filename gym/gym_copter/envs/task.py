@@ -112,7 +112,7 @@ class _Task(gym.Env, EzPickle):
         x, y = state['x'], state['y']
 
         # Set pose for display
-        self.pose = (x, y, state['z'], 
+        self.pose = (x, y, state['z'],
                      state['phi'], state['theta'], state['psi'])
 
         # Assume we're not done yet
@@ -126,7 +126,8 @@ class _Task(gym.Env, EzPickle):
             reward -= self.out_of_bounds_penalty
 
         # Lose bigly for excess roll or pitch
-        elif abs(state['phi']) >= self.max_angle or abs(state['theta']) >= self.max_angle:
+        elif (abs(state['phi']) >= self.max_angle or
+              abs(state['theta']) >= self.max_angle):
             self.done = True
             reward = -self.out_of_bounds_penalty
 

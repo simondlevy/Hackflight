@@ -52,7 +52,7 @@ def heuristic(env, csvfilename=None, random=False):
 
     while True:
 
-        action = MOTORVAL  * (np.random.randn(4) if random else np.ones(4))
+        action = MOTORVAL * (np.random.randn(4) if random else np.ones(4))
 
         state, reward, done, _, _ = env.step(action)
 
@@ -112,8 +112,8 @@ def main():
     args = parser.parse_args()
 
     viewer = ThreeDLanderRenderer(env,
-                                  heuristic,  # threadfun
-                                  (args.csvfilename, args.random), # threadargs
+                                  heuristic,
+                                  (args.csvfilename, args.random),
                                   viewangles=parse_view_angles(args),
                                   outfile='movie.mp4' if args.movie else None)
 

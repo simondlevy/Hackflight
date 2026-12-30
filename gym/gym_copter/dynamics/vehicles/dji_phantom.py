@@ -1,5 +1,5 @@
 '''
-    Vehicle constants for DJI Phantom  
+    Vehicle constants for DJI Phantom
 
     Copyright (c) 2026 Simon D. Levy
 
@@ -15,9 +15,9 @@
     FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
     more details.
 
-    You should have received a copy of the GNU General Public License along with
-    Hackflight. If not, see <https://www.gnu.org/licenses/>.
-    Copyright (C) 2023 Simon D. Levy
+    You should have received a copy of the GNU General Public License along
+    with Hackflight. If not, see <https://www.gnu.org/licenses/>.  Copyright
+    //(C) 2023 Simon D. Levy
 '''
 
 vehicle_params = {

@@ -219,7 +219,6 @@ class Dynamics:
 
         return {key: value for key, value in zip(keys, self._x)}
 
-
     def setState(self, state):
         '''
         Sets the state to the values specified in a sequence
