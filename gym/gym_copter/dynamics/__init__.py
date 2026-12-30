@@ -3,7 +3,7 @@ Multirotor Dynamics class
 
 Should work for any simulator, vehicle, or operating system
 
-Based on:
+  Based on:
 
     @inproceedings{DBLP:conf/icra/BouabdallahMS04,
       author    = {Samir Bouabdallah and Pierpaolo Murrieri and
@@ -22,9 +22,22 @@ Based on:
       bibsource = {dblp computer science bibliography, https:#dblp.org}
     }
 
-Copyright (C) 2021 Simon D. Levy, Alex Sender
+   Copyright (c) 2026 Simon D. Levy
 
-MIT License
+   This file is part of Hackflight.
+
+   Hackflight is free software: you can redistribute it and/or modify it under
+   the terms of the GNU General Public License as published by the Free
+   Software Foundation, either version 3 of the License, or (at your option)
+   any later version.
+
+   Hackflight is distributed in the hope that it will be useful, but WITHOUT
+   ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+   FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+   more details.
+
+   You should have received a copy of the GNU General Public License along with
+   Hackflight. If not, see <https://www.gnu.org/licenses/>.
 '''
 
 import numpy as np

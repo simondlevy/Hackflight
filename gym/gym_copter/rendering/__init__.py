@@ -1,12 +1,25 @@
 '''
-3D quadcopter rendering using matplotlib
+  3D quadcopter rendering using matplotlib
 
-Supports running step() on auxiliary thread so main thread can be used for
-rendering
+  Supports running step() on auxiliary thread so main thread can be used for
+  rendering
 
-Copyright (C) 2019 Simon D. Levy
+  Copyright (c) 2026 Simon D. Levy
 
-MIT License
+  This file is part of Hackflight.
+
+  Hackflight is free software: you can redistribute it and/or modify it under
+  the terms of the GNU General Public License as published by the Free
+  Software Foundation, either version 3 of the License, or (at your option)
+  any later version.
+
+  Hackflight is distributed in the hope that it will be useful, but WITHOUT
+  ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+  FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+  more details.
+
+  You should have received a copy of the GNU General Public License along with
+  Hackflight. If not, see <https://www.gnu.org/licenses/>.
 '''
 
 from time import sleep
@@ -89,15 +102,15 @@ class _Vehicle:
             dy = 2 * (j % 2) - 1
 
             self._set_axes(x, y, z,
-                           phi, theta, psi,
-                           self.arms_lines[j],
-                           dx*self.rs, dy*self.rs, 0)
+                    phi, theta, psi,
+                    self.arms_lines[j],
+                    dx*self.rs, dy*self.rs, 0)
 
             self._set_axes(x, y, z,
-                           phi, theta, psi,
-                           self.props_lines[j],
-                           dx*self.v2+self.px, dy*self.v2+self.py,
-                           self.PROPELLER_OFFSET)
+                    phi, theta, psi,
+                    self.props_lines[j],
+                    dx*self.v2+self.px, dy*self.v2+self.py,
+                    self.PROPELLER_OFFSET)
 
     def _set_axes(self, x, y, z, phi, theta, psi, axis, xs, ys, dz):
 
@@ -134,16 +147,16 @@ class ThreeDRenderer:
     '''
 
     def __init__(self,
-                 env,
-                 threadfun,
-                 threadargs,
-                 view_width=1,
-                 lim=50,
-                 fps=50,
-                 label=None,
-                 showtraj=False,
-                 viewangles=(30, 120),
-                 outfile=None):
+            env,
+            threadfun,
+            threadargs,
+            view_width=1,
+            lim=50,
+            fps=50,
+            label=None,
+            showtraj=False,
+            viewangles=(30, 120),
+            outfile=None):
 
         # Create thread for running main code
         self.thread = Thread(target=threadfun, args=((env,) + threadargs), daemon=True)
@@ -177,8 +190,8 @@ class ThreeDRenderer:
         if self.outfile is not None:
             Writer = animation.writers['ffmpeg']
             self.writer = Writer(fps=15,  # works better than self.fps
-                                 metadata=dict(artist='Me'),
-                                 bitrate=1800)
+                    metadata=dict(artist='Me'),
+                    bitrate=1800)
 
         # Set title to name of environment
         self.axes.set_title(label)
@@ -200,10 +213,10 @@ class ThreeDRenderer:
         # Instantiate the animator
         interval = int(1000/self.fps)
         anim = animation.FuncAnimation(self.fig,
-                                       self._animate,
-                                       interval=interval,
-                                       cache_frame_data=False,
-                                       blit=False)
+                self._animate,
+                interval=interval,
+                cache_frame_data=False,
+                blit=False)
 
         # Support window close
         self.fig.canvas.mpl_connect('close_event', self._handle_close)
@@ -281,17 +294,17 @@ class ThreeDLanderRenderer(ThreeDRenderer):
     TARGET_POINTS = 250
 
     def __init__(self, env, threadfun, threadargs,
-                 viewangles=None, outfile=None, view_width=1):
+            viewangles=None, outfile=None, view_width=1):
 
         ThreeDRenderer.__init__(self,
-                                env,
-                                threadfun,
-                                threadargs,
-                                lim=10,
-                                label='Lander',
-                                viewangles=viewangles,
-                                outfile=outfile,
-                                view_width=view_width)
+                env,
+                threadfun,
+                threadargs,
+                lim=10,
+                label='Lander',
+                viewangles=viewangles,
+                outfile=outfile,
+                view_width=view_width)
 
         self.radius = env.unwrapped.TARGET_RADIUS
 
@@ -315,14 +328,14 @@ class ThreeDLanderRenderer(ThreeDRenderer):
 class ThreeDHoverRenderer(ThreeDRenderer):
 
     def __init__(self, env, threadfun, threadargs,
-                 viewangles=None, outfile=None, view_width=1):
+            viewangles=None, outfile=None, view_width=1):
 
         ThreeDRenderer.__init__(self,
-                                env,
-                                threadfun,
-                                threadargs,
-                                lim=10,
-                                label='Hover',
-                                viewangles=viewangles,
-                                outfile=outfile,
-                                view_width=view_width)
+                env,
+                threadfun,
+                threadargs,
+                lim=10,
+                label='Hover',
+                viewangles=viewangles,
+                outfile=outfile,
+                view_width=view_width)
