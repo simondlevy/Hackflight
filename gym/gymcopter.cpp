@@ -33,11 +33,30 @@ class GymCopterPlugin {
 
         GymCopterPlugin(double foo) : foo_(foo) {}
 
-        void step(double dx)
+        void step(
+                const double motor1, 
+                const double motor2, 
+                const double motor3, 
+                const double motor4)
         {
-            (void)dx;
-        }
+            (void)motor1;
+            (void)motor2;
+            (void)motor3;
+            (void)motor4;
 
+            /*
+            simulator_ = hf::Simulator::Step(
+                    simulator_,
+                    mode,
+                    setpoint,
+                    effector_fun,
+                    vehicle_params,
+                    wind_speed,
+                    pid_control_level);
+
+            return hf::Simulator::GetPose(simulator_);*/
+        }
+ 
     private:
 
         hf::Simulator sim_;
