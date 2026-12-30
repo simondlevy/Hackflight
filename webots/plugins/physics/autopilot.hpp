@@ -22,9 +22,9 @@
 
 #include <sim/vehicles/quadx/apexquad.hpp>
 
-#include <simsensors/src/parsers/webots/world.hpp>
-#include <simsensors/src/parsers/webots/robot.hpp>
-#include <simsensors/src/world.hpp>
+#include <sim/sensing/parsers/webots/world.hpp>
+#include <sim/sensing/parsers/webots/robot.hpp>
+#include <sim/sensing/world.hpp>
 
 #include "helper.hpp"
 

@@ -20,10 +20,10 @@
 #include "../autopilot.hpp"
 
 // SimSensors
-#include <simsensors/src/world.hpp>
-#include <simsensors/src/robot.hpp>
-#include <simsensors/src/sensors/rangefinder.hpp>
-#include <simsensors/src/visualizers/rangefinder.hpp>
+#include <sim/sensing/world.hpp>
+#include <sim/sensing/robot.hpp>
+#include <sim/sensing/sensors/rangefinder.hpp>
+#include <sim/sensing/visualizers/rangefinder.hpp>
 
 static const uint8_t kRangefinderDisplayScaleup = 64;
 

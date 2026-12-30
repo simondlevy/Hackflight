@@ -23,9 +23,9 @@
 #include "../helper.hpp"
 
 // SimSensors
-#include <simsensors/src/world.hpp>
-#include <simsensors/src/robot.hpp>
-#include <simsensors/src/sensors/rangefinder.hpp>
+#include <sim/sensing/world.hpp>
+#include <sim/sensing/robot.hpp>
+#include <sim/sensing/sensors/rangefinder.hpp>
 
 static constexpr int kDistanceDifferenceThreshold = 1800;
 static constexpr float kSpeed = 0.5;

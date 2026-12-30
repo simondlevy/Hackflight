@@ -34,6 +34,9 @@ LIBRARIES = -L/usr/lib/x86_64-linux-gnu/ \
 all: lib$(NAME).so
 
 
+edit:
+	vim $(NAME).cpp
+
 ### Do not modify: this includes Webots global Makefile.include
 null :=
 space := $(null) $(null)

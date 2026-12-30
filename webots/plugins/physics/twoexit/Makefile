@@ -22,9 +22,7 @@ HF_DIR = $(HOME)/Desktop/hackflight/src
 
 OPENCV_DIR = /usr/include/opencv4/
 
-SIMSENSORS_DIR = $(HOME)/Desktop/
-
-INCLUDE = -I$(HF_DIR) -I$(SIMSENSORS_DIR) -I$(OPENCV_DIR)
+INCLUDE = -I$(HF_DIR) -I$(OPENCV_DIR)
 
 CXX_SOURCES = $(NAME).cpp
 
@@ -33,6 +31,8 @@ LIBRARIES = -L/usr/lib/x86_64-linux-gnu/ \
 
 all: lib$(NAME).so
 
+edit:
+	vim $(NAME).cpp
 
 ### Do not modify: this includes Webots global Makefile.include
 null :=
