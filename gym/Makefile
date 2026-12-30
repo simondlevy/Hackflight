@@ -22,5 +22,5 @@ test:
 	python3 lander.py
 
 clean:
-	rm -rf *.egg-info build/ gymcopter/__pycache__/ \
-		gymcopter/*/__pycache__  gymcopter/dynamics/vehicles/__pycache__
+	rm -rf *.egg-info build/ gym_copter/__pycache__/ \
+		gym_copter/*/__pycache__  gym_copter/dynamics/vehicles/__pycache__
