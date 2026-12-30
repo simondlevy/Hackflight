@@ -19,7 +19,7 @@
 #include <pybind11/pybind11.h>
 
 #include <sim/vehicles/quadx/apexquad.hpp>
-#include <sim/simulator.hpp>
+#include <sim/dynamics.hpp>
 
 namespace py = pybind11;
 
