@@ -21,11 +21,9 @@
 
 from setuptools import setup, Extension
 
-module = Extension('pybreezyslam', 
-    sources = ['pygymcopter.cpp'], 
-    extra_compile_args = ['-Wall']
-    )
-
+module = Extension('pybreezyslam',
+                   sources=['pygymcopter.cpp'],
+                   extra_compile_args=['-Wall', '-I../src'])
 
 setup(name='gym_copter',
       version='0.1',
@@ -35,7 +33,7 @@ setup(name='gym_copter',
                 'gym_copter.dynamics',
                 'gym_copter.vehicles',
                 'gym_copter.envs'],
-      ext_modules = [module],
+      ext_modules=[module],
       author='Simon D. Levy',
       author_email='simon.d.levy@gmail.com',
       url='https://github.com/simondlevy/hackflight/gym',
