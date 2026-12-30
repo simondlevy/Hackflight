@@ -125,8 +125,8 @@ class PluginHelper {
                     setpoint,
                     effector_fun,
                     vehicle_params,
-                    wind_speed,
-                    pid_control_level);
+                    pid_control_level,
+                    wind_speed);
         }
 
         auto GetPose() -> hf::Pose

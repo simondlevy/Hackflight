@@ -55,17 +55,18 @@ namespace hf {
                     const Vec4 & cmd_setpoint,
                     const EffectorFun effector_fun,
                     const Dynamics::VehicleParams & vehicle_params,
-                    const Vec2& wind_speed,
                     const PidController::ControlLevel pid_control_level,
-                    const Dynamics::WorldParams world_params = { 9.807, 1.225 },
-                    const float framerate=32) -> Simulator 
+                    const Vec2& wind_speed={0,0},
+                    const Dynamics::WorldParams world_params=
+                    Dynamics::kEarthParams,
+                    const float frame_rate=32) -> Simulator 
             {
                 // The loops below will update these
                 auto pid_controller = sim.pid_controller_;
                 auto dynamics = sim.dynamics_;
 
                 // Run slow PID control in outer loop -------------------------
-                for (uint32_t i=0; i<kPidSlowFreq/framerate; ++i) {
+                for (uint32_t i=0; i<kPidSlowFreq/frame_rate; ++i) {
 
                     // Run fast PID control and mixer in middle loop ----------
                     for (uint32_t j=0; j<kPidFastFreq/kPidSlowFreq; ++j) {
@@ -89,9 +90,13 @@ namespace hf {
                         // Run dynamics in inner loop -------------------------
                         for (uint32_t k=0; k<kDynamicsFreq/kPidFastFreq; ++k) {
 
-                            dynamics = Dynamics::Update(dynamics, forces,
-                                    vehicle_params, world_params, wind_speed,
-                                    1 / kDynamicsFreq); // dt
+                            dynamics = Dynamics::Update(
+                                    dynamics,
+                                    1 / kDynamicsFreq,
+                                    forces,
+                                    vehicle_params,
+                                    wind_speed,
+                                    world_params);
                         }
                     }
                 }

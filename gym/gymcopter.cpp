@@ -59,7 +59,7 @@ class GymCopterPlugin {
  
     private:
 
-        hf::Simulator sim_;
+        hf::Dynamics dynamics;
 
 };
 

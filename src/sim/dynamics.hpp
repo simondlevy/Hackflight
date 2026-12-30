@@ -61,6 +61,8 @@ namespace hf {
 
             } WorldParams; 
 
+            static constexpr WorldParams kEarthParams = {9.807, 1.225};
+
             State state;
 
             bool airborne;
@@ -83,11 +85,11 @@ namespace hf {
 
             static auto Update(
                     const Dynamics & dynamics,
+                    const float dt,
                     const Vec4 & rawforces,
                     const VehicleParams & vehicle_params,
-                    const WorldParams & world_params,
-                    const Vec2& wind_speed,
-                    const float dt
+                    const Vec2& wind_speed={0,0},
+                    const WorldParams & world_params=kEarthParams
                     ) -> Dynamics
             {
                 // Useful abbreviations
