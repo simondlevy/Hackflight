@@ -3,14 +3,14 @@ from pybind11.setup_helpers import Pybind11Extension, build_ext
 
 ext_modules = [
     Pybind11Extension(
-        "example",                # Name of the module imported in Python
-        ["example.cpp"],          # List of C++ source files
+        "gymcopter",                # Name of the module imported in Python
+        ["gymcopter.cpp"],          # List of C++ source files
         cxx_std=17,               # C++ standard (11, 14, 17, or 20)
     ),
 ]
 
 setup(
-    name="example",
+    name="gymcopter",
     version="0.1.0",
     description="C++ extension built with pybind11",
     ext_modules=ext_modules,
