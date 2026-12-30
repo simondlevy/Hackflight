@@ -14,4 +14,16 @@
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include <pybind11/pybind11.h>
+
 #include <sim/simulator.hpp>
+
+int add(int i, int j) {
+    return i + j;
+}
+
+namespace py = pybind11;
+
+PYBIND11_MODULE(example, m) {
+    m.def("add", &add, "A function that adds two numbers");
+}

@@ -24,8 +24,8 @@ from pybind11.setup_helpers import Pybind11Extension, build_ext
 
 ext_modules = [
     Pybind11Extension(
-        "pygymcopter",
-        ["pygymcopter.cpp"],
+        'gymcopter',
+        ['gymcopter.cpp'],
         cxx_std=17, 
         extra_compile_args = ['-I../src']
     )
@@ -40,6 +40,7 @@ setup(name='gym_copter',
                 'gym_copter.vehicles',
                 'gym_copter.envs'],
       ext_modules=ext_modules,
+      cmdclass={'build_ext': build_ext},
       author='Simon D. Levy',
       author_email='simon.d.levy@gmail.com',
       url='https://github.com/simondlevy/hackflight/gym',
