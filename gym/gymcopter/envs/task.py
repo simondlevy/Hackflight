@@ -31,7 +31,6 @@ from gymnasium.utils import EzPickle, seeding
 
 from gymcopter.dynamics import Dynamics
 from gymcopter.vehicles.dji_phantom import vehicle_params
-from gymcopter_ext import add
 
 class _Task(gym.Env, EzPickle):
 

@@ -22,10 +22,10 @@
 
 import numpy as np
 
-from gymcopter.envs.task import _Task
+from gymcopter.envs.newtask import _NewTask
 
 
-class NewLander(_Task):
+class NewLander(_NewTask):
 
     TARGET_RADIUS = 2
     YAW_PENALTY_FACTOR = 50
@@ -37,7 +37,7 @@ class NewLander(_Task):
 
     def __init__(self, obs_size=10):
 
-        _Task.__init__(self, obs_size, 4)
+        _NewTask.__init__(self, obs_size, 4)
 
         # For generating CSV file
         self.STATE_NAMES = ['X', 'dX', 'Y', 'dY', 'Z', 'dZ',
@@ -47,7 +47,7 @@ class NewLander(_Task):
 
     def reset(self, seed=None, options=None):
 
-        return _Task._reset(self, seed, options)
+        return _NewTask._reset(self, seed, options)
 
     def _get_state(self, state):
 

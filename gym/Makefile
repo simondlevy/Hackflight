@@ -21,6 +21,9 @@ install:
 test:
 	python3 lander.py
 
+newtest:
+	python3 newlander.py
+
 clean:
 	rm -rf *.egg-info build/ gym_copter/__pycache__/ \
 		gym_copter/*/__pycache__  gym_copter/dynamics/vehicles/__pycache__
