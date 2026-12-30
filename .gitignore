@@ -1,4 +1,5 @@
-__pycache__/
 *.swp
 .~lock*
-__*__.*
+build/
+*.egg-info/
+__pycache__/

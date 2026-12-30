@@ -21,7 +21,7 @@ import gymnasium as gym
 
 import numpy as np
 
-class MyGame(gym.Env):
+class Lander(gym.Env):
 
     def __init__(self):
 
@@ -62,5 +62,3 @@ class MyGame(gym.Env):
     def close(self):
 
         gym.Env.close(self)
-
-        
