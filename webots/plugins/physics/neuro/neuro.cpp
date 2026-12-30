@@ -36,9 +36,9 @@ extern void encode_run_decode();
 
 static int readRangefinder(
         const string name,
-        simsens::Robot & robot,
-        simsens::World & world,
-        const simsens::Pose & pose)
+        hf::Robot & robot,
+        hf::World & world,
+        const hf::Pose & pose)
 {
     auto rangefinder = robot.rangefinders[name];
 

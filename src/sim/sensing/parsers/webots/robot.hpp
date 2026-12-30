@@ -25,7 +25,7 @@
 #include <sim/sensing/math.hpp>
 #include <sim/sensing/robot.hpp>
 
-namespace simsens {
+namespace hf {
 
     class RobotParser {
 

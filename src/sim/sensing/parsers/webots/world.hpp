@@ -25,7 +25,7 @@
 #include <sim/sensing/obstacles/wall.hpp>
 #include <sim/sensing/world.hpp>
 
-namespace simsens {
+namespace hf {
 
     class WorldParser {
 
@@ -120,9 +120,9 @@ namespace simsens {
                 Vec3 trans = {};
                 if (ParserUtils::try_parse_vec3(line, "translation",
                             trans)) {
-                    world.robotPose.x = trans.x;
-                    world.robotPose.y = -trans.y;
-                    world.robotPose.z = trans.z;
+                    world.robotPose.loc.x = trans.x;
+                    world.robotPose.loc.y = -trans.y;
+                    world.robotPose.loc.z = trans.z;
                 }
 
                 Rotation rot = {};
@@ -130,9 +130,9 @@ namespace simsens {
                             rot)) {
                     Vec3 euler = {};
                     rotation_to_euler(rot, euler);
-                    world.robotPose.phi = euler.x;
-                    world.robotPose.theta = euler.z;
-                    world.robotPose.psi = -euler.y;
+                    world.robotPose.rot.x = euler.x;
+                    world.robotPose.rot.y = euler.z;
+                    world.robotPose.rot.z = -euler.y;
                 }
 
             }

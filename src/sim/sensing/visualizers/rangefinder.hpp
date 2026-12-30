@@ -22,7 +22,7 @@
 
 #include <sim/sensing/sensors/rangefinder.hpp>
 
-namespace simsens {
+namespace hf {
 
     class RangefinderVisualizer {
 

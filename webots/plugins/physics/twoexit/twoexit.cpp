@@ -67,13 +67,10 @@ DLLEXPORT void webots_physics_step()
     auto rangefinder = ahelper_->robot.rangefinders["VL53L5-forward"];
 
     // Grab rangefinder distances for next iteration
-    const auto loc = pose.loc;
-    const auto rot = pose.rot;
-    rangefinder.read({loc.x, loc.y, loc.z, rot.x, rot.y, rot.z},
-            ahelper_->world, _rangefinder_distances_mm);
+    rangefinder.read(pose, ahelper_->world, _rangefinder_distances_mm);
 
     // Display rangefinder distances
-    simsens::RangefinderVisualizer::show(
+    hf::RangefinderVisualizer::show(
             _rangefinder_distances_mm,
             rangefinder.min_distance_m,
             rangefinder.max_distance_m,

@@ -20,10 +20,10 @@
 
 #include <math.h>
 
-#include <sim/sensing/datatypes.h>
+#include <sim/sensing/rotation.hpp>
 #include <sim/sensing/obstacles/wall.hpp>
 
-namespace simsens {
+namespace hf {
 
     // https://www.euclideanspace.com/maths/geometry/rotations/conversions/angleToEuler/index.htm
     static void rotation_to_euler(const Rotation & rotation, Vec3 & angles,

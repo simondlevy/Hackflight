@@ -36,8 +36,8 @@ class AutopilotHelper {
 
     public:
 
-        simsens::World world;
-        simsens::Robot robot;
+        hf::World world;
+        hf::Robot robot;
 
         AutopilotHelper(const char * worldname)
         {
@@ -49,9 +49,9 @@ class AutopilotHelper {
             char robot_path[256] = {};
             sprintf(robot_path, "%s/../../protos/Apex2.proto", pwd);
 
-            simsens::WorldParser::parse(world_path, world, robot_path);
+            hf::WorldParser::parse(world_path, world, robot_path);
 
-            simsens::RobotParser::parse(robot_path, robot);
+            hf::RobotParser::parse(robot_path, robot);
 
             /*
             char log_path[256] = {};
@@ -61,10 +61,7 @@ class AutopilotHelper {
 
             collided_ = false;
             
-            const auto p = world.robotPose;
-            helper_ = new PluginHelper(
-                    hf::Pose(hf::Vec3(p.x, p.y, p.z),
-                        hf::Vec3(p.phi, p.theta, p.psi)));
+            helper_ = new PluginHelper(world.robotPose);
         }
 
         ~AutopilotHelper()
@@ -115,7 +112,7 @@ class AutopilotHelper {
 
         /*
         auto WriteToLog(
-                const simsens::Pose & pose,
+                const hf::Pose & pose,
                 const int * rangefinder_distances,
                 const int n_distances)
         {       

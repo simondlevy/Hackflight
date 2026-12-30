@@ -34,9 +34,9 @@ static AutopilotHelper * ahelper_;
 
 static int readRangefinder(
         const string name,
-        simsens::Robot & robot,
-        simsens::World & world,
-        const simsens::Pose & pose)
+        hf::Robot & robot,
+        hf::World & world,
+        const hf::Pose & pose)
 {
     auto rangefinder = robot.rangefinders[name];
 
@@ -93,15 +93,11 @@ DLLEXPORT void webots_physics_step()
     ahelper_->Step(message, setpoint);
     const auto pose = ahelper_->GetPose();
 
-    const auto loc = pose.loc;
-    const auto rot = pose.rot;
-    const auto spose = simsens::Pose(loc.x, loc.y, loc.z, rot.x, rot.y, rot.z);
-
     // Grab rangefinder readings for next iteration
     _distance_forward_mm = readRangefinder("VL53L1-forward",
-            ahelper_->robot, ahelper_->world, spose);
+            ahelper_->robot, ahelper_->world, pose);
     _distance_backward_mm = readRangefinder("VL53L1-backward",
-            ahelper_->robot, ahelper_->world, spose);
+            ahelper_->robot, ahelper_->world, pose);
 
     // Log data to file
     //const int distances[] = {_distance_forward_mm, _distance_backward_mm};

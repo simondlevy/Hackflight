@@ -23,9 +23,9 @@
 #include <string>
 using namespace std;
 
-#include <sim/sensing/datatypes.h>
+#include <sim/sensing/rotation.hpp>
 
-namespace simsens {
+namespace hf {
 
     class Wall {
 

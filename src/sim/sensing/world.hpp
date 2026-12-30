@@ -24,7 +24,7 @@ using namespace std;
 #include <sim/sensing/math.hpp>
 #include <sim/sensing/obstacles/wall.hpp>
 
-namespace simsens {
+namespace hf {
 
     class World {
 
@@ -42,18 +42,20 @@ namespace simsens {
 
             bool y_inverted;
 
-            Vec3 adjust_location(const Vec3 & loc)
+            auto adjust_location(const Vec3 & loc) -> Vec3
             {
                 return Vec3(loc.x, yinvert(loc.y), loc.z);
             }
 
-            Pose adjust_pose(const Pose & pose)
+            auto adjust_pose(const Pose & pose) -> Pose
             {
-                return Pose(pose.x, yinvert(pose.y), pose.z,
-                        pose.phi, pose.theta, pose.psi);
+                const auto loc = pose.loc;
+                const auto rot = pose.rot;
+                return Pose({loc.x, yinvert(loc.y), loc.z},
+                            {rot.x, rot.y, rot.z});
             }
 
-            float yinvert(const float y)
+            auto yinvert(const float y) -> float
             {
                 return y_inverted ? -y : y;
             }
@@ -77,8 +79,8 @@ namespace simsens {
 
          public:
 
-            bool collided(
-                    const Vec3 & robot_location, const bool debug=false)
+            auto collided(const Vec3 & robot_location,
+                    const bool debug=false) -> bool
             {
                 const auto robloc = adjust_location(robot_location);
 
@@ -102,7 +104,7 @@ namespace simsens {
             }
 
 
-            Pose getRobotPose()
+            auto getRobotPose() -> Pose
             {
                 return robotPose;
             }

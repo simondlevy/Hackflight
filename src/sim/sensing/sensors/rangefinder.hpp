@@ -23,7 +23,7 @@ using namespace std;
 
 #include <sim/sensing/math.hpp>
 
-namespace simsens {
+namespace hf {
 
     class Rangefinder {
 
@@ -39,6 +39,9 @@ namespace simsens {
             {
                 const auto robpose = world.adjust_pose(robot_pose);
 
+                const auto loc = robpose.loc;
+                const auto rot = robpose.rot;
+
                 for (int k=0; k<this->width; ++k) {
 
                     // Get rangefinder rotation w.r.t. vehicle
@@ -46,14 +49,13 @@ namespace simsens {
                     rotation_to_euler(rotation, rangefinder_angles);
 
                     const float azimuth =
-                        robpose.psi + rangefinder_angles.z + 
+                        rot.z + rangefinder_angles.z + 
                         (width == 1 ? 0 :
                          (k / (width - 1.) - 0.5) * field_of_view_radians);
 
-                    const float elevation = robpose.theta + rangefinder_angles.y; 
+                    const float elevation = rot.y + rangefinder_angles.y; 
 
-                    const Vec3 location =
-                        Vec3{robpose.x, robpose.y, robpose.z};
+                    const Vec3 location = Vec3{loc.x, loc.y, loc.z};
 
                     // Run a classic calculate-min loop to get distance to closest wall
                     float dist = INFINITY;
