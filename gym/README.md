@@ -5,5 +5,5 @@
 ```
 % pip3 install gymnasium
 % pip3 install .
-% python3 test.py
+% python3 lander.py
 ```
