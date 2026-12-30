@@ -28,7 +28,7 @@ DLLEXPORT void webots_physics_step()
 
     const auto vparams = hf::ApexQuad::kVehicleParams;
 
-    const auto state = helper_->RunSimulator(
+    helper_->RunSimulator(
             hf::ApexQuad::Run,
             vparams,
             message.wind_speed,
@@ -36,9 +36,11 @@ DLLEXPORT void webots_physics_step()
             message.setpoint,
             message.pid_control_level);
 
-    helper_->SetDbody(vparams, state);
+    const auto pose = helper_->GetPose();
 
-    helper_->WriteLog(state, message.mode, message.setpoint, vparams);
+    helper_->SetDbody(vparams, pose);
+
+    helper_->WriteLog(pose, message.mode, message.setpoint, vparams);
 }
 
 DLLEXPORT void webots_physics_cleanup() 

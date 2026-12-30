@@ -58,13 +58,19 @@ DLLEXPORT void webots_physics_step()
     const auto setpoint = message.mode == hf::kModeAutopilot ?
         getSetpoint(_rangefinder_distances_mm) : message.setpoint;
 
-    // Get vehicle pose based on setpoint
-    const auto pose = ahelper_->GetPose(message, setpoint);
+    // Run a sim step based on setpoint
+    ahelper_->Step(message, setpoint);
+
+    // Get vehicle pose 
+    const auto pose = ahelper_->GetPose();
 
     auto rangefinder = ahelper_->robot.rangefinders["VL53L5-forward"];
 
     // Grab rangefinder distances for next iteration
-    rangefinder.read(pose, ahelper_->world, _rangefinder_distances_mm);
+    const auto loc = pose.loc;
+    const auto rot = pose.rot;
+    rangefinder.read({loc.x, loc.y, loc.z, rot.x, rot.y, rot.z},
+            ahelper_->world, _rangefinder_distances_mm);
 
     // Display rangefinder distances
     simsens::RangefinderVisualizer::show(

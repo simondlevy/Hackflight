@@ -68,7 +68,9 @@ class AutopilotHelper {
             _collided = false;
             
             const auto p = world.robotPose;
-            helper_ = new PluginHelper(p.x, p.y, p.z, p.phi, p.theta, p.psi);
+            helper_ = new PluginHelper(
+                    hf::Pose(hf::Vec3(p.x, p.y, p.z),
+                        hf::Vec3(p.phi, p.theta, p.psi)));
         }
 
         ~AutopilotHelper()
@@ -76,25 +78,23 @@ class AutopilotHelper {
             delete helper_;
         }
 
-        auto GetState(
-                const PluginHelper::message_t & message) -> hf::State
-        {
-            return GetState(message, message.setpoint);
-        }
-
-        auto GetPose(const PluginHelper::message_t & message,
-                const hf::Vec4 & setpoint) -> simsens::Pose
+        void Step(
+                const PluginHelper::message_t & message,
+                const hf::Vec4 & setpoint)
         {
             // Re-run a sim step using the new setpoint
-            const auto state = GetState(message, setpoint);
+            helper_->RunSimulator(
+                    hf::ApexQuad::Run,
+                    hf::ApexQuad::kVehicleParams,
+                    message.wind_speed,
+                    message.mode,
+                    setpoint);
 
-            // Extract pose from state
-            const simsens::Pose pose = {
-                state.x, state.y, state.z, state.phi, state.theta, state.psi
-            };
+            const auto pose = helper_->GetPose();
 
             // Stop if we detected a collision
-            if (world.collided({pose.x, pose.y, pose.z})) {
+            const auto loc = pose.loc;
+            if (world.collided({loc.x, loc.y, loc.z})) {
                 dBodySetGravityMode(helper_->robot_body, 1);
                 _collided = true;
             }
@@ -102,24 +102,21 @@ class AutopilotHelper {
             const auto vparams = hf::ApexQuad::kVehicleParams;
 
             // Otherwise, set normally
-            helper_->SetDbody(vparams, state);
+            helper_->SetDbody(vparams, pose);
 
             // Write to logfile
-            helper_->WriteLog(state, message.mode, setpoint, vparams);
+            helper_->WriteLog(pose, message.mode, setpoint, vparams);
 
-            return pose;
         }
 
-        auto GetState(
-                const PluginHelper::message_t & message,
-                const hf::Vec4 & setpoint) -> hf::State
+        auto GetPose() -> hf::Pose
         {
-            return helper_->RunSimulator(
-                    hf::ApexQuad::Run,
-                    hf::ApexQuad::kVehicleParams,
-                    message.wind_speed,
-                    message.mode,
-                    setpoint);
+            return helper_->GetPose();
+        }
+
+        auto GetPoseDerivative() -> hf::Pose
+        {
+            return helper_->GetPoseDerivative();
         }
 
         /*

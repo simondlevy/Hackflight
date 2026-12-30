@@ -110,14 +110,14 @@ class PluginHelper {
             return message;
         }
 
-        auto RunSimulator(
+        void RunSimulator(
                 hf::Simulator::EffectorFun effector_fun,
-                const hf::Simulator::VehicleParams & vehicle_params,
+                const hf::Dynamics::VehicleParams & vehicle_params,
                 const hf::Vec2& wind_speed,
                 const hf::Mode mode,
                 const hf::Vec4 & setpoint,
                 const hf::PidController::ControlLevel pid_control_level =
-                hf::PidController::kControlPosHold) -> hf::Pose
+                hf::PidController::kControlPosHold)
         {
             simulator_ = hf::Simulator::Step(
                     simulator_,
@@ -127,12 +127,20 @@ class PluginHelper {
                     vehicle_params,
                     wind_speed,
                     pid_control_level);
+        }
 
+        auto GetPose() -> hf::Pose
+        {
             return hf::Simulator::GetPose(simulator_);
         }
 
+        auto GetPoseDerivative() -> hf::Pose
+        {
+            return hf::Simulator::GetPoseDerivative(simulator_);
+        }
+
         void SetDbody(
-                const hf::Simulator::VehicleParams vparams,
+                const hf::Dynamics::VehicleParams vparams,
                 const hf::Pose & pose)
         {
             // Extract location and rotation from pose
@@ -171,7 +179,7 @@ class PluginHelper {
                 const hf::Pose & pose,
                 const hf::Mode mode,
                 const hf::Vec4 cmd_setpoint,
-                const hf::Simulator::VehicleParams vparams)
+                const hf::Dynamics::VehicleParams vparams)
         {
             const auto pid_setpoint =
                 hf::Simulator::GetPidSetpoint(simulator_);

@@ -76,8 +76,8 @@ DLLEXPORT void webots_physics_step()
 {
     const auto message = PluginHelper::GetMessage();
 
-    // Get current vehicle state
-    const auto state = _ahelper->GetState(message);
+    // Get current vehicle velocity vector
+    const auto velocity = _ahelper->GetPoseDerivative();
 
     static int _distance_forward_mm;
     static int _distance_backward_mm;
@@ -86,17 +86,22 @@ DLLEXPORT void webots_physics_step()
     // available
     const auto setpoint = message.mode == hf::kModeAutopilot ?
         getSetpoint(_distance_forward_mm, 
-                _distance_backward_mm, state.dy) :
+                _distance_backward_mm, velocity.loc.y) :
         message.setpoint;
 
     // Get vehicle pose based on setpoint
-    const auto pose = _ahelper->GetPose(message, setpoint);
+    _ahelper->Step(message, setpoint);
+    const auto pose = _ahelper->GetPose();
+
+    const auto loc = pose.loc;
+    const auto rot = pose.rot;
+    const auto spose = simsens::Pose(loc.x, loc.y, loc.z, rot.x, rot.y, rot.z);
 
     // Grab rangefinder readings for next iteration
     _distance_forward_mm = readRangefinder("VL53L1-forward",
-            _ahelper->robot, _ahelper->world, pose);
+            _ahelper->robot, _ahelper->world, spose);
     _distance_backward_mm = readRangefinder("VL53L1-backward",
-            _ahelper->robot, _ahelper->world, pose);
+            _ahelper->robot, _ahelper->world, spose);
 
     // Log data to file
     //const int distances[] = {_distance_forward_mm, _distance_backward_mm};
