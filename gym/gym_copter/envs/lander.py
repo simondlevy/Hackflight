@@ -17,9 +17,12 @@
    Hackflight. If not, see <https://www.gnu.org/licenses/>.
 '''
 
+import numpy as np
+
 import gymnasium as gym
 
-import numpy as np
+from gym_copter.envs.task import _Task
+
 
 class Lander(gym.Env):
 
