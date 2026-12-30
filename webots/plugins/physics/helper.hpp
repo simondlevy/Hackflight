@@ -27,7 +27,6 @@
 
 // Hackflight
 #define _MAIN
-#include <num.hpp>
 #include <sim/simulator.hpp>
 
 class PluginHelper {

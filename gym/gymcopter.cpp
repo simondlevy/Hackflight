@@ -18,25 +18,30 @@
 
 #include <pybind11/pybind11.h>
 
+#include <sim/vehicles/quadx/apexquad.hpp>
 #include <sim/simulator.hpp>
 
 namespace py = pybind11;
+
+static constexpr auto kVehicleParams = hf::ApexQuad::kVehicleParams;
 
 class GymCopterPlugin {
 
     public:
 
-        GymCopterPlugin(
-                const std::string &name, double x = 0.0) : name(name), x(x) {}
+        double foo_;
 
-        void move(double dx) { x += dx; }
+        GymCopterPlugin(double foo) : foo_(foo) {}
 
-        double get_x() const { return x; }
-
-        std::string name;
+        void step(double dx)
+        {
+            (void)dx;
+        }
 
     private:
-        double x;
+
+        hf::Simulator sim_;
+
 };
 
 PYBIND11_MODULE(gymcopter_ext, m) {
@@ -46,13 +51,11 @@ PYBIND11_MODULE(gymcopter_ext, m) {
     py::class_<GymCopterPlugin>(m, "GymCopterPlugin")
 
         // Bind the constructor (matching argument types)
-        .def(py::init<const std::string &, double>(),
-                py::arg("name"), py::arg("x") = 0.0)
+        .def(py::init<double>(), py::arg("foo") = 0.0)
 
         // Bind methods
-        .def("move", &GymCopterPlugin::move)
-        .def("get_x", &GymCopterPlugin::get_x)
+        .def("step", &GymCopterPlugin::step)
 
         // Bind public member variables directly
-        .def_readwrite("name", &GymCopterPlugin::name);
+        .def_readwrite("foo", &GymCopterPlugin::foo_);
 }
