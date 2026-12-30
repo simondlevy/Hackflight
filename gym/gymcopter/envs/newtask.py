@@ -29,6 +29,8 @@ import gymnasium as gym
 from gymnasium import spaces
 from gymnasium.utils import EzPickle, seeding
 
+from gymcopter_ext import GymCopterPlugin
+
 #from gymcopter.dynamics import Dynamics
 #from gymcopter.vehicles.dji_phantom import vehicle_params
 
