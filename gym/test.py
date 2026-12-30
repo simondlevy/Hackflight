@@ -21,7 +21,7 @@
 
 import gymnasium as gym
 
-env = gym.make('gym_mygame:MyGame-v0')
+env = gym.make('gym_copter:MyGame-v0')
 
 for i_episode in range(20):
 

@@ -18,5 +18,9 @@
 install:
 	pip3 install .
 
+test:
+	python3 test.py
+
 clean:
-	rm -rf *.egg-info build/ gym_mygame/__pycache__/
+	rm -rf *.egg-info build/ gym_copter/__pycache__/ \
+		gym_copter/envs/__pycache__

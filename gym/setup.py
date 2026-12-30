@@ -22,14 +22,14 @@
 #from distutils.core import setup
 from setuptools import setup
 
-setup (name = 'gym_mygame',
+setup (name = 'gym_copter',
     version = '0.1',
     install_requires = ['gymnasium', 'numpy'],
     description = 'Gym environment for my CSCI 316 game',
-    packages = ['gym_mygame', 'gym_mygame.envs'],
+    packages = ['gym_copter', 'gym_copter.envs'],
     author='Simon D. Levy',
     author_email='simon.d.levy@gmail.com',
-    url='https://github.com/simondlevy/gym-mygame',
+    url='https://github.com/simondlevy/gym-copter',
     license='MIT',
     platforms='Linux; Windows; OS X'
     )
