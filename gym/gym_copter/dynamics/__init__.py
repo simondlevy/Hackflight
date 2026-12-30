@@ -98,9 +98,7 @@ class Dynamics:
         # Vehicle parameters [see Bouabdallah et al. 2004]
         self.D = params['D']     # drag coefficient
         self.M = params['M']     # mass
-        self.Ix = params['Ix']   # moment of intertia X
-        self.Iy = params['Iy']   # moment of intertia Y
-        self.Iz = params['Iz']   # moment of intertia Z
+        self.I = params['I']     # moment of intertia
         self.Jr = params['Jr']   # rotor inertia
         self.B = params['B']     # thrust coefficient
         self.L = params['L']     # arm length
@@ -285,21 +283,21 @@ class Dynamics:
         self._dxdt[self.STATE_PHI] = phidot
 
         self._dxdt[self.STATE_PHI_DOT] = (
-            psidot*thedot*(self.Iy-self.Iz) / self.Ix-self.Jr /
-            self.Ix*thedot*Omega + U2 / self.Ix + self._perturb[3])
+            psidot*thedot*(self.I-self.I) / self.I-self.Jr /
+            self.I*thedot*Omega + U2 / self.I + self._perturb[3])
 
         self._dxdt[self.STATE_THETA] = thedot
 
         self._dxdt[self.STATE_THETA_DOT] = (
-                -(psidot*phidot*(self.Iz-self.Ix) / self.Iy + self.Jr /
-                  self.Iy*phidot*Omega + U3 / self.Iy) +
+                -(psidot*phidot*(self.I-self.I) / self.I + self.Jr /
+                  self.I*phidot*Omega + U3 / self.I) +
                 self._perturb[4])
 
         self._dxdt[self.STATE_PSI] = psidot
 
         self._dxdt[self.STATE_PSI_DOT] = (
-            thedot*phidot*(self.Ix-self.Iy)/self.Iz +
-            U4/self.Iz + self._perturb[5])
+            thedot*phidot*(self.I-self.I)/self.I +
+            U4/self.I + self._perturb[5])
 
     def _bodyZToInertial(bodyZ, rotation):
         '''

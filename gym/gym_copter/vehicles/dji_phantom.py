@@ -31,9 +31,7 @@ vehicle_params = {
     'L': 0.350,  # arm length [m]
 
     # Estimated
-    'Ix': 2,       # [kg*m^2]
-    'Iy': 2,       # [kg*m^2]
-    'Iz': 3,       # [kg*m^2]
+    'I': 2,        # [kg*m^2]
     'Jr': 38E-04,  # prop inertial [kg*m^2]
 
     'maxrpm': 15000
