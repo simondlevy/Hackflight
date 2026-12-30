@@ -56,8 +56,11 @@ class NewLander(_NewTask):
 
         return [val for val in [state[key] for key in keys]]
 
-    def _get_reward(self, status, state, d, x, y):
+    def _get_reward(self, status, state, x, y):
 
+        return 0
+
+        '''
         statepos = np.array([state[v] for v in ('x', 'dx', 'y', 'dy', 'z', 'dz')])
         statepsi = np.array([state[v] for v in ('psi', 'dpsi')])
 
@@ -85,6 +88,8 @@ class NewLander(_NewTask):
                 reward += self.INSIDE_RADIUS_BONUS
 
         return reward
+        '''
+
     def render(self, mode='human'):
 
         return None if self.viewer is None else self.viewer.render(mode)

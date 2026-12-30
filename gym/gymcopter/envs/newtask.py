@@ -29,8 +29,8 @@ import gymnasium as gym
 from gymnasium import spaces
 from gymnasium.utils import EzPickle, seeding
 
-from gymcopter.dynamics import Dynamics
-from gymcopter.vehicles.dji_phantom import vehicle_params
+#from gymcopter.dynamics import Dynamics
+#from gymcopter.vehicles.dji_phantom import vehicle_params
 
 class _NewTask(gym.Env, EzPickle):
 
@@ -88,14 +88,19 @@ class _NewTask(gym.Env, EzPickle):
 
     def step(self, action, initializing=False):
 
+        (STATUS_CRASHED,
+         STATUS_LANDED,
+         STATUS_LEVELING,
+         STATUS_AIRBORNE) = range(4)
+
         # Abbreviation
-        d = self.dynamics
-        status = d.getStatus()
+        #d = self.dynamics XXX
+        status = STATUS_LANDED # d.getStatus()
 
         motors = np.zeros(4)
 
         # Stop motors after safe landing
-        if status == d.STATUS_LANDED:
+        if status == STATUS_LANDED:
             self.spinning = False
 
         # In air, set motors from action
@@ -103,10 +108,13 @@ class _NewTask(gym.Env, EzPickle):
             motors = np.clip(action, 0, 1)    # stay in interval [0,1]
             self.spinning = sum(motors) > 0
             if not initializing:
-                d.setMotors(self._get_motors(motors))
+                pass
+                # d.setMotors(self._get_motors(motors))
 
-        # Get new state from dynamics
-        state = d.getState()
+        # XXX Get new state from dynamics
+        state = {key:0 for key in (
+            'x', 'dx', 'y', 'dy', 'z', 'dz',
+            'phi', 'dphi', 'theta', 'dtheta', 'psi', 'dpsi')}
 
         x, y = state['x'], state['y']
 
@@ -117,7 +125,7 @@ class _NewTask(gym.Env, EzPickle):
         # Assume we're not done yet
         self.done = False
 
-        reward = self._get_reward(status, state, d, x, y)
+        reward = self._get_reward(status, state, x, y)
 
         # Lose bigly if we go outside window
         if abs(x) >= self.bounds or abs(y) >= self.bounds:
@@ -131,7 +139,7 @@ class _NewTask(gym.Env, EzPickle):
             reward = -self.out_of_bounds_penalty
 
         # It's all over if we crash
-        elif status == d.STATUS_CRASHED:
+        elif status == STATUS_CRASHED:
 
             # Crashed!
             self.done = True
@@ -170,18 +178,19 @@ class _NewTask(gym.Env, EzPickle):
         # Support for reward shaping
         self.prev_shaping = None
 
-        # Create dynamics model
-        self.dynamics = Dynamics(vehicle_params, self.FRAMES_PER_SECOND)
+        # XXX Create dynamics model ------------------------------------------
+        # self.dynamics = Dynamics(vehicle_params, self.FRAMES_PER_SECOND)
 
         # Set up initial conditions
         state = np.zeros(12)
-        d = self.dynamics
-        state[d.STATE_X] = pose[0]
-        state[d.STATE_Y] = pose[1]
-        state[d.STATE_Z] = -pose[2]  # NED
-        state[d.STATE_PHI] = radians(pose[3])
-        state[d.STATE_THETA] = radians(pose[4])
-        self.dynamics.setState(state)
+        #d = self.dynamics
+        #state[d.STATE_X] = pose[0]
+        #state[d.STATE_Y] = pose[1]
+        #state[d.STATE_Z] = -pose[2]  # NED
+        #state[d.STATE_PHI] = radians(pose[3])
+        #state[d.STATE_THETA] = radians(pose[4])
+        #self.dynamics.setState(state)
+        # --------------------------------------------------------------------
 
         # We'll use X-axis perturbation for flag direction in 2D renderer
         self.initial_random_x = 0
@@ -196,7 +205,7 @@ class _NewTask(gym.Env, EzPickle):
                             0,                  # theta
                             0)                  # psi
 
-            self.dynamics.perturb(np.array(perturbation))
+            #self.dynamics.perturb(np.array(perturbation))
 
             self.initial_random_x = np.sign(perturbation[1])
 
@@ -215,5 +224,5 @@ class _NewTask(gym.Env, EzPickle):
                                  + self.initial_random_force)
 
     @abc.abstractmethod
-    def _get_reward(self, status, state, d, x, y):
+    def _get_reward(self, status, state, x, y):
         return 0
