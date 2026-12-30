@@ -35,7 +35,6 @@ namespace hf {
 
         private:
 
-            static constexpr float kDynamicsFreq = 1e5; // Hz
             static constexpr float kPidFastFreq = 500; // 1024 Plank 
             static constexpr float kPidSlowFreq = 100;
 
@@ -88,11 +87,11 @@ namespace hf {
                         const auto forces = effector_fun(pid_setpoint);
 
                         // Run dynamics in inner loop -------------------------
-                        for (uint32_t k=0; k<kDynamicsFreq/kPidFastFreq; ++k) {
+                        for (uint32_t k=0;
+                                k<Dynamics::kDefaultFreq/kPidFastFreq; ++k) {
 
                             dynamics = Dynamics::Update(
                                     dynamics,
-                                    1 / kDynamicsFreq,
                                     forces,
                                     vehicle_params,
                                     wind_speed,

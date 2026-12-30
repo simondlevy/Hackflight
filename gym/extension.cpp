@@ -45,18 +45,12 @@ class GymCopterPlugin {
             (void)motor4;
 
             /*
-            simulator_ = hf::Simulator::Step(
-                    simulator_,
-                    mode,
-                    setpoint,
-                    effector_fun,
-                    vehicle_params,
-                    wind_speed,
-                    pid_control_level);
-
-            return hf::Simulator::GetPose(simulator_);*/
+            dynamics_ = Dynamics::Update(
+                    dynamics_,
+                    forces,
+                    vehicle_params);*/
         }
- 
+
     private:
 
         hf::Dynamics dynamics;

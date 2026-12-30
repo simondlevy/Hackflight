@@ -40,6 +40,8 @@ namespace hf {
 
         public:
 
+            static constexpr float kDefaultFreq = 1e5;
+
             typedef struct {
 
                 // Crucial values
@@ -85,14 +87,14 @@ namespace hf {
 
             static auto Update(
                     const Dynamics & dynamics,
-                    const float dt,
                     const Vec4 & rawforces,
                     const VehicleParams & vehicle_params,
                     const Vec2& wind_speed={0,0},
-                    const WorldParams & world_params=kEarthParams
-                    ) -> Dynamics
+                    const WorldParams & world_params=kEarthParams,
+                    const float freq=kDefaultFreq) -> Dynamics
             {
                 // Useful abbreviations
+                const float dt = 1 / freq;
                 const auto state = dynamics.state;
                 const auto pose = state.pose;
                 const auto dpose = state.dpose;
