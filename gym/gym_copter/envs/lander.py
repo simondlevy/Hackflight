@@ -1,67 +1,97 @@
+#!/usr/bin/env python3
 '''
-   Copyright (c) 2026 Simon D. Levy
+3D Copter-Lander class
 
-   This file is part of Hackflight.
+Copyright (C) 2021 Simon D. Levy
 
-   Hackflight is free software: you can redistribute it and/or modify it under
-   the terms of the GNU General Public License as published by the Free
-   Software Foundation, either version 3 of the License, or (at your option)
-   any later version.
-
-   Hackflight is distributed in the hope that it will be useful, but WITHOUT
-   ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
-   FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
-   more details.
-
-   You should have received a copy of the GNU General Public License along with
-   Hackflight. If not, see <https://www.gnu.org/licenses/>.
+MIT License
 '''
 
 import numpy as np
 
-import gymnasium as gym
-
 from gym_copter.envs.task import _Task
 
 
-class Lander(gym.Env):
+class Lander(_Task):
 
-    def __init__(self):
+    TARGET_RADIUS = 2
+    YAW_PENALTY_FACTOR = 50
+    XYZ_PENALTY_FACTOR = 25
+    DZ_MAX = 10
+    DZ_PENALTY = 100
 
-        gym.Env.__init__(self)
+    INSIDE_RADIUS_BONUS = 100
 
-        # Use [-1,+1] for observation space an action space
-        self.observation_space = gym.spaces.Box(-1, +1, shape=(1,), dtype=np.float32)
-        self.action_space = gym.spaces.Box(-1, +1, (1,), dtype=np.float32)
+    def __init__(self, obs_size=10):
 
-        self.reset()
+        _Task.__init__(self, obs_size, 4)
 
-    def step(self, action):
+        # For generating CSV file
+        self.STATE_NAMES = ['X', 'dX', 'Y', 'dY', 'Z', 'dZ',
+                            'Phi', 'dPhi', 'Theta', 'dTheta']
 
-        state = np.zeros(1, dtype=np.float32)
-        reward = 0
-        terminated = False
-        truncated = False
-        info = {}
+        self.viewer = None
 
-        return state, reward, terminated, truncated, info
+    def reset(self, seed=None, options=None):
 
+        return _Task._reset(self, seed, options)
+
+    def _get_state(self, state):
+
+        keys = ('x', 'dx', 'y', 'dy', 'z', 'dz',
+                'phi', 'dphi', 'theta', 'dtheta')
+
+        return [val for val in [state[key] for key in keys]]
+
+    def _get_reward(self, status, state, d, x, y):
+
+        statepos = np.array([state[v] for v in ('x', 'dx', 'y', 'dy', 'z', 'dz')])
+        statepsi = np.array([state[v] for v in ('psi', 'dpsi')])
+
+        # Get penalty based on state and motors
+        shaping = -(self.XYZ_PENALTY_FACTOR*np.sqrt(np.sum(statepos**2)) +
+                    self.YAW_PENALTY_FACTOR*np.sqrt(np.sum(statepsi**2)))
+
+        if (abs(state['dz']) > self.DZ_MAX):
+            shaping -= self.DZ_PENALTY
+
+        reward = ((shaping - self.prev_shaping)
+                  if (self.prev_shaping is not None)
+                  else 0)
+
+        self.prev_shaping = shaping
+
+        if status == d.STATUS_LANDED:
+
+            self.done = True
+            self.spinning = False
+
+            # Win bigly we land safely between the flags
+            if np.sqrt(x**2+y**2) < self.TARGET_RADIUS:
+
+                reward += self.INSIDE_RADIUS_BONUS
+
+        return reward
     def render(self, mode='human'):
 
-        pass
+        return None if self.viewer is None else self.viewer.render(mode)
 
-    def reset(self, seed=None, options={}):
+    def demo_pose(self, args):
 
-        if seed is not None:
+        x, y, z, phi, theta, viewer = args
 
-            pass  # XXX Seed the random-number generator
+        while viewer.is_open():
 
-        obs = np.zeros(1, dtype=np.float32)
+            self._reset(pose=(x, y, z, phi, theta), perturb=False)
 
-        info = {}
+            self.render()
 
-        return obs, info
+            sleep(.01)
 
-    def close(self):
+        self.close()
 
-        gym.Env.close(self)
+
+
+    def _get_motors(self, motors):
+
+        return motors
