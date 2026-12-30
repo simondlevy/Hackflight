@@ -81,7 +81,6 @@ namespace hf {
                 return omega * omega;
             }
 
-
             static auto Update(
                     const Dynamics & dynamics,
                     const Vec4 & rawforces,

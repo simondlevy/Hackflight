@@ -34,16 +34,10 @@ class AutopilotHelper {
 
         static constexpr char kPathVariableName[] = "WEBOTS_PATH";
 
-        // FILE * logfile_;
-
-        PluginHelper * helper_;
-
     public:
 
         simsens::World world;
         simsens::Robot robot;
-
-        bool _collided;
 
         AutopilotHelper(const char * worldname)
         {
@@ -65,7 +59,7 @@ class AutopilotHelper {
             fprintf(logfile_, "%s\n", worldname);
             */
 
-            _collided = false;
+            collided_ = false;
             
             const auto p = world.robotPose;
             helper_ = new PluginHelper(
@@ -96,7 +90,7 @@ class AutopilotHelper {
             const auto loc = pose.loc;
             if (world.collided({loc.x, loc.y, loc.z})) {
                 dBodySetGravityMode(helper_->robot_body, 1);
-                _collided = true;
+                collided_ = true;
             }
 
             const auto vparams = hf::ApexQuad::kVehicleParams;
@@ -135,4 +129,13 @@ class AutopilotHelper {
 
             fprintf(logfile_, "\n");
         }*/
+
+    private:
+
+        // FILE * logfile_;
+
+        PluginHelper * helper_;
+
+        bool collided_;
+
 };
