@@ -23,4 +23,4 @@ test:
 
 clean:
 	rm -rf *.egg-info build/ gym_copter/__pycache__/ \
-		gym_copter/envs/__pycache__
+		gym_copter/*/__pycache__  gym_copter/dynamics/vehicles/__pycache__
