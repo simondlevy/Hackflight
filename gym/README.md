@@ -1,5 +1,7 @@
 # gym-copter
 
+Gymnasium environment for reinforcement learning with multicopters
+
 ## Quickstart
 
 ```
