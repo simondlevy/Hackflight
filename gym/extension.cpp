@@ -31,13 +31,15 @@ class Dynamics {
 
         double z;
 
+        bool is_airborne;
+
         Dynamics(double z) : z(z) {}
 
-        void step(
-                const double motor1, 
-                const double motor2, 
-                const double motor3, 
-                const double motor4)
+        void setMotors(
+                const float motor1, 
+                const float motor2, 
+                const float motor3, 
+                const float motor4)
         {
             dynamics_ = hf::Dynamics::Update(
                     dynamics_,
@@ -60,8 +62,9 @@ PYBIND11_MODULE(gymcopter_ext, m) {
         .def(py::init<double>(), py::arg("z") = 0.0)
 
         // Bind methods
-        .def("step", &Dynamics::step)
+        .def("setMotors", &Dynamics::setMotors)
 
         // Bind public member variables directly
-        .def_readwrite("z", &Dynamics::z);
+        .def_readonly("z", &Dynamics::z)
+        .def_readonly("is_airborne", &Dynamics::is_airborne);
 }

@@ -21,11 +21,16 @@
 '''
 
 import numpy as np
+from numpy import radians
+from time import time
+import gymnasium as gym
+from gymnasium import spaces
+from gymnasium.utils import EzPickle, seeding
 
-from gymcopter.envs.newtask import _NewTask
+from gymcopter_ext import Dynamics
 
 
-class NewLander(_NewTask):
+class NewLander(gym.Env, EzPickle):
 
     TARGET_RADIUS = 2
     YAW_PENALTY_FACTOR = 50
@@ -35,10 +40,54 @@ class NewLander(_NewTask):
 
     INSIDE_RADIUS_BONUS = 100
 
-    def __init__(self, obs_size=10):
+    FRAMES_PER_SECOND = 100
 
-        _NewTask.__init__(self, obs_size, 4)
+    metadata = {
+        'render_modes': ['human', 'rgb_array'],
+        'render_fps': FRAMES_PER_SECOND
+    }
 
+    def __init__(self, observation_size=10,
+                 action_size=4,
+                 initial_random_force=30,
+                 out_of_bounds_penalty=100,
+                 max_steps=1000,
+                 max_angle=45,
+                 bounds=10,
+                 z_init=10):
+
+        EzPickle.__init__(self)
+        self.viewer = None
+        self.pose = None
+        self.action_size = action_size
+
+        self.steps = 0
+
+        self.dynamics = Dynamics(z_init)
+
+        # useful range is -1 .. +1, but spikes can be higher
+        self.observation_space = spaces.Box(-np.inf,
+                                            +np.inf,
+                                            shape=(observation_size,),
+                                            dtype=np.float32)
+
+        # Action is two floats [throttle, roll]
+        self.action_space = spaces.Box(-1,
+                                       +1,
+                                       (action_size,),
+                                       dtype=np.float32)
+
+        # Pre-convert max-angle degrees to radians
+        self.max_angle = np.radians(max_angle)
+
+        # Grab remaining settings
+        self.initial_random_force = initial_random_force
+        self.out_of_bounds_penalty = out_of_bounds_penalty
+        self.max_steps = max_steps
+        self.bounds = bounds
+        self.z_init = z_init
+
+ 
         # For generating CSV file
         self.STATE_NAMES = ['X', 'dX', 'Y', 'dY', 'Z', 'dZ',
                             'Phi', 'dPhi', 'Theta', 'dTheta']
@@ -47,69 +96,48 @@ class NewLander(_NewTask):
 
     def reset(self, seed=None, options=None):
 
-        return _NewTask._reset(self, seed, options)
+        return self.step(np.zeros(self.action_size), initializing=True)[0], {}
 
-    def _get_state(self, state):
+    def step(self, action, initializing=False):
 
-        keys = ('x', 'dx', 'y', 'dy', 'z', 'dz',
-                'phi', 'dphi', 'theta', 'dtheta')
+        dynamics = self.dynamics
 
-        return [val for val in [state[key] for key in keys]]
-
-    def _get_reward(self, status, state, x, y):
-
-        return 0
-
-        '''
-        statepos = np.array([state[v] for v in ('x', 'dx', 'y', 'dy', 'z', 'dz')])
-        statepsi = np.array([state[v] for v in ('psi', 'dpsi')])
-
-        # Get penalty based on state and motors
-        shaping = -(self.XYZ_PENALTY_FACTOR*np.sqrt(np.sum(statepos**2)) +
-                    self.YAW_PENALTY_FACTOR*np.sqrt(np.sum(statepsi**2)))
-
-        if (abs(state['dz']) > self.DZ_MAX):
-            shaping -= self.DZ_PENALTY
-
-        reward = ((shaping - self.prev_shaping)
-                  if (self.prev_shaping is not None)
-                  else 0)
-
-        self.prev_shaping = shaping
-
-        if status == d.STATUS_LANDED:
-
-            self.done = True
+        # Stop motors after safe landing
+        if dynamics.z <= 0:
             self.spinning = False
 
-            # Win bigly we land safely between the flags
-            if np.sqrt(x**2+y**2) < self.TARGET_RADIUS:
+        # In air, set motors from action
+        else:
+            motors = np.clip(action, 0, 1)    # stay in interval [0,1]
+            self.spinning = sum(motors) > 0
+            if not initializing:
+                dynamics.setMotors(*motors)
 
-                reward += self.INSIDE_RADIUS_BONUS
+        # Assume we're not done yet
+        self.done = False
 
-        return reward
-        '''
+        reward = 0 # self._get_reward(status, state, x, y)
 
-    def render(self, mode='human'):
+        # Don't run forever!
+        if self.steps == self.max_steps:
+            self.done = True
+        self.steps += 1
 
-        return None if self.viewer is None else self.viewer.render(mode)
+        # Extract 2D or 3D components of state and rerturn them with the rest
+        return (np.zeros(12, dtype=np.float32),
+                reward,
+                self.done,
+                False,
+                {})
 
-    def demo_pose(self, args):
+    def close(self):
 
-        x, y, z, phi, theta, viewer = args
+        gym.Env.close(self)
+        if self.viewer is not None:
+            self.viewer.close()
 
-        while viewer.is_open():
+    def seed(self, seed=None):
 
-            self._reset(pose=(x, y, z, phi, theta), perturb=False)
-
-            self.render()
-
-            sleep(.01)
-
-        self.close()
-
-
-
-    def _get_motors(self, motors):
-
-        return motors
+        np.random.seed(seed)
+        self.np_random, seed = seeding.np_random(seed)
+        return [seed]
