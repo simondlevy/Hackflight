@@ -37,8 +37,6 @@ class Simulator {
         void step(const float throttle, const float roll,
                 const float pitch, const float yaw)
         {
-            printf("theta=%f\n", simulator_.dynamics_.state.pose.rot.y);
-
             simulator_ = hf::Simulator::Step(
                     simulator_,
                     hf::kModeArmed,
