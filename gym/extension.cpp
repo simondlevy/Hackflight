@@ -35,8 +35,6 @@ class Simulator {
         void step(const float throttle, const float roll,
                 const float pitch, const float yaw)
         {
-            printf("throttle=%f\n", throttle);
-
             simulator_ = hf::Simulator::Step(
                     simulator_,
                     hf::kModeArmed,

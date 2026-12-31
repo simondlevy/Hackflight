@@ -60,6 +60,8 @@ namespace hf {
                     Dynamics::kEarthParams,
                     const float frame_rate=32) -> Simulator 
             {
+                printf("throttle=%+3.3f\n", thrust(cmd_setpoint));
+
                 // The loops below will update these
                 auto pid_controller = sim.pid_controller_;
                 auto dynamics = sim.dynamics_;
