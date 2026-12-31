@@ -23,22 +23,22 @@
 
 namespace py = pybind11;
 
-class Simulator {
+class PySimulator {
 
     public:
         
         int fps;
         float z;
 
-        Simulator(const int fps, const float z)
+        PySimulator(const int fps, const float z)
             : fps(fps), z(z),
-            simulator_(hf::Simulator(hf::Pose({0, 0, z}, {}))) {}
+            cpp_simulator_(hf::Simulator(hf::Pose({0, 0, z}, {}))) {}
 
         void step(const float throttle, const float roll,
                 const float pitch, const float yaw)
         {
-            simulator_ = hf::Simulator::Step(
-                    simulator_,
+            cpp_simulator_ = hf::Simulator::Step(
+                    cpp_simulator_,
                     hf::kModeArmed,
                     {throttle, roll, pitch, yaw},
                     hf::ApexQuad::Run,
@@ -48,21 +48,21 @@ class Simulator {
 
     private:
 
-        hf::Simulator simulator_;
+        hf::Simulator cpp_simulator_;
 };
 
 PYBIND11_MODULE(gymcopter_ext, m) {
 
     m.doc() = "pybind11 gymcopter extension";
 
-    py::class_<Simulator>(m, "Simulator")
+    py::class_<PySimulator>(m, "PySimulator")
 
         // Bind the constructor (matching argument types)
         .def(py::init<int, float>(), py::arg("fps"), py::arg("z"))
 
         // Bind methods
-        .def("step", &Simulator::step)
+        .def("step", &PySimulator::step)
 
         // Bind public member variables directly
-        .def_readonly("z", &Simulator::z);
+        .def_readonly("z", &PySimulator::z);
 }
