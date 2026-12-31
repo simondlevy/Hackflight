@@ -31,8 +31,8 @@ class PySimulator {
         float z;
 
         PySimulator(const int fps, const float z)
-            : fps(fps), z(z),
-            cpp_simulator_(hf::Simulator(hf::Pose({0, 0, z}, {}))) {}
+            : fps(fps), z(z), // true = start off airborne
+            cpp_simulator_(hf::Simulator(hf::Pose({0, 0, z}, {}), true)) {}
 
         void step(const float throttle, const float roll,
                 const float pitch, const float yaw)
@@ -46,8 +46,6 @@ class PySimulator {
                     hf::PidController::kControlStabilize);
 
             const auto pose = hf::Simulator::GetPose(cpp_simulator_);
-
-            //printf("z=%f\n", pose.loc.z);
         }
 
     private:

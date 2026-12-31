@@ -64,8 +64,6 @@ class NewLander(gym.Env, EzPickle):
 
         obs = self.Z_INIT_METERS * np.array((1, ), dtype=np.float32)
 
-        print(self.observation_space, obs)
-
         info = {}
 
         return obs, info

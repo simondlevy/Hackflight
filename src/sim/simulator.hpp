@@ -44,8 +44,10 @@ namespace hf {
 
             Simulator() = default;
 
-            Simulator(const Pose & pose)
-                : dynamics_(State(pose, Pose()), false),
+            // This constructor allows us to start at an arbitrary position
+            // on the ground or in the air
+            Simulator(const Pose & pose, const bool airborne=false)
+                : dynamics_(State(pose, Pose()), airborne),
                 pid_controller_(PidController()) {}
 
             static auto Step(
@@ -63,8 +65,6 @@ namespace hf {
                 // The loops below will update these
                 auto pid_controller = sim.pid_controller_;
                 auto dynamics = sim.dynamics_;
-
-                printf("Z=%f => ", dynamics.state.pose.loc.z);
 
                 // Run slow PID control in outer loop -------------------------
                 for (uint32_t i=0; i<kPidSlowFreq/frame_rate; ++i) {
@@ -102,8 +102,6 @@ namespace hf {
                         }
                     }
                 }
-
-                printf("%f\n", dynamics.state.pose.loc.z);
 
                 return Simulator(dynamics, pid_controller);
             }
