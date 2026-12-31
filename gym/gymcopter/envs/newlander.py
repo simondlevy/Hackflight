@@ -66,7 +66,7 @@ class NewLander(gym.Env, EzPickle):
 
         self._init_sim()
 
-        obs = self.Z_INIT_METERS * np.array((1, ), dtype=np.float32)
+        obs = np.array((self.Z_INIT_METERS, 0), dtype=np.float32)
 
         info = {}
 
@@ -89,14 +89,12 @@ class NewLander(gym.Env, EzPickle):
 
         self.steps += 1
 
-        obs = sim.z, sim.dz
+        obs = np.array((sim.z, sim.dz), dtype=np.float32)
 
         vals = (sim.x, sim.x, sim.y, sim.dy, sim.z, sim.dz,
                 sim.phi, sim.dphi, sim.theta, sim.dtheta, sim.psi, sim.dpsi)
 
         self.state = {key: val for key, val in zip(self.state.keys(), vals)}
-
-        print(self.state)
 
         return obs, reward, self.done, False, {}
 

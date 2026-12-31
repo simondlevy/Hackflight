@@ -18,10 +18,10 @@
 install:
 	pip3 install .
 
-test:
+demo:
 	python3 demolander.py
 
-newtest:
+newdemo:
 	python3 newdemolander.py
 
 clean:

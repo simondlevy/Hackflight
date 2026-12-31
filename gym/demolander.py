@@ -120,6 +120,4 @@ def main():
     viewer.start()
 
 
-if __name__ == '__main__':
-
-    main()
+main()
