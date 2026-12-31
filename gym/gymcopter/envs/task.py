@@ -89,13 +89,13 @@ class _Task(gym.Env, EzPickle):
     def step(self, action, initializing=False):
 
         # Abbreviation
-        d = self.dynamics
-        status = d.getStatus()
+        dynamics = self.dynamics
+        status = dynamics.getStatus()
 
         motors = np.zeros(4)
 
         # Stop motors after safe landing
-        if status == d.STATUS_LANDED:
+        if status == dynamics.STATUS_LANDED:
             self.spinning = False
 
         # In air, set motors from action
@@ -103,10 +103,10 @@ class _Task(gym.Env, EzPickle):
             motors = np.clip(action, 0, 1)    # stay in interval [0,1]
             self.spinning = sum(motors) > 0
             if not initializing:
-                d.setMotors(self._get_motors(motors))
+                dynamics.setMotors(self._get_motors(motors))
 
         # Get new state from dynamics
-        state = d.getState()
+        state = dynamics.getState()
 
         x, y = state['x'], state['y']
 
@@ -117,7 +117,7 @@ class _Task(gym.Env, EzPickle):
         # Assume we're not done yet
         self.done = False
 
-        reward = self._get_reward(status, state, d, x, y)
+        reward = self._get_reward(status, state, dynamics, x, y)
 
         # Lose bigly if we go outside window
         if abs(x) >= self.bounds or abs(y) >= self.bounds:
@@ -131,7 +131,7 @@ class _Task(gym.Env, EzPickle):
             reward = -self.out_of_bounds_penalty
 
         # It's all over if we crash
-        elif status == d.STATUS_CRASHED:
+        elif status == dynamics.STATUS_CRASHED:
 
             # Crashed!
             self.done = True
@@ -215,5 +215,5 @@ class _Task(gym.Env, EzPickle):
                                  + self.initial_random_force)
 
     @abc.abstractmethod
-    def _get_reward(self, status, state, d, x, y):
+    def _get_reward(self, status, state, dynamics, x, y):
         return 0

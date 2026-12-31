@@ -52,7 +52,7 @@ class Dynamics {
 
 PYBIND11_MODULE(gymcopter_ext, m) {
 
-    m.doc() = "pybind11 gymcopter plugin";
+    m.doc() = "pybind11 gymcopter extension";
 
     py::class_<Dynamics>(m, "Dynamics")
 

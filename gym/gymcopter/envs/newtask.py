@@ -112,8 +112,7 @@ class _NewTask(gym.Env, EzPickle):
             motors = np.clip(action, 0, 1)    # stay in interval [0,1]
             self.spinning = sum(motors) > 0
             if not initializing:
-                pass
-                # d.setMotors(self._get_motors(motors))
+                dynamics.setMotors(self._get_motors(motors))
 
         # XXX Get new state from dynamics
         state = {key:0 for key in (
