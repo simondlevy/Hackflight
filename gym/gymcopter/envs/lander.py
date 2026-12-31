@@ -19,8 +19,6 @@
    Hackflight. If not, see <https://www.gnu.org/licenses/>.
 '''
 
-import abc
-
 import numpy as np
 from numpy import radians
 from time import time

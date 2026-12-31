@@ -51,12 +51,12 @@ class NewLander(gym.Env, EzPickle):
         self.observation_space = spaces.Box(0, np.inf, shape=(1,),
                                             dtype=np.float32)
 
-        # Action is thrust
-        self.action_space = spaces.Box(0, 1, (1,), dtype=np.float32)
+        # Action is throttle
+        self.action_space = spaces.Box(-1, +1, (1,), dtype=np.float32)
 
     def reset(self, seed=None, options=None):
 
-        return self.step((0,), initializing=True)[0], {}
+        return self.step((-1,), initializing=True)[0], {}
 
     def step(self, action, initializing=False):
 

@@ -33,9 +33,9 @@ def main():
 
     for steps in range(10):
 
-        thrust = 0
+        throttle = -1
 
-        state, reward, done, _, _ = env.step((thrust, ))
+        state, reward, done, _, _ = env.step((throttle, ))
 
         total_reward += reward
 

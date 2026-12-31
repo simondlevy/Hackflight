@@ -103,8 +103,6 @@ namespace hf {
                 const auto m = vehicle_params.m;
                 const auto l = vehicle_params.l;
 
-                printf("dt=%e\n", dt);
-
                 // Solve for B (propeller thrust coefficient) using known
                 // vehicle constants and assumption that vehicle hovers
                 // at 50% throttle
