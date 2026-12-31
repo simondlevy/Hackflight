@@ -23,8 +23,6 @@
 
 namespace py = pybind11;
 
-static constexpr auto kVehicleParams = hf::ApexQuad::kVehicleParams;
-
 class Simulator {
 
     public:
@@ -37,15 +35,13 @@ class Simulator {
         void step(const float throttle, const float roll,
                 const float pitch, const float yaw)
         {
-            /*
             simulator_ = hf::Simulator::Step(
                     simulator_,
-                    mode,
-                    setpoint,
-                    effector_fun,
-                    vehicle_params,
-                    pid_control_level,
-                    wind_speed);*/
+                    hf::kModeArmed,
+                    {throttle, roll, pitch, yaw},
+                    hf::ApexQuad::Run,
+                    hf::ApexQuad::kVehicleParams,
+                    hf::PidController::kControlStabilize);
         }
 
     private:
