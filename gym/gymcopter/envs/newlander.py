@@ -83,8 +83,6 @@ class NewLander(gym.Env, EzPickle):
 
         obs = self.simulator.z * np.ones(1, dtype=np.float32)
 
-        print('obs=', obs)
-
         return obs, reward, self.done, False,{}
     
     def close(self):

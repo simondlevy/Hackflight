@@ -31,13 +31,11 @@ def main():
 
     total_reward = 0
 
-    for steps in range(1):
+    for steps in range(3):
 
         throttle = -1
 
         obs, reward, done, _, _ = env.step((throttle, ))
-
-        break
 
         total_reward += reward
 
