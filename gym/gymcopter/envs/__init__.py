@@ -18,4 +18,3 @@
 '''
 
 from gymcopter.envs.lander import Lander
-from gymcopter.envs.newlander import NewLander

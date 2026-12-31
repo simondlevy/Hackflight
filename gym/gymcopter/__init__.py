@@ -24,9 +24,3 @@ register(
     entry_point='gymcopter.envs:Lander',
     max_episode_steps=1000
 )
-
-register(
-    id='NewLander-v0',
-    entry_point='gymcopter.envs:NewLander',
-    max_episode_steps=1000
-)

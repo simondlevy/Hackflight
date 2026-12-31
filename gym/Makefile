@@ -21,9 +21,6 @@ install:
 demo:
 	python3 demolander.py
 
-newdemo:
-	python3 newdemolander.py
-
 clean:
 	rm -rf *.egg-info build/ gym_copter/__pycache__/ \
 		gym_copter/*/__pycache__  gym_copter/dynamics/vehicles/__pycache__
