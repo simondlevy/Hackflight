@@ -34,13 +34,6 @@ from gymcopter.vehicles.dji_phantom import vehicle_params
 
 class _Task(gym.Env, EzPickle):
 
-    FRAMES_PER_SECOND = 100
-
-    metadata = {
-        'render_modes': ['human', 'rgb_array'],
-        'render_fps': FRAMES_PER_SECOND
-    }
-
     def __init__(self, observation_size, action_size,
                  initial_random_force=30,
                  out_of_bounds_penalty=100,
@@ -76,14 +69,16 @@ class _Task(gym.Env, EzPickle):
         self.bounds = bounds
         self.initial_altitude = initial_altitude
 
-    def _randforce(self):
-
-        return np.random.uniform(-self.initial_random_force,
-                                 + self.initial_random_force)
-
 ##############################################################################
 
 class Lander(_Task):
+
+    FRAMES_PER_SECOND = 100
+
+    metadata = {
+        'render_modes': ['human', 'rgb_array'],
+        'render_fps': FRAMES_PER_SECOND
+    }
 
     TARGET_RADIUS = 2
     YAW_PENALTY_FACTOR = 50
@@ -297,6 +292,10 @@ class Lander(_Task):
         # Return initial state along with empty dictionary
         return self.step(np.zeros(self.action_size), initializing=True)[0], {}
 
+    def _randforce(self):
+
+        return np.random.uniform(-self.initial_random_force,
+                                 + self.initial_random_force)
 
     def _get_motors(self, motors):
 
