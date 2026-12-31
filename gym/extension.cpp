@@ -39,22 +39,15 @@ class GymCopterPlugin {
                 const double motor3, 
                 const double motor4)
         {
-            (void)motor1;
-            (void)motor2;
-            (void)motor3;
-            (void)motor4;
-
-            /*
-            dynamics_ = Dynamics::Update(
+            dynamics_ = hf::Dynamics::Update(
                     dynamics_,
-                    forces,
-                    vehicle_params);*/
+                    {motor1, motor2, motor3, motor4},
+                    kVehicleParams);
         }
 
     private:
 
-        hf::Dynamics dynamics;
-
+        hf::Dynamics dynamics_;
 };
 
 PYBIND11_MODULE(gymcopter_ext, m) {
