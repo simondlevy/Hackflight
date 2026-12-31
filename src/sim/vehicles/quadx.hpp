@@ -37,6 +37,17 @@ namespace hf {
                 // Run mixer on setpoint to get motor spins
                 mixer_ = hf::QuadXMixer::Run(setpoint);
 
+                /*
+                printf("thr=%f rol=%f pit=%f yaw=%f | m1=%f m2=%f m3=%f m4=%f\n",
+                        thrust(setpoint),
+                        roll(setpoint),
+                        pitch(setpoint),
+                        yaw(setpoint),
+                        mixer_.rr_cw,
+                        mixer_.rf_ccw,
+                        mixer_.lr_ccw,
+                        mixer_.lf_cw);*/
+
                 // Turn motors spins into individual motor thrusts
                 const auto o_rr_cw  = Dynamics::GetMotorThrust(
                         vparams, mixer_.rr_cw);

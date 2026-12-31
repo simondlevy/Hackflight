@@ -29,9 +29,10 @@ def main():
 
     env.reset()
 
+    '''
     total_reward = 0
 
-    for steps in range(10):
+    for steps in range(2):
 
         throttle = -1
 
@@ -43,6 +44,7 @@ def main():
 
         if done:
             break
+    '''
 
     env.close()
 

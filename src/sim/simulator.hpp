@@ -72,9 +72,10 @@ namespace hf {
 
                         // Run PID control to get new setpoint
                         pid_controller = PidController::Run(
-                                pid_controller, mode>kModeArmed, // airborne?
+                                pid_controller,
+                                mode>kModeArmed, // airborne?
                                 1/(float)kPidFastFreq, // dt
-                                mode, RadiansToDegrees(dynamics.state),
+                                mode,RadiansToDegrees(dynamics.state),
                                 cmd_setpoint, pid_control_level);
 
                         const auto pid_setpoint =
@@ -97,6 +98,7 @@ namespace hf {
                                     wind_speed,
                                     world_params);
                         }
+
                     }
                 }
 
@@ -118,7 +120,7 @@ namespace hf {
                 return PidController::GetSetpoint(sim.pid_controller_);
             }
 
-        private:
+        //private:
 
             Dynamics dynamics_;
 
@@ -159,10 +161,13 @@ namespace hf {
                     "POS-HOLD"
                 };
 
-                printf("mode=%s pid_control=%s thrust=%3.3f\n",
+                printf("mode=%s pid_control=%s thr=%f rol=%3.3f pit=%f yaw=%f\n",
                         mode_names[mode].c_str(),
                         control_names[pid_control_level].c_str(),
-                        thrust(setpoint));
+                        thrust(setpoint),
+                        roll(setpoint),
+                        pitch(setpoint),
+                        yaw(setpoint));
             }
 
     }; // class Simulator
