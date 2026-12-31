@@ -34,11 +34,6 @@ class Lander(gym.Env, EzPickle):
 
     Z_INIT_METERS = 10
 
-    metadata = {
-        'render_modes': ['human', 'rgb_array'],
-        'render_fps': FRAMES_PER_SECOND
-    }
-
     def __init__(self):
 
         EzPickle.__init__(self)
@@ -56,10 +51,10 @@ class Lander(gym.Env, EzPickle):
         # Action is throttle
         self.action_space = spaces.Box(-1, +1, (1,), dtype=np.float32)
 
-        self.state = {
+        # Store pose for display
+        self.pose = {
                 key: 0
-                for key in ('x', 'dx', 'y', 'dy', 'z', 'dz',
-                            'phi', 'dphi', 'theta', 'dtheta', 'psi', 'dpsi')
+                for key in ('x', 'y', 'z', 'phi', 'theta', 'psi')
         }
 
     def reset(self, seed=None, options=None):
@@ -91,10 +86,9 @@ class Lander(gym.Env, EzPickle):
 
         obs = np.array((sim.z, sim.dz), dtype=np.float32)
 
-        vals = (sim.x, sim.x, sim.y, sim.dy, sim.z, sim.dz,
-                sim.phi, sim.dphi, sim.theta, sim.dtheta, sim.psi, sim.dpsi)
+        pose = (sim.x, sim.y, sim.z, sim.phi, sim.theta, sim.psi)
 
-        self.state = {key: val for key, val in zip(self.state.keys(), vals)}
+        self.pose = {key: val for key, val in zip(self.pose.keys(), pose)}
 
         return obs, reward, self.done, False, {}
 
