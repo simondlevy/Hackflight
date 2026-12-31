@@ -32,9 +32,26 @@ from gymnasium.utils import EzPickle, seeding
 from gymcopter.dynamics import Dynamics
 from gymcopter.vehicles.dji_phantom import vehicle_params
 
-class _Task(gym.Env, EzPickle):
 
-    def __init__(self, observation_size, action_size,
+class Lander(gym.Env, EzPickle):
+
+    FRAMES_PER_SECOND = 100
+
+    metadata = {
+        'render_modes': ['human', 'rgb_array'],
+        'render_fps': FRAMES_PER_SECOND
+    }
+
+    TARGET_RADIUS = 2
+    YAW_PENALTY_FACTOR = 50
+    XYZ_PENALTY_FACTOR = 25
+    DZ_MAX = 10
+    DZ_PENALTY = 100
+
+    INSIDE_RADIUS_BONUS = 100
+
+    def __init__(self, observation_size=10,
+                 action_size=4,
                  initial_random_force=30,
                  out_of_bounds_penalty=100,
                  max_steps=1000,
@@ -69,28 +86,6 @@ class _Task(gym.Env, EzPickle):
         self.bounds = bounds
         self.initial_altitude = initial_altitude
 
-##############################################################################
-
-class Lander(_Task):
-
-    FRAMES_PER_SECOND = 100
-
-    metadata = {
-        'render_modes': ['human', 'rgb_array'],
-        'render_fps': FRAMES_PER_SECOND
-    }
-
-    TARGET_RADIUS = 2
-    YAW_PENALTY_FACTOR = 50
-    XYZ_PENALTY_FACTOR = 25
-    DZ_MAX = 10
-    DZ_PENALTY = 100
-
-    INSIDE_RADIUS_BONUS = 100
-
-    def __init__(self, obs_size=10):
-
-        _Task.__init__(self, obs_size, 4)
 
         # For generating CSV file
         self.STATE_NAMES = ['X', 'dX', 'Y', 'dY', 'Z', 'dZ',
