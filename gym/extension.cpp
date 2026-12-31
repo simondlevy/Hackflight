@@ -29,9 +29,9 @@ class Dynamics {
 
     public:
 
-        double foo_;
+        double z;
 
-        Dynamics(double foo) : foo_(foo) {}
+        Dynamics(double z) : z(z) {}
 
         void step(
                 const double motor1, 
@@ -57,11 +57,11 @@ PYBIND11_MODULE(gymcopter_ext, m) {
     py::class_<Dynamics>(m, "Dynamics")
 
         // Bind the constructor (matching argument types)
-        .def(py::init<double>(), py::arg("foo") = 0.0)
+        .def(py::init<double>(), py::arg("z") = 0.0)
 
         // Bind methods
         .def("step", &Dynamics::step)
 
         // Bind public member variables directly
-        .def_readwrite("foo", &Dynamics::foo_);
+        .def_readwrite("z", &Dynamics::z);
 }

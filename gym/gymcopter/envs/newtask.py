@@ -49,14 +49,14 @@ class _NewTask(gym.Env, EzPickle):
                  max_steps=1000,
                  max_angle=45,
                  bounds=10,
-                 initial_altitude=10):
+                 z_init=10):
 
         EzPickle.__init__(self)
         self.viewer = None
         self.pose = None
         self.action_size = action_size
 
-        self.plugin = Dynamics()
+        self.dynamics = Dynamics(z_init)
 
         # useful range is -1 .. +1, but spikes can be higher
         self.observation_space = spaces.Box(-np.inf,
@@ -78,11 +78,11 @@ class _NewTask(gym.Env, EzPickle):
         self.out_of_bounds_penalty = out_of_bounds_penalty
         self.max_steps = max_steps
         self.bounds = bounds
-        self.initial_altitude = initial_altitude
+        self.z_init = z_init
 
     def set_altitude(self, altitude):
 
-        self.initial_altitude = altitude
+        self.z_init = altitude
 
     def seed(self, seed=None):
 
@@ -97,8 +97,8 @@ class _NewTask(gym.Env, EzPickle):
          STATUS_LEVELING,
          STATUS_AIRBORNE) = range(4)
 
-        # Abbreviation
-        #d = self.dynamics XXX
+        dynamics = self.dynamics
+
         status = STATUS_LANDED # d.getStatus()
 
         motors = np.zeros(4)
@@ -172,7 +172,7 @@ class _NewTask(gym.Env, EzPickle):
         self.unwrapped.seed = seed
 
         if pose is None:
-            pose = (0, 0, self.initial_altitude, 0, 0)
+            pose = (0, 0, self.z_init, 0, 0)
 
         # Support for rendering
         self.pose = None
