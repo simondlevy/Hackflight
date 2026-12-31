@@ -27,10 +27,11 @@ class PySimulator {
 
     public:
 
-        float x, y, z, phi, theta, psi;
+        float x, dx, y, dy, z, dz, phi, dphi, theta, dtheta, psi, dpsi;
         
         PySimulator(const float x, const float y, const float z)
-            : x(x), y(y), z(z), phi(0), theta(0), psi(0),
+            : x(x), dx(0), y(y), dy(0), z(z), dz(0),
+            phi(0), dphi(0), theta(0), dtheta(0), psi(0), dpsi(0),
             cpp_simulator_( // true = start off airborne
                     hf::Simulator(hf::Pose({x, y, z}, {}), true)) {}
 
@@ -45,14 +46,20 @@ class PySimulator {
                     hf::ApexQuad::kVehicleParams,
                     hf::PidController::kControlStabilize);
 
-            const auto pose = hf::Simulator::GetPose(cpp_simulator_);
+            const auto state = hf::Simulator::GetState(cpp_simulator_);
 
-            x = pose.loc.x;
-            y = pose.loc.y;
-            z = pose.loc.z;
-            phi = pose.rot.x;
-            theta = pose.rot.y;
-            psi = pose.rot.z;
+            x = state.pose.loc.x;
+            dx = state.dpose.loc.x;
+            y = state.pose.loc.y;
+            dy = state.dpose.loc.y;
+            z = state.pose.loc.z;
+            dz = state.dpose.loc.z;
+            phi = state.pose.rot.x;
+            dphi = state.dpose.rot.x;
+            theta = state.pose.rot.y;
+            dtheta = state.dpose.rot.y;
+            psi = state.pose.rot.z;
+            dpsi = state.dpose.rot.z;
         }
 
     private:
@@ -76,9 +83,15 @@ PYBIND11_MODULE(gymcopter_ext, m) {
 
         // Bind public member variables directly
         .def_readonly("x", &PySimulator::x)
+        .def_readonly("dx", &PySimulator::dx)
         .def_readonly("y", &PySimulator::y)
+        .def_readonly("dy", &PySimulator::dy)
         .def_readonly("z", &PySimulator::z)
-        .def_readonly("phi", &PySimulator::z)
-        .def_readonly("theta", &PySimulator::z)
-        .def_readonly("psi", &PySimulator::z);
+        .def_readonly("dz", &PySimulator::dz)
+        .def_readonly("phi", &PySimulator::phi)
+        .def_readonly("dphi", &PySimulator::dphi)
+        .def_readonly("theta", &PySimulator::theta)
+        .def_readonly("dtheta", &PySimulator::dtheta)
+        .def_readonly("psi", &PySimulator::psi)
+        .def_readonly("dpsi", &PySimulator::dpsi);
 }

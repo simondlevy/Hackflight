@@ -107,6 +107,11 @@ namespace hf {
                 return Simulator(dynamics, pid_controller);
             }
 
+            static auto GetState(const Simulator & sim) -> State
+            {
+                return sim.dynamics_.state;
+            }
+
             static auto GetPose(const Simulator & sim) -> Pose
             {
                 return sim.dynamics_.state.pose;
