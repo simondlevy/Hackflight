@@ -19,7 +19,7 @@ install:
 	pip3 install .
 
 demo:
-	python3 demolander.py
+	python3 demo.py
 
 clean:
 	rm -rf *.egg-info build/ gym_copter/__pycache__/ \
