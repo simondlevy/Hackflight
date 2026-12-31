@@ -29,9 +29,10 @@ class Simulator {
 
     public:
         
+        int fps;
         float z;
 
-        Simulator(const float z) : z(z) {}
+        Simulator(const int fps, const float z) : fps(fps), z(z) {}
 
         void step(const float throttle, const float roll,
                 const float pitch, const float yaw)
@@ -59,7 +60,7 @@ PYBIND11_MODULE(gymcopter_ext, m) {
     py::class_<Simulator>(m, "Simulator")
 
         // Bind the constructor (matching argument types)
-        .def(py::init<float>(), py::arg("z") = 0.0)
+        .def(py::init<int, float>(), py::arg("fps"), py::arg("z"))
 
         // Bind methods
         .def("step", &Simulator::step)
