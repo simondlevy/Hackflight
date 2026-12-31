@@ -23,9 +23,6 @@
 import numpy as np
 import gymnasium as gym
 
-MOTORVAL = 1.625e-2
-
-
 def main():
 
     env = gym.make('gymcopter:NewLander-v0')
@@ -34,15 +31,15 @@ def main():
 
     total_reward = 0
 
-    for steps in range(100):
+    for steps in range(10):
 
-        action = MOTORVAL * np.ones(4)
+        thrust = 0
 
-        state, reward, done, _, _ = env.step(action)
+        state, reward, done, _, _ = env.step((thrust, ))
 
         total_reward += reward
 
-        print('steps =  %04d    total_reward = %+0.2f' % (steps, total_reward))
+        #print('steps =  %04d    total_reward = %+0.2f' % (steps, total_reward))
 
         if done:
             break

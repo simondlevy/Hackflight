@@ -19,52 +19,51 @@
 #include <pybind11/pybind11.h>
 
 #include <sim/vehicles/quadx/apexquad.hpp>
-#include <sim/dynamics.hpp>
+#include <sim/simulator.hpp>
 
 namespace py = pybind11;
 
 static constexpr auto kVehicleParams = hf::ApexQuad::kVehicleParams;
 
-class Dynamics {
+class Simulator {
 
     public:
+        
+        float z;
 
-        double z;
+        Simulator(const float z) : z(z) {}
 
-        bool is_airborne;
-
-        Dynamics(double z) : z(z) {}
-
-        void setMotors(
-                const float motor1, 
-                const float motor2, 
-                const float motor3, 
-                const float motor4)
+        void step(const float throttle, const float roll,
+                const float pitch, const float yaw)
         {
-            dynamics_ = hf::Dynamics::Update(
-                    dynamics_,
-                    {motor1, motor2, motor3, motor4},
-                    kVehicleParams);
+            /*
+            simulator_ = hf::Simulator::Step(
+                    simulator_,
+                    mode,
+                    setpoint,
+                    effector_fun,
+                    vehicle_params,
+                    pid_control_level,
+                    wind_speed);*/
         }
 
     private:
 
-        hf::Dynamics dynamics_;
+        hf::Simulator simulator_;
 };
 
 PYBIND11_MODULE(gymcopter_ext, m) {
 
     m.doc() = "pybind11 gymcopter extension";
 
-    py::class_<Dynamics>(m, "Dynamics")
+    py::class_<Simulator>(m, "Simulator")
 
         // Bind the constructor (matching argument types)
-        .def(py::init<double>(), py::arg("z") = 0.0)
+        .def(py::init<float>(), py::arg("z") = 0.0)
 
         // Bind methods
-        .def("setMotors", &Dynamics::setMotors)
+        .def("step", &Simulator::step)
 
         // Bind public member variables directly
-        .def_readonly("z", &Dynamics::z)
-        .def_readonly("is_airborne", &Dynamics::is_airborne);
+        .def_readonly("z", &Simulator::z);
 }
