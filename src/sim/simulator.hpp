@@ -60,8 +60,6 @@ namespace hf {
                     Dynamics::kEarthParams,
                     const float frame_rate=32) -> Simulator 
             {
-                printf("throttle=%+3.3f\n", thrust(cmd_setpoint));
-
                 // The loops below will update these
                 auto pid_controller = sim.pid_controller_;
                 auto dynamics = sim.dynamics_;
@@ -82,7 +80,7 @@ namespace hf {
                         const auto pid_setpoint =
                             PidController::GetSetpoint(pid_controller);
 
-                        //Report(mode, pid_control_level, pid_setpoint);
+                        Report(mode, pid_control_level, pid_setpoint);
 
                         // Run PID-control output through vehicle effector
                         // dynamics to get thrust, roll, pitch, yaw forces
