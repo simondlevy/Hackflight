@@ -76,60 +76,6 @@ class _Task(gym.Env, EzPickle):
         self.bounds = bounds
         self.initial_altitude = initial_altitude
 
-    def _reset(self, seed=None, options=None, pose=None, perturb=True):
-
-        self.unwrapped.seed = seed
-
-        if pose is None:
-            pose = (0, 0, self.initial_altitude, 0, 0)
-
-        # Support for rendering
-        self.pose = None
-        self.spinning = False
-        self.done = False
-
-        # Support for reward shaping
-        self.prev_shaping = None
-
-        # Create dynamics model
-        self.dynamics = Dynamics(vehicle_params, self.FRAMES_PER_SECOND)
-
-        # Set up initial conditions
-        state = np.zeros(12)
-        d = self.dynamics
-        state[d.STATE_X] = pose[0]
-        state[d.STATE_Y] = pose[1]
-        state[d.STATE_Z] = -pose[2]  # NED
-        state[d.STATE_PHI] = radians(pose[3])
-        state[d.STATE_THETA] = radians(pose[4])
-        self.dynamics.setState(state)
-
-        # We'll use X-axis perturbation for flag direction in 2D renderer
-        self.initial_random_x = 0
-
-        # Perturb with a random force
-        if perturb:
-
-            perturbation = (self._randforce(),  # X
-                            self._randforce(),  # Y
-                            self._randforce(),  # Z
-                            0,                  # phi
-                            0,                  # theta
-                            0)                  # psi
-
-            self.dynamics.perturb(np.array(perturbation))
-
-            self.initial_random_x = np.sign(perturbation[1])
-
-        # No steps or reward yet
-        self.steps = 0
-
-        # Helps synchronize rendering to dynamics
-        self.start = time()
-
-        # Return initial state along with empty dictionary
-        return self.step(np.zeros(self.action_size), initializing=True)[0], {}
-
     def _randforce(self):
 
         return np.random.uniform(-self.initial_random_force,
@@ -159,7 +105,7 @@ class Lander(_Task):
 
     def reset(self, seed=None, options=None):
 
-        return _Task._reset(self, seed, options)
+        return self._reset(self, seed, options)
 
     def step(self, action, initializing=False):
 
@@ -296,6 +242,61 @@ class Lander(_Task):
                 reward += self.INSIDE_RADIUS_BONUS
 
         return reward
+
+    def _reset(self, seed=None, options=None, pose=None, perturb=True):
+
+        self.unwrapped.seed = seed
+
+        if pose is None:
+            pose = (0, 0, self.initial_altitude, 0, 0)
+
+        # Support for rendering
+        self.pose = None
+        self.spinning = False
+        self.done = False
+
+        # Support for reward shaping
+        self.prev_shaping = None
+
+        # Create dynamics model
+        self.dynamics = Dynamics(vehicle_params, self.FRAMES_PER_SECOND)
+
+        # Set up initial conditions
+        state = np.zeros(12)
+        d = self.dynamics
+        state[d.STATE_X] = pose[0]
+        state[d.STATE_Y] = pose[1]
+        state[d.STATE_Z] = -pose[2]  # NED
+        state[d.STATE_PHI] = radians(pose[3])
+        state[d.STATE_THETA] = radians(pose[4])
+        self.dynamics.setState(state)
+
+        # We'll use X-axis perturbation for flag direction in 2D renderer
+        self.initial_random_x = 0
+
+        # Perturb with a random force
+        if perturb:
+
+            perturbation = (self._randforce(),  # X
+                            self._randforce(),  # Y
+                            self._randforce(),  # Z
+                            0,                  # phi
+                            0,                  # theta
+                            0)                  # psi
+
+            self.dynamics.perturb(np.array(perturbation))
+
+            self.initial_random_x = np.sign(perturbation[1])
+
+        # No steps or reward yet
+        self.steps = 0
+
+        # Helps synchronize rendering to dynamics
+        self.start = time()
+
+        # Return initial state along with empty dictionary
+        return self.step(np.zeros(self.action_size), initializing=True)[0], {}
+
 
     def _get_motors(self, motors):
 
