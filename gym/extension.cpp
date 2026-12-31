@@ -43,7 +43,8 @@ class PySimulator {
                     {throttle, roll, pitch, yaw},
                     hf::ApexQuad::Run,
                     hf::ApexQuad::kVehicleParams,
-                    hf::PidController::kControlStabilize);
+                    hf::PidController::kControlStabilize,
+                    hf::Simulator::Params(100));
 
             const auto pose = hf::Simulator::GetPose(cpp_simulator_);
 

@@ -31,7 +31,9 @@ def main():
 
     total_reward = 0
 
-    for steps in range(3):
+    fps = env.unwrapped.FRAMES_PER_SECOND
+
+    for steps in range(int(1.43 * fps)):
 
         throttle = -1
 
@@ -39,11 +41,10 @@ def main():
 
         total_reward += reward
 
-        print('t=%3.3fs z=%3.3fm' %
-             (steps / env.unwrapped.FRAMES_PER_SECOND, obs[0]))
+        print('t=%3.3fs z=%3.3fm' % (steps/fps, obs[0]))
 
-        if done:
-            break
+        #if done:
+        #    break
 
     env.close()
 
