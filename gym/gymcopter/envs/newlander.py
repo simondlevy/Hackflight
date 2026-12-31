@@ -84,7 +84,9 @@ class NewLander(gym.Env, EzPickle):
 
         self.steps += 1
 
-        return np.zeros(1, dtype=np.float32), reward, self.done, False,{}
+        obs = self.simulator.z * np.zeros(1, dtype=np.float32)
+
+        return obs, reward, self.done, False,{}
     
     def close(self):
 

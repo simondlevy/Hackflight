@@ -31,15 +31,16 @@ def main():
 
     total_reward = 0
 
-    for steps in range(10):
+    for steps in range(1):
 
         throttle = -1
 
-        state, reward, done, _, _ = env.step((throttle, ))
+        obs, reward, done, _, _ = env.step((throttle, ))
 
         total_reward += reward
 
-        #print('steps =  %04d    total_reward = %+0.2f' % (steps, total_reward))
+        print('t=%3.3fs z=%3.3fm' %
+             (steps / env.unwrapped.FRAMES_PER_SECOND, obs[0]))
 
         if done:
             break
