@@ -41,7 +41,7 @@ def main():
 
         total_reward += reward
 
-        print('t=%3.3fs z=%3.3fm' % (steps/FRAME_RATE, obs[0]))
+        # print('t=%3.3fs z=%3.3fm' % (steps/FRAME_RATE, obs[0]))
 
         #if done:
         #    break

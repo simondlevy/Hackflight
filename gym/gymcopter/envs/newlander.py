@@ -56,8 +56,11 @@ class NewLander(gym.Env, EzPickle):
         # Action is throttle
         self.action_space = spaces.Box(-1, +1, (1,), dtype=np.float32)
 
-        self.state = {key: 0
-                      for key in ('x', 'y', 'z', 'phi', 'theta', 'psi')}
+        self.state = {
+                key: 0
+                for key in ('x', 'dx', 'y', 'dy', 'z', 'dz',
+                            'phi', 'dphi', 'theta', 'dtheta', 'psi', 'dpsi')
+        }
 
     def reset(self, seed=None, options=None):
 
@@ -88,11 +91,12 @@ class NewLander(gym.Env, EzPickle):
 
         obs = sim.z, sim.dz
 
-        self.state = {key: val for key, val in
-                      zip(self.state.keys(),
-                          (sim.x, sim.y, sim.z, sim.phi, sim.theta, sim.psi))}
+        vals = (sim.x, sim.x, sim.y, sim.dy, sim.z, sim.dz,
+                sim.phi, sim.dphi, sim.theta, sim.dtheta, sim.psi, sim.dpsi)
 
-        #print(self.state)
+        self.state = {key: val for key, val in zip(self.state.keys(), vals)}
+
+        print(self.state)
 
         return obs, reward, self.done, False, {}
 
