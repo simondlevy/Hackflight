@@ -19,10 +19,10 @@ install:
 	pip3 install .
 
 test:
-	python3 lander.py
+	python3 demolander.py
 
 newtest:
-	python3 newlander.py
+	python3 newdemolander.py
 
 clean:
 	rm -rf *.egg-info build/ gym_copter/__pycache__/ \
