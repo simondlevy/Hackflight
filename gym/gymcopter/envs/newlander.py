@@ -21,11 +21,9 @@
 '''
 
 import numpy as np
-from numpy import radians
-from time import time
 import gymnasium as gym
 from gymnasium import spaces
-from gymnasium.utils import EzPickle, seeding
+from gymnasium.utils import EzPickle
 
 from gymcopter_ext import PySimulator
 
@@ -50,12 +48,16 @@ class NewLander(gym.Env, EzPickle):
         self._init_sim()
 
         # Observation space is altitude m and its first temporal deriative m/s
-        low = np.array([0, -np.inf], dtype=np.float32)
-        high = np.array([10, +np.inf], dtype=np.float32)
-        self.observation_space = spaces.Box(low=low, high=high, dtype=np.float32)
+        self.observation_space = spaces.Box(
+                low=np.array([0, -np.inf], dtype=np.float32),
+                high=np.array([10, +np.inf], dtype=np.float32),
+                dtype=np.float32)
 
         # Action is throttle
         self.action_space = spaces.Box(-1, +1, (1,), dtype=np.float32)
+
+        self.state = {key: 0
+                      for key in ('x', 'y', 'z', 'phi', 'theta', 'psi')}
 
     def reset(self, seed=None, options=None):
 
@@ -69,12 +71,14 @@ class NewLander(gym.Env, EzPickle):
 
     def step(self, action, initializing=False):
 
-        self.simulator.step(action[0], 0, 0, 0)
+        sim = self.simulator
+
+        sim.step(action[0], 0, 0, 0)
 
         # Assume we're not done yet
         self.done = False
 
-        reward = 0 
+        reward = 0
 
         # Don't run forever!
         if self.steps == self.max_steps:
@@ -82,10 +86,10 @@ class NewLander(gym.Env, EzPickle):
 
         self.steps += 1
 
-        obs = self.simulator.z * np.ones(1, dtype=np.float32)
+        obs = sim.z * np.ones(1, dtype=np.float32)
 
-        return obs, reward, self.done, False,{}
-    
+        return obs, reward, self.done, False, {}
+
     def close(self):
 
         gym.Env.close(self)
