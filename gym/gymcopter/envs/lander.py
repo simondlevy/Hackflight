@@ -76,16 +76,6 @@ class _Task(gym.Env, EzPickle):
         self.bounds = bounds
         self.initial_altitude = initial_altitude
 
-    def set_altitude(self, altitude):
-
-        self.initial_altitude = altitude
-
-    def seed(self, seed=None):
-
-        np.random.seed(seed)
-        self.np_random, seed = seeding.np_random(seed)
-        return [seed]
-
     def _reset(self, seed=None, options=None, pose=None, perturb=True):
 
         self.unwrapped.seed = seed
@@ -240,6 +230,34 @@ class Lander(_Task):
         if self.viewer is not None:
             self.viewer.close()
 
+    def set_altitude(self, altitude):
+
+        self.initial_altitude = altitude
+
+    def seed(self, seed=None):
+
+        np.random.seed(seed)
+        self.np_random, seed = seeding.np_random(seed)
+        return [seed]
+
+    def render(self, mode='human'):
+
+        return None if self.viewer is None else self.viewer.render(mode)
+
+    def demo_pose(self, args):
+
+        x, y, z, phi, theta, viewer = args
+
+        while viewer.is_open():
+
+            self._reset(pose=(x, y, z, phi, theta), perturb=False)
+
+            self.render()
+
+            sleep(.01)
+
+        self.close()
+
     ##########################################################################
 
     def _get_state(self, state):
@@ -278,25 +296,6 @@ class Lander(_Task):
                 reward += self.INSIDE_RADIUS_BONUS
 
         return reward
-    def render(self, mode='human'):
-
-        return None if self.viewer is None else self.viewer.render(mode)
-
-    def demo_pose(self, args):
-
-        x, y, z, phi, theta, viewer = args
-
-        while viewer.is_open():
-
-            self._reset(pose=(x, y, z, phi, theta), perturb=False)
-
-            self.render()
-
-            sleep(.01)
-
-        self.close()
-
-
 
     def _get_motors(self, motors):
 
