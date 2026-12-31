@@ -32,7 +32,7 @@ class Simulator {
 
         Simulator(const int fps, const float z)
             : fps(fps), z(z),
-            simulator_(hf::Simulator(hf::Pose({}, {}))) {}
+            simulator_(hf::Simulator(hf::Pose({0, 0, z}, {}))) {}
 
         void step(const float throttle, const float roll,
                 const float pitch, const float yaw)
