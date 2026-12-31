@@ -86,7 +86,7 @@ class Lander(gym.Env, EzPickle):
 
         obs = np.array((sim.z, sim.dz), dtype=np.float32)
 
-        pose = (sim.x, sim.y, sim.z, sim.phi, sim.theta, sim.psi)
+        pose = sim.x, sim.y, sim.z, sim.phi, sim.theta, sim.psi
 
         self.pose = {key: val for key, val in zip(self.pose.keys(), pose)}
 
