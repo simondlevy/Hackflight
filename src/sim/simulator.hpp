@@ -64,6 +64,8 @@ namespace hf {
                 auto pid_controller = sim.pid_controller_;
                 auto dynamics = sim.dynamics_;
 
+                printf("Z=%f => ", dynamics.state.pose.loc.z);
+
                 // Run slow PID control in outer loop -------------------------
                 for (uint32_t i=0; i<kPidSlowFreq/frame_rate; ++i) {
 
@@ -81,7 +83,7 @@ namespace hf {
                         const auto pid_setpoint =
                             PidController::GetSetpoint(pid_controller);
 
-                        Report(mode, pid_control_level, pid_setpoint);
+                        //Report(mode, pid_control_level, pid_setpoint);
 
                         // Run PID-control output through vehicle effector
                         // dynamics to get thrust, roll, pitch, yaw forces
@@ -98,9 +100,10 @@ namespace hf {
                                     wind_speed,
                                     world_params);
                         }
-
                     }
                 }
+
+                printf("%f\n", dynamics.state.pose.loc.z);
 
                 return Simulator(dynamics, pid_controller);
             }

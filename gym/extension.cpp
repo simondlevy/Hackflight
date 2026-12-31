@@ -44,6 +44,10 @@ class PySimulator {
                     hf::ApexQuad::Run,
                     hf::ApexQuad::kVehicleParams,
                     hf::PidController::kControlStabilize);
+
+            const auto pose = hf::Simulator::GetPose(cpp_simulator_);
+
+            //printf("z=%f\n", pose.loc.z);
         }
 
     private:

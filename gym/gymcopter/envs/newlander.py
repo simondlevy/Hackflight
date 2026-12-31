@@ -34,18 +34,21 @@ class NewLander(gym.Env, EzPickle):
 
     FRAMES_PER_SECOND = 100
 
+    Z_INIT_METERS = 10
+
     metadata = {
         'render_modes': ['human', 'rgb_array'],
         'render_fps': FRAMES_PER_SECOND
     }
 
-    def __init__(self, z_init_m=10):
+    def __init__(self):
 
         EzPickle.__init__(self)
         self.steps = 0
         self.max_steps = 100
 
-        self.simulator = PySimulator(self.FRAMES_PER_SECOND, z_init_m)
+        self.simulator = PySimulator(
+                self.FRAMES_PER_SECOND, self.Z_INIT_METERS)
 
         # Observation space is altitude (m)
         self.observation_space = spaces.Box(0, np.inf, shape=(1,),
@@ -56,7 +59,16 @@ class NewLander(gym.Env, EzPickle):
 
     def reset(self, seed=None, options=None):
 
-        return self.step((-1,), initializing=True)[0], {}
+        self.simulator = PySimulator(
+                self.FRAMES_PER_SECOND, self.Z_INIT_METERS)
+
+        obs = self.Z_INIT_METERS * np.array((1, ), dtype=np.float32)
+
+        print(self.observation_space, obs)
+
+        info = {}
+
+        return obs, info
 
     def step(self, action, initializing=False):
 
