@@ -46,6 +46,8 @@ class PySimulator {
                     hf::PidController::kControlStabilize);
 
             const auto pose = hf::Simulator::GetPose(cpp_simulator_);
+
+            printf("Z=%f\n", pose.loc.z);
         }
 
     private:

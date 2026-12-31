@@ -31,7 +31,7 @@ def main():
 
     total_reward = 0
 
-    for steps in range(1):
+    for steps in range(10):
 
         throttle = -1
 
