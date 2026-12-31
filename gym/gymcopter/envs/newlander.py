@@ -50,7 +50,6 @@ class NewLander(gym.Env, EzPickle):
         self._init_sim()
 
         # Observation space is altitude m and its first temporal deriative m/s
-
         low = np.array([0, -np.inf], dtype=np.float32)
         high = np.array([10, +np.inf], dtype=np.float32)
         self.observation_space = spaces.Box(low=low, high=high, dtype=np.float32)

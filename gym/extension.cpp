@@ -26,13 +26,11 @@ namespace py = pybind11;
 class PySimulator {
 
     public:
-        
-        float x;
-        float y;
-        float z;
 
+        float x, y, z, phi, theta, psi;
+        
         PySimulator(const float x, const float y, const float z)
-            : x(x), y(y), z(z), 
+            : x(x), y(y), z(z), phi(0), theta(0), psi(0),
             cpp_simulator_( // true = start off airborne
                     hf::Simulator(hf::Pose({x, y, z}, {}), true)) {}
 
@@ -49,12 +47,18 @@ class PySimulator {
 
             const auto pose = hf::Simulator::GetPose(cpp_simulator_);
 
+            x = pose.loc.x;
+            y = pose.loc.y;
             z = pose.loc.z;
+            phi = pose.rot.x;
+            theta = pose.rot.y;
+            psi = pose.rot.z;
         }
 
     private:
 
         hf::Simulator cpp_simulator_;
+
 };
 
 PYBIND11_MODULE(gymcopter_ext, m) {
@@ -73,5 +77,8 @@ PYBIND11_MODULE(gymcopter_ext, m) {
         // Bind public member variables directly
         .def_readonly("x", &PySimulator::x)
         .def_readonly("y", &PySimulator::y)
-        .def_readonly("z", &PySimulator::z);
+        .def_readonly("z", &PySimulator::z)
+        .def_readonly("phi", &PySimulator::z)
+        .def_readonly("theta", &PySimulator::z)
+        .def_readonly("psi", &PySimulator::z);
 }
