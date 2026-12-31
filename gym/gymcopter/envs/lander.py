@@ -145,10 +145,6 @@ class _Task(gym.Env, EzPickle):
         return np.random.uniform(-self.initial_random_force,
                                  + self.initial_random_force)
 
-    @abc.abstractmethod
-    def _get_reward(self, status, state, dynamics, x, y):
-        return 0
-
 ##############################################################################
 
 class Lander(_Task):
