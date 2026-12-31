@@ -27,12 +27,14 @@ class PySimulator {
 
     public:
         
+        float x;
+        float y;
         float z;
 
-        PySimulator(const float z) : 
-            z(z), 
+        PySimulator(const float x, const float y, const float z)
+            : x(x), y(y), z(z), 
             cpp_simulator_( // true = start off airborne
-                    hf::Simulator(hf::Pose({0, 0, z}, {}), true)) {}
+                    hf::Simulator(hf::Pose({x, y, z}, {}), true)) {}
 
         void step(const float throttle, const float roll,
                 const float pitch, const float yaw)
@@ -62,11 +64,14 @@ PYBIND11_MODULE(gymcopter_ext, m) {
     py::class_<PySimulator>(m, "PySimulator")
 
         // Bind the constructor (matching argument types)
-        .def(py::init<float>(), py::arg("z"))
+        .def(py::init<const float, const float, const float>(),
+                py::arg("x"), py::arg("y"), py::arg("z"))
 
         // Bind methods
         .def("step", &PySimulator::step)
 
         // Bind public member variables directly
+        .def_readonly("x", &PySimulator::x)
+        .def_readonly("y", &PySimulator::y)
         .def_readonly("z", &PySimulator::z);
 }
