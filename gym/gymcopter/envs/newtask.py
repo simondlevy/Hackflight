@@ -29,7 +29,7 @@ import gymnasium as gym
 from gymnasium import spaces
 from gymnasium.utils import EzPickle, seeding
 
-from gymcopter_ext import GymCopterPlugin
+from gymcopter_ext import Dynamics
 
 #from gymcopter.dynamics import Dynamics
 #from gymcopter.vehicles.dji_phantom import vehicle_params
@@ -55,6 +55,8 @@ class _NewTask(gym.Env, EzPickle):
         self.viewer = None
         self.pose = None
         self.action_size = action_size
+
+        self.plugin = Dynamics()
 
         # useful range is -1 .. +1, but spikes can be higher
         self.observation_space = spaces.Box(-np.inf,

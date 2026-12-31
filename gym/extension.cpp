@@ -25,13 +25,13 @@ namespace py = pybind11;
 
 static constexpr auto kVehicleParams = hf::ApexQuad::kVehicleParams;
 
-class GymCopterPlugin {
+class Dynamics {
 
     public:
 
         double foo_;
 
-        GymCopterPlugin(double foo) : foo_(foo) {}
+        Dynamics(double foo) : foo_(foo) {}
 
         void step(
                 const double motor1, 
@@ -54,14 +54,14 @@ PYBIND11_MODULE(gymcopter_ext, m) {
 
     m.doc() = "pybind11 gymcopter plugin";
 
-    py::class_<GymCopterPlugin>(m, "GymCopterPlugin")
+    py::class_<Dynamics>(m, "Dynamics")
 
         // Bind the constructor (matching argument types)
         .def(py::init<double>(), py::arg("foo") = 0.0)
 
         // Bind methods
-        .def("step", &GymCopterPlugin::step)
+        .def("step", &Dynamics::step)
 
         // Bind public member variables directly
-        .def_readwrite("foo", &GymCopterPlugin::foo_);
+        .def_readwrite("foo", &Dynamics::foo_);
 }
