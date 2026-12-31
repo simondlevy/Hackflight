@@ -58,9 +58,6 @@ class NewLander(gym.Env, EzPickle):
 
     def reset(self, seed=None, options=None):
 
-        self.simulator = PySimulator(
-                self.FRAMES_PER_SECOND, self.Z_INIT_METERS)
-
         self._init_sim()
 
         obs = self.Z_INIT_METERS * np.array((1, ), dtype=np.float32)
@@ -94,5 +91,4 @@ class NewLander(gym.Env, EzPickle):
 
     def _init_sim(self):
 
-        self.simulator = PySimulator(
-                self.FRAMES_PER_SECOND, self.Z_INIT_METERS)
+        self.simulator = PySimulator(self.Z_INIT_METERS)

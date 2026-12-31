@@ -27,12 +27,12 @@ class PySimulator {
 
     public:
         
-        int fps;
         float z;
 
-        PySimulator(const int fps, const float z)
-            : fps(fps), z(z), // true = start off airborne
-            cpp_simulator_(hf::Simulator(hf::Pose({0, 0, z}, {}), true)) {}
+        PySimulator(const float z) : 
+            z(z), 
+            cpp_simulator_( // true = start off airborne
+                    hf::Simulator(hf::Pose({0, 0, z}, {}), true)) {}
 
         void step(const float throttle, const float roll,
                 const float pitch, const float yaw)
@@ -48,6 +48,8 @@ class PySimulator {
             const auto pose = hf::Simulator::GetPose(cpp_simulator_);
 
             z = pose.loc.z;
+
+            printf("z=%f\n", z);
         }
 
     private:
@@ -62,7 +64,7 @@ PYBIND11_MODULE(gymcopter_ext, m) {
     py::class_<PySimulator>(m, "PySimulator")
 
         // Bind the constructor (matching argument types)
-        .def(py::init<int, float>(), py::arg("fps"), py::arg("z"))
+        .def(py::init<float>(), py::arg("z"))
 
         // Bind methods
         .def("step", &PySimulator::step)

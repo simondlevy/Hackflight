@@ -37,6 +37,8 @@ def main():
 
         obs, reward, done, _, _ = env.step((throttle, ))
 
+        break
+
         total_reward += reward
 
         print('t=%3.3fs z=%3.3fm' %
