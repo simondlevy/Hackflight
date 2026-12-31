@@ -70,6 +70,8 @@ class NewLander(gym.Env, EzPickle):
 
         self.simulator.step(action[0], 0, 0, 0)
 
+        print("py:  z=%f" % self.simulator.z)
+
         # Assume we're not done yet
         self.done = False
 

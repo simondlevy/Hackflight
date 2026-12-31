@@ -48,8 +48,6 @@ class PySimulator {
             const auto pose = hf::Simulator::GetPose(cpp_simulator_);
 
             z = pose.loc.z;
-
-            printf("z=%f\n", z);
         }
 
     private:
