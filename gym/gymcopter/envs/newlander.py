@@ -32,7 +32,7 @@ from gymcopter_ext import PySimulator
 
 class NewLander(gym.Env, EzPickle):
 
-    FRAMES_PER_SECOND = 100
+    FRAMES_PER_SECOND = 32
 
     Z_INIT_METERS = 10
 

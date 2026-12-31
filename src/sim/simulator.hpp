@@ -38,51 +38,11 @@ namespace hf {
             static constexpr float kPidFastFreq = 500; // 1024 Plank 
             static constexpr float kPidSlowFreq = 100;
 
-            static constexpr float kDefaultFrameRate = 32;
+            static constexpr int kFramesPerSecond = 32;
 
         public:
 
             typedef Vec4 (*EffectorFun)(const Vec4 & setpoint);
-
-            class Params {
-
-                friend class Simulator;
-
-                public:
-
-                    Params(const Params & other) = default;
-
-                    Params() = default;
-
-                    Params(const Vec2& wind_speed,
-                           const Dynamics::WorldParams & world_params,
-                           const float frame_rate) 
-                        : wind_speed(wind_speed),
-                        world_params(world_params),
-                        frame_rate(frame_rate) { }
-
-                    Params(const Vec2& wind_speed)
-                        : wind_speed(wind_speed),
-                        world_params(Dynamics::kEarthParams),
-                        frame_rate(kDefaultFrameRate) { }
-
-                    Params(const float frame_rate)
-                        : wind_speed({0,0}),
-                        world_params(Dynamics::kEarthParams),
-                        frame_rate(frame_rate) { }
-
-                private:
-
-                    Vec2 wind_speed;
-                    Dynamics::WorldParams world_params;
-                    float frame_rate;
-
-                    static auto Defaults() -> Params
-                    {
-                        return Params(Vec2({0,0}),
-                                Dynamics::kEarthParams, kDefaultFrameRate);
-                    }
-            };
 
             Simulator() = default;
 
@@ -99,14 +59,16 @@ namespace hf {
                     const EffectorFun effector_fun,
                     const Dynamics::VehicleParams & vehicle_params,
                     const PidController::ControlLevel pid_control_level,
-                    const Params & params = Params::Defaults()) -> Simulator
+                    const Vec2 & wind_speed={0,0},
+                    const Dynamics::WorldParams world_params=
+                    Dynamics::kEarthParams) -> Simulator
             {
                 // The loops below will update these
                 auto pid_controller = sim.pid_controller_;
                 auto dynamics = sim.dynamics_;
 
                 // Run slow PID control in outer loop -------------------------
-                for (uint32_t i=0; i<kPidSlowFreq/params.frame_rate; ++i) {
+                for (uint32_t i=0; i<kPidSlowFreq/kFramesPerSecond; ++i) {
 
                     // Run fast PID control and mixer in middle loop ----------
                     for (uint32_t j=0; j<kPidFastFreq/kPidSlowFreq; ++j) {
@@ -136,8 +98,8 @@ namespace hf {
                                     dynamics,
                                     forces,
                                     vehicle_params,
-                                    params.wind_speed,
-                                    params.world_params);
+                                    wind_speed,
+                                    world_params);
                         }
                     }
                 }
