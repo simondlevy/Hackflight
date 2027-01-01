@@ -33,16 +33,18 @@ def main():
 
     steps = 0
 
-    throttle = -1
-
     while True:
+
+        time_sec = steps * env.unwrapped.dt
+
+        throttle = -1 / np.exp(steps)
 
         obs, reward, done, _, _ = env.step((throttle, ))
 
         total_reward += reward
 
-        print('t=%3.3fs z=%3.3fm dz/dt=%+3.3ffm/s' %
-                (steps*env.unwrapped.dt, obs[0], obs[1]))
+        print('t=%3.3fs thr=%f z=%3.3fm dz/dt=%+3.3ffm/s' %
+                (time_sec, throttle, obs[0], obs[1]))
 
         steps += 1
 
