@@ -1,2 +1,2 @@
-## gym-copter: Hackflight Gymnasium environments for reinforcement learning
+## gymcopter: Hackflight Gymnasium environments for reinforcement learning
 
