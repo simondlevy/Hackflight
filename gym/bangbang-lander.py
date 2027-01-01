@@ -23,7 +23,7 @@
 import numpy as np
 import gymnasium as gym
 
-CRITICAL_HEIGHT_METERS = 3.4
+CRITICAL_HEIGHT_METERS = 3.45
 THROTTLE_FULL_PERCENT = 85.75
 
 def main():
@@ -52,7 +52,7 @@ def main():
 
         total_reward += reward
 
-        print('t=%3.3fs thr=%5.2f%%   z=%5.3fm   dz/dt=%+6.3ffm/s' %
+        print('t=%3.3fs   thr=%5.2f%%   z=%6.3fm   dz/dt=%+6.3ffm/s' %
               (time_sec, 100*(throttle+1)/2, z, dz))
 
         steps += 1
