@@ -30,15 +30,11 @@ from gymcopter_ext import PySimulator
 
 class Lander(gym.Env, EzPickle):
 
-    FRAMES_PER_SECOND = 32
-
     Z_INIT_METERS = 10
 
     def __init__(self):
 
         EzPickle.__init__(self)
-        self.steps = 0
-        self.max_steps = 100
 
         self._init_sim()
 
@@ -61,6 +57,8 @@ class Lander(gym.Env, EzPickle):
 
         self._init_sim()
 
+        self.dt = self.simulator.dt
+
         obs = np.array((self.Z_INIT_METERS, 0), dtype=np.float32)
 
         info = {}
@@ -73,24 +71,17 @@ class Lander(gym.Env, EzPickle):
 
         sim.step(action[0], 0, 0, 0)
 
-        # Assume we're not done yet
-        self.done = False
-
         reward = 0
 
-        # Don't run forever!
-        if self.steps == self.max_steps:
-            self.done = True
-
-        self.steps += 1
-
         obs = np.array((sim.z, sim.dz), dtype=np.float32)
+
+        done = obs[0] <= 0
 
         pose = sim.x, sim.y, sim.z, sim.phi, sim.theta, sim.psi
 
         self.pose = {key: val for key, val in zip(self.pose.keys(), pose)}
 
-        return obs, reward, self.done, False, {}
+        return obs, reward, done, False, {}
 
     def close(self):
 

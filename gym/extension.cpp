@@ -27,10 +27,11 @@ class PySimulator {
 
     public:
 
-        float x, dx, y, dy, z, dz, phi, dphi, theta, dtheta, psi, dpsi;
+        float dt, x, dx, y, dy, z, dz, phi, dphi, theta, dtheta, psi, dpsi;
         
         PySimulator(const float x, const float y, const float z)
-            : x(x), dx(0), y(y), dy(0), z(z), dz(0),
+            : dt(hf::Simulator::GetDt()),
+            x(x), dx(0), y(y), dy(0), z(z), dz(0),
             phi(0), dphi(0), theta(0), dtheta(0), psi(0), dpsi(0),
             cpp_simulator_( // true = start off airborne
                     hf::Simulator(hf::Pose({x, y, z}, {}), true)) {}
@@ -82,6 +83,7 @@ PYBIND11_MODULE(gymcopter_ext, m) {
         .def("step", &PySimulator::step)
 
         // Bind public member variables directly
+        .def_readonly("dt", &PySimulator::dt)
         .def_readonly("x", &PySimulator::x)
         .def_readonly("dx", &PySimulator::dx)
         .def_readonly("y", &PySimulator::y)

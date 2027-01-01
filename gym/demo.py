@@ -23,8 +23,6 @@
 import numpy as np
 import gymnasium as gym
 
-FRAME_RATE = 32
-
 def main():
 
     env = gym.make('gymcopter:Lander-v0')
@@ -33,19 +31,23 @@ def main():
 
     total_reward = 0
 
-    for steps in range(int(1.43 * FRAME_RATE)):
+    steps = 0
 
-        throttle = -1
+    throttle = -1
+
+    while True:
 
         obs, reward, done, _, _ = env.step((throttle, ))
 
         total_reward += reward
 
         print('t=%3.3fs z=%3.3fm dz/dt=%+3.3ffm/s' %
-                (steps/FRAME_RATE, obs[0], obs[1]))
+                (steps*env.unwrapped.dt, obs[0], obs[1]))
 
-        #if done:
-        #    break
+        steps += 1
+
+        if done:
+            break
 
     env.close()
 

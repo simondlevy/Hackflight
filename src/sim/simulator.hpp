@@ -127,7 +127,12 @@ namespace hf {
                 return PidController::GetSetpoint(sim.pid_controller_);
             }
 
-            //private:
+            static auto GetDt() -> float
+            {
+                return 1.f / kFramesPerSecond;
+            }
+
+        private:
 
             Dynamics dynamics_;
 
