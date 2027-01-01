@@ -45,39 +45,6 @@ class UI:
     PID_ALT_HOLD = 1
     PID_POS_HOLD = 2
 
-    #  Wind-speed GUI
-    MAX_WIND_SPEED_KPH = 20
-
-    # Graphics attributes for display
-    DISPLAY_BG_COLOR = 0x1E1E1E
-    DISPLAY_BG_ALPHA = 0.85  # 0.0 (transparent) to 1.0 (opaque)
-    DISPLAY_CROSSHAIR_LEN = 110
-    DISPLAY_LEFT_STICK_X = 120
-    DISPLAY_RIGHT_STICK_X = 400
-    DISPLAY_STICK_LABEL_FONT_SIZE = 25
-    DISPLAY_CONTROL_LEVEL_X = 620
-    DISPLAY_ALT_HOLD_Y = 75
-    DISPLAY_POS_HOLD_Y = 200
-    DISPLAY_CONTROL_LEVEL_FONT_SIZE = 30
-    DISPLAY_CONTROL_LEVEL_FONT_SIZE = 30
-    DISPLAY_CONTROL_LEVEL_COLOR_ON = 0xFF0000
-    DISPLAY_CONTROL_LEVEL_COLOR_OFF = 0x555555
-    DISPLAY_CROSSHAIR_THICKNESS = 3
-    DISPLAY_CROSSHAIR_COLOR = 0x888888
-    DISPLAY_STICK_LABEL_COLOR = 0xFFFFFF
-    DISPLAY_LEFT_STICK_COLOR = 0x00EEFF
-    DISPLAY_RIGHT_STICK_COLOR = 0xFFAB00
-    DISPLAY_CROSSHAIR_DOT_RADIUS = 10
-    DISPLAY_BORDER_COLOR = 0x00FFFF
-    DISPLAY_FIRST_SEPARATOR_X = 550
-    DISPLAY_SECOND_SEPARATOR_X = 900
-    DISPLAY_WIND_X = 1100
-    DISPLAY_WIND_COLOR = 0x00FF00
-    DISPLAY_CROSSHAIR_LABEL_X_PIX_PER_CHAR = 8
-    DISPLAY_CROSSHAIR_LABEL_Y_OFFSET = 30
-    DISPLAY_WIND_SPEED_MAX_KPH = 30
-    DISPLAY_WIND_SPEED_FONT_SIZE = 20
-
     def __init__(self):
 
         self.joystick_method_map = {
@@ -91,6 +58,8 @@ class UI:
         self.robot = self.comms.robot
 
         self.display = self.robot.getDevice('display')
+
+        self.hud = HUD(self.display)
 
         self.joystick = self.robot.getJoystick()
         self.joystick.enable(self.comms.timestep)
@@ -148,120 +117,12 @@ class UI:
 
         self.message = (cmd[0], cmd[1], *cmd[2], newwindn, newwinde)
 
-        self._showDisplay(self.display, cmd[1], cmd[2], (newwindn, newwinde))
+        self.hud.show(cmd[1], cmd[2], self.PID_POS_HOLD, (newwindn, newwinde))
 
         return self.comms.step(self.message) != -1
 
     def getYawCommand(self):
         return self.message[4]
-
-    # ------------------------------------------------------------------------
-
-    def _showDisplay(self, display, control_level, sticks, wind_speed):
-
-        # Clear background
-        width = self.display.getWidth()
-        height = self.display.getHeight()
-        display.setColor(self.DISPLAY_BG_COLOR)
-        display.setAlpha(self.DISPLAY_BG_ALPHA)
-        display.fillRectangle(0, 0, width, height)
-
-        # Reset alpha to fully opaque for foreground elements
-        display.setAlpha(1.0)
-
-        self._showStick(display, width, height, sticks[3], sticks[0],
-                        self.DISPLAY_LEFT_STICK_X, 'THR/YAW',
-                        self.DISPLAY_LEFT_STICK_COLOR)
-
-        self._showStick(display, width, height, sticks[1], sticks[2],
-                        self.DISPLAY_RIGHT_STICK_X, 'PIT/ROL',
-                        self.DISPLAY_RIGHT_STICK_COLOR)
-
-        self._drawVerticalSeparator(
-                display, height, self.DISPLAY_FIRST_SEPARATOR_X)
-
-        self._showControlLevel(display, 'ALT-HOLD', self.DISPLAY_ALT_HOLD_Y,
-                               True)
-
-        self._showControlLevel(display, 'POS-HOLD', self.DISPLAY_POS_HOLD_Y,
-                               control_level == self.PID_POS_HOLD)
-
-        self._drawVerticalSeparator(
-                display, height, self.DISPLAY_SECOND_SEPARATOR_X)
-
-        ws_e = wind_speed[1]
-        ws_n = wind_speed[0]
-
-        self._showCrosshair(display, width, height,
-                            self._normalizeWindSpeed(ws_e),
-                            self._normalizeWindSpeed(ws_n),
-                            self.DISPLAY_WIND_X,
-                            ('WIND kph: ' +
-                             self._windSignToName(ws_n, 'NS') + ',' +
-                             self._windSignToName(ws_e, 'EW')),
-                            self.DISPLAY_WIND_COLOR,
-                            self.DISPLAY_WIND_COLOR)
-
-    def _windSignToName(self, val, names):
-        return ('%2d %s' % (abs(val), names[0] if val < 0 else names[1]))
-
-    def _normalizeWindSpeed(self, ws):
-        return ws / self.DISPLAY_WIND_SPEED_MAX_KPH
-
-    def _drawVerticalSeparator(self, display, height, x):
-
-        display.setColor(self.DISPLAY_BORDER_COLOR)
-        display.drawLine(x, 0, x, height)
-
-    def _showControlLevel(self, display, name, pos_y, is_on):
-
-        self._drawText(display, name, self.DISPLAY_CONTROL_LEVEL_X, pos_y,
-                       (self.DISPLAY_CONTROL_LEVEL_COLOR_ON if is_on else
-                        self.DISPLAY_CONTROL_LEVEL_COLOR_OFF),
-                       self.DISPLAY_CONTROL_LEVEL_FONT_SIZE)
-
-    def _showStick(self, display, width, height, value_x, value_y,
-                   ctrx, label, indicator_color):
-
-        self._showCrosshair(display, width, height, value_x, value_y,
-                            ctrx, label, self.DISPLAY_STICK_LABEL_COLOR,
-                            indicator_color)
-
-    def _showCrosshair(self, display, width, height, value_x, value_y,
-                       ctrx, label, font_color, indicator_color):
-
-        self._drawText(display, label,
-                       (ctrx-len(label) *
-                        self.DISPLAY_CROSSHAIR_LABEL_X_PIX_PER_CHAR),
-                       height-self.DISPLAY_CROSSHAIR_LABEL_Y_OFFSET,
-                       font_color, self.DISPLAY_STICK_LABEL_FONT_SIZE)
-
-        display.setColor(self.DISPLAY_CROSSHAIR_COLOR)
-        h2 = height / 2
-        half = self.DISPLAY_CROSSHAIR_THICKNESS // 2
-
-        x1 = ctrx - self.DISPLAY_CROSSHAIR_LEN
-        x2 = ctrx + self.DISPLAY_CROSSHAIR_LEN
-        display.fillRectangle(x1, h2 - half, abs(x2 - x1) + 1,
-                              self.DISPLAY_CROSSHAIR_THICKNESS)
-
-        y1 = h2 - self.DISPLAY_CROSSHAIR_LEN
-        y2 = h2 + self.DISPLAY_CROSSHAIR_LEN
-        display.fillRectangle(ctrx - half, y1,
-                              self.DISPLAY_CROSSHAIR_THICKNESS,
-                              abs(y2 - y1) + 1)
-
-        display.setColor(indicator_color)
-        display.fillOval(ctrx + self.DISPLAY_CROSSHAIR_LEN * value_x,
-                         height/2 - self.DISPLAY_CROSSHAIR_LEN * value_y,
-                         self.DISPLAY_CROSSHAIR_DOT_RADIUS,
-                         self.DISPLAY_CROSSHAIR_DOT_RADIUS)
-
-    def _drawText(self, display, text, x, y, color, size):
-
-        display.setFont('Arial', size, True)
-        display.setColor(color)
-        display.drawText(text, x, y)
 
     def _addWind(self, index, incval, reset):
         return 0 if reset else self.message[index] + incval

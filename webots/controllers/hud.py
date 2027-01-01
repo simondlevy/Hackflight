@@ -48,11 +48,11 @@ class HUD:
     WIND_SPEED_MAX_KPH = 30
     WIND_SPEED_FONT_SIZE = 20
 
-    def __init__(self, robot):
+    def __init__(self, display):
 
-        self.display = self.robot.getDevice('display')
+        self.display = display
 
-    def show(self, control_level, sticks, wind_speed):
+    def show(self, control_level, sticks, pid_pos_hold_level, wind_speed):
 
         # Clear background
         width = self.display.getWidth()
@@ -72,13 +72,12 @@ class HUD:
                         self.RIGHT_STICK_X, 'PIT/ROL',
                         self.RIGHT_STICK_COLOR)
 
-        self._drawVerticalSeparator(
-                self.display, height, self.FIRST_SEPARATOR_X)
+        self._drawVerticalSeparator(height, self.FIRST_SEPARATOR_X)
 
         self._showControlLevel('ALT-HOLD', self.ALT_HOLD_Y, True)
 
         self._showControlLevel('POS-HOLD', self.POS_HOLD_Y, control_level ==
-                               self.PID_POS_HOLD)
+                               pid_pos_hold_level)
 
         self._drawVerticalSeparator(height, self.SECOND_SEPARATOR_X)
 
@@ -101,7 +100,7 @@ class HUD:
     def _normalizeWindSpeed(self, ws):
         return ws / self.WIND_SPEED_MAX_KPH
 
-    def _drawVerticalSeparator(self, display, height, x):
+    def _drawVerticalSeparator(self, height, x):
 
         self.display.setColor(self.BORDER_COLOR)
         self.display.drawLine(x, 0, x, height)
