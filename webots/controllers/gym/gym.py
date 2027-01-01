@@ -80,8 +80,6 @@ def main():
         if robot.step(int(timestep)) == -1:
             break
 
-        pose = np.zeros(6)
-
         time_sec = steps * env.unwrapped.dt
 
         obs, reward, done, _, _ = env.step((throttle, ))
@@ -101,10 +99,12 @@ def main():
         if done:
             break
 
-        translation_field.setSFVec3f([pose[0], -pose[1], pose[2]])
+        pose = env.unwrapped.pose
+
+        translation_field.setSFVec3f([pose['x'], -pose['y'], pose['z']])
 
         rotation_field.setSFRotation(
-                euler_to_rotation(pose[3], pose[4], -pose[5]))
+                euler_to_rotation(pose['phi'], pose['theta'], -pose['psi']))
 
 
     env.close()
