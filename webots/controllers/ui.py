@@ -113,9 +113,14 @@ class UI:
         newwindn = self._addWind(6, windn, windr)
         newwinde = self._addWind(7, winde, windr)
 
-        self.message = (cmd[0], cmd[1], *cmd[2], newwindn, newwinde)
+        control_level = cmd[1]
 
-        self.hud.show(cmd[1], cmd[2], self.PID_POS_HOLD, (newwindn, newwinde))
+        sticks = cmd[2]
+
+        self.message = (cmd[0], control_level, *sticks, newwindn, newwinde)
+
+        self.hud.show(control_level==self.PID_POS_HOLD, sticks,
+                      (newwindn, newwinde))
 
         return self.comms.step(self.message) != -1
 

@@ -67,7 +67,7 @@ class HUD:
         self.time_prev = None
         self.z_prev = None
 
-    def show(self, control_level, sticks, pid_pos_hold_level, wind_speed):
+    def show(self, in_pos_hold, sticks, wind_speed):
 
         # Clear background
         self.display.setColor(self.BG_COLOR)
@@ -89,8 +89,7 @@ class HUD:
 
         self._showControlLevel('ALT-HOLD', self.ALT_HOLD_Y, True)
 
-        self._showControlLevel('POS-HOLD', self.POS_HOLD_Y, control_level ==
-                               pid_pos_hold_level)
+        self._showControlLevel('POS-HOLD', self.POS_HOLD_Y, in_pos_hold)
 
         self._drawSeparator(self.SECOND_SEPARATOR_X)
 
