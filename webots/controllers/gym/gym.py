@@ -91,9 +91,6 @@ def main():
 
         total_reward += reward
 
-        print('t=%3.3fs   thr=%5.2f%%   z=%6.3fm   dz/dt=%+6.3ffm/s' %
-              (time_sec, 100*(throttle+1)/2, z, dz))
-
         steps += 1
 
         if done:
@@ -105,7 +102,6 @@ def main():
 
         rotation_field.setSFRotation(
                 euler_to_rotation(pose['phi'], pose['theta'], -pose['psi']))
-
 
     env.close()
 
