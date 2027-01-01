@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 '''
-   Heuristic demo of a landing task
+   Heuristic demo of a quadcopter landing task using bang-bang control
 
    Copyright (c) 2026 Simon D. Levy
 
@@ -23,6 +23,9 @@
 import numpy as np
 import gymnasium as gym
 
+CRITICAL_HEIGHT_METERS = 3.4
+THROTTLE_FULL_PERCENT = 85.5
+
 def main():
 
     env = gym.make('gymcopter:Lander-v0')
@@ -33,18 +36,24 @@ def main():
 
     steps = 0
 
+    # Start with throttle off
+    throttle = -1
+
     while True:
 
         time_sec = steps * env.unwrapped.dt
 
-        throttle = -1 / np.exp(steps)
-
         obs, reward, done, _, _ = env.step((throttle, ))
+
+        z, dz = obs
+
+        throttle = (-1 if z > CRITICAL_HEIGHT_METERS
+                    else 2 * THROTTLE_FULL_PERCENT / 100 - 1)
 
         total_reward += reward
 
-        print('t=%3.3fs thr=%f z=%3.3fm dz/dt=%+3.3ffm/s' %
-                (time_sec, throttle, obs[0], obs[1]))
+        print('t=%3.3fs thr=%3d%% z=%8.3fm dz/dt=%+8.3ffm/s' %
+              (time_sec, int(100*(throttle+1)/2), z, dz))
 
         steps += 1
 
