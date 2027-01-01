@@ -29,10 +29,11 @@ class PySimulator {
 
         float dt, x, dx, y, dy, z, dz, phi, dphi, theta, dtheta, psi, dpsi;
         
-        PySimulator(const float x, const float y, const float z)
+        PySimulator(const float x=0, const float y=0, const float z=0,
+                const float phi=0, const float theta=0, const float psi=0)
             : dt(hf::Simulator::GetDt()),
             x(x), dx(0), y(y), dy(0), z(z), dz(0),
-            phi(0), dphi(0), theta(0), dtheta(0), psi(0), dpsi(0),
+            phi(phi), dphi(0), theta(theta), dtheta(0), psi(psi), dpsi(0),
             cpp_simulator_( // true = start off airborne
                     hf::Simulator(hf::Pose({x, y, z}, {}), true)) {}
 
@@ -76,8 +77,15 @@ PYBIND11_MODULE(gymcopter_ext, m) {
     py::class_<PySimulator>(m, "PySimulator")
 
         // Bind the constructor (matching argument types)
-        .def(py::init<const float, const float, const float>(),
-                py::arg("x"), py::arg("y"), py::arg("z"))
+        .def(py::init<
+                const float, const float, const float,
+                const float, const float, const float>(),
+                py::arg("x")=0,
+                py::arg("y")=0,
+                py::arg("z")=0,
+                py::arg("phi")=0,
+                py::arg("theta")=0,
+                py::arg("psi")=0)
 
         // Bind methods
         .def("step", &PySimulator::step)

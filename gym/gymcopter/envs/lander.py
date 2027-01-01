@@ -89,4 +89,4 @@ class Lander(gym.Env, EzPickle):
 
     def _init_sim(self):
 
-        self.simulator = PySimulator(0, 0, self.Z_INIT_METERS)
+        self.simulator = PySimulator(0, 0, self.Z_INIT_METERS, 0, 0, 0)
