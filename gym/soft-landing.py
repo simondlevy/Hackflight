@@ -23,7 +23,7 @@
 import numpy as np
 import gymnasium as gym
 
-THROTTLE_PERCENT = 49.5
+THROTTLE_PERCENT = 49.875
 
 def main():
 
@@ -47,7 +47,7 @@ def main():
 
         total_reward += reward
 
-        print('t=%3.3fs   thr=%5.2f%%   z=%6.3fm   dz/dt=%+6.3ffm/s' %
+        print('t=%3.3fs   thr=%5.2f%%   z=%6.3fm   dz/dt=%+6.3fm/s' %
               (time_sec, THROTTLE_PERCENT, z, dz))
 
         steps += 1

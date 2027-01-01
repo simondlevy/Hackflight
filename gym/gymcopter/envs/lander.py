@@ -30,7 +30,7 @@ from gymcopter_ext import PySimulator
 
 class Lander(gym.Env, EzPickle):
 
-    DEFAULT_Z_INIT_METERS = 10
+    Z_INIT_METERS = 2
 
     def __init__(self):
 
@@ -39,7 +39,7 @@ class Lander(gym.Env, EzPickle):
         # Observation space is altitude m and its first temporal deriative m/s
         self.observation_space = spaces.Box(
                 low=np.array([0, -np.inf], dtype=np.float32),
-                high=np.array([self.DEFAULT_Z_INIT_METERS, +np.inf],
+                high=np.array([self.Z_INIT_METERS, +np.inf],
                     dtype=np.float32),
                 dtype=np.float32)
 
@@ -58,7 +58,7 @@ class Lander(gym.Env, EzPickle):
 
         self._init_sim()
 
-        obs = np.array((self.DEFAULT_Z_INIT_METERS, 0), dtype=np.float32)
+        obs = np.array((self.Z_INIT_METERS, 0), dtype=np.float32)
 
         info = {}
 
