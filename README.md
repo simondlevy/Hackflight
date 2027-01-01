@@ -63,6 +63,12 @@ under 3,000 lines of code.
 For flight simulation, Hackflight uses [Webots](https://cyberbotics.com/),
 a free, open-source robotics simulator. Click [here](webots) to get started.
 
+# Gymnasium
+
+Hackflight provides [Gymnasium](https://gymnasium.farama.org/index.html)
+environments to support reinforcement learning. Click [here](gym) to get
+started.
+
 # Citing Hackflight
 
 Please cite Hackflight as:
