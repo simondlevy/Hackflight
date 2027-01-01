@@ -52,7 +52,7 @@ namespace hf {
             static constexpr float kYawIntegralLimit = 25.0;     
 
             static constexpr float kAltitudeMinM = 0.2;
-            static constexpr float kAltitudemaxM = 1.0;
+            static constexpr float kAltitudemaxM = 2.0;
             static constexpr float kAltitudeInitM = 0.4;
             static constexpr float kAltitudeIncMps = 0.2;
             static constexpr float kAltitudeLandingM = 0.03;
