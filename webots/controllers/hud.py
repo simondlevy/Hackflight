@@ -29,7 +29,6 @@ class HUD:
     ALT_HOLD_Y = 75
     POS_HOLD_Y = 200
     CONTROL_LEVEL_FONT_SIZE = 30
-    CONTROL_LEVEL_FONT_SIZE = 30
     CONTROL_LEVEL_COLOR_ON = 0xFF0000
     CONTROL_LEVEL_COLOR_OFF = 0x555555
     CROSSHAIR_THICKNESS = 3
@@ -42,7 +41,10 @@ class HUD:
     FIRST_SEPARATOR_X = 550
     SECOND_SEPARATOR_X = 850
     THIRD_SEPARATOR_X = 1150
-    ALTITUDE_X = 1250
+    ALTITUDE_X = 900
+    ALTITUDE_Y = 140
+    ALTITUDE_FONT_SIZE = 30
+    ALTITUDE_COLOR = 0xFFFFFF
     WIND_X = 1325
     WIND_COLOR = 0x00FF00
     CROSSHAIR_LABEL_X_PIX_PER_CHAR = 8
@@ -104,8 +106,14 @@ class HUD:
                             self.WIND_COLOR)
 
     def _showAltitude(self):
-        _, _, z = self.gps.getValues()
-        print(z)
+
+        z = self.gps.getValues()[2]
+
+        self._drawText('Alt=%3.2fm' % z ,
+                       self.ALTITUDE_X, self.ALTITUDE_Y,
+                       self.ALTITUDE_COLOR, self.ALTITUDE_FONT_SIZE)
+
+
 
     def _windSignToName(self, val, names):
         return ('%2d %s' % (abs(val), names[0] if val < 0 else names[1]))
