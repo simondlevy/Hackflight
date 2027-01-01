@@ -14,7 +14,7 @@
 
 # Command-line variables; e.g.:
 
-world=gymlanding
+world=fuckgym
 
 SCRIPT = $(shell basename "`pwd`").py
 
