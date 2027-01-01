@@ -1,8 +1,8 @@
 #!/usr/bin/env python
 '''
-   Hackflight simulator playback
+   Heuristic demo of a quadcopter landing task using bang-bang control
 
-   Copyright (C) 2026 Simon D. Levy
+   Copyright (C) 2027 Simon D. Levy
 
    This program is free software: you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -19,6 +19,7 @@
 
 from math import cos, sin, acos
 import sys
+import gymnasium as gym
 
 from controller import Supervisor
 
@@ -27,6 +28,8 @@ import numpy as np
 sys.path.append('..')
 from quadprops import start_propellers
 
+CRITICAL_HEIGHT_METERS = 3.45
+THROTTLE_FULL_PERCENT = 85.75
 
 def euler_to_rotation(phi, theta, psi):
     '''
@@ -62,6 +65,17 @@ def main():
     rotation_field = robot_node.getField("frame_rotation")
 
     data = np.loadtxt(sys.argv[1], delimiter=",", skiprows=1)
+
+    env = gym.make('gymcopter:Lander-v0')
+
+    env.reset()
+
+    total_reward = 0
+
+    steps = 0
+
+    # Start with throttle off
+    throttle = -1
 
     for vals in data:
 
