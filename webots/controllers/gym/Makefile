@@ -13,10 +13,7 @@
 #  along with this program. If not, see <http:--www.gnu.org/licenses/>.
 
 # Command-line variables; e.g.:
-#   make run log=../controller/twoexit.csv
-#
 
-log=../interactive/log.csv
 world=hover
 
 SCRIPT = $(shell basename "`pwd`").py
@@ -28,12 +25,10 @@ PLAYBACK_FILE = $(WORLDS_DIR)/.playback_$(world).wbt
 run:
 	@if [ ! -f $(WORLD_FILE) ]; then\
         echo "World file" $(WORLD_FILE) "not found";\
-	elif [ ! -f $(log) ]; then\
-        echo "Log file" $(log) "not found";\
 	else \
 		sed 's/physics.*//' $(WORLD_FILE) | sed 's/###//' > $(PLAYBACK_FILE);\
 	    webots $(PLAYBACK_FILE) & /usr/local/webots/webots-controller \
-		--stdout-redirect ./$(SCRIPT) $(log);\
+		--stdout-redirect ./$(SCRIPT);\
 	fi
 
 edit:

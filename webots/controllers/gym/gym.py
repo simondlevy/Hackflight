@@ -64,8 +64,6 @@ def main():
 
     rotation_field = robot_node.getField("frame_rotation")
 
-    data = np.loadtxt(sys.argv[1], delimiter=",", skiprows=1)
-
     env = gym.make('gymcopter:Lander-v0')
 
     env.reset()
@@ -77,17 +75,38 @@ def main():
     # Start with throttle off
     throttle = -1
 
-    for vals in data:
+    while True:
 
         if robot.step(int(timestep)) == -1:
             break
 
-        pose = vals[10:]
+        pose = np.zeros(6)
+
+        time_sec = steps * env.unwrapped.dt
+
+        obs, reward, done, _, _ = env.step((throttle, ))
+
+        z, dz = obs
+
+        throttle = (-1 if z > CRITICAL_HEIGHT_METERS
+                    else 2 * THROTTLE_FULL_PERCENT / 100 - 1)
+
+        total_reward += reward
+
+        print('t=%3.3fs   thr=%5.2f%%   z=%6.3fm   dz/dt=%+6.3ffm/s' %
+              (time_sec, 100*(throttle+1)/2, z, dz))
+
+        steps += 1
+
+        if done:
+            break
 
         translation_field.setSFVec3f([pose[0], -pose[1], pose[2]])
 
         rotation_field.setSFRotation(
                 euler_to_rotation(pose[3], pose[4], -pose[5]))
 
+
+    env.close()
 
 main()
