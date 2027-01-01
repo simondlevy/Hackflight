@@ -53,6 +53,8 @@ def main():
 
     robot = Supervisor()
 
+    hud = HUD(robot)
+
     start_propellers(robot)
 
     timestep = robot.getBasicTimeStep()
@@ -78,6 +80,8 @@ def main():
 
         if robot.step(int(timestep)) == -1:
             break
+
+        hud.show(2, (0, 0, 0, 0), 2, (0, 0))
 
         time_sec = steps * env.unwrapped.dt
 
