@@ -41,7 +41,8 @@ class HUD:
     BORDER_COLOR = 0x00FFFF
     FIRST_SEPARATOR_X = 550
     SECOND_SEPARATOR_X = 900
-    WIND_X = 1100
+    THIRD_SEPARATOR_X = 1200
+    WIND_X = 1350
     WIND_COLOR = 0x00FF00
     CROSSHAIR_LABEL_X_PIX_PER_CHAR = 8
     CROSSHAIR_LABEL_Y_OFFSET = 30
@@ -80,6 +81,8 @@ class HUD:
                                pid_pos_hold_level)
 
         self._drawVerticalSeparator(height, self.SECOND_SEPARATOR_X)
+
+        self._drawVerticalSeparator(height, self.THIRD_SEPARATOR_X)
 
         ws_e = wind_speed[1]
         ws_n = wind_speed[0]
