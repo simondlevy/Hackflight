@@ -57,8 +57,6 @@ class Lander(gym.Env, EzPickle):
 
         self._init_sim()
 
-        self.dt = self.simulator.dt
-
         obs = np.array((self.Z_INIT_METERS, 0), dtype=np.float32)
 
         info = {}
@@ -90,3 +88,5 @@ class Lander(gym.Env, EzPickle):
     def _init_sim(self):
 
         self.simulator = PySimulator(0, 0, self.Z_INIT_METERS, 0, 0, 0)
+        
+        self.dt = self.simulator.dt
