@@ -14,7 +14,7 @@
 
 # Command-line variables; e.g.:
 
-world=hover
+world=gymlanding
 
 SCRIPT = $(shell basename "`pwd`").py
 

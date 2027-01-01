@@ -197,6 +197,8 @@ class PluginHelper {
                     loc.x, loc.y, loc.z+vparams.leg_height,
                     rot.x, rot.y, rot.z);
 
+            printf("Z=%3.3f\n", loc.z);
+
             fflush(logfile_);
 
         }

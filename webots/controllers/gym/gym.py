@@ -28,8 +28,7 @@ import numpy as np
 sys.path.append('..')
 from quadprops import start_propellers
 
-CRITICAL_HEIGHT_METERS = 3.45
-THROTTLE_FULL_PERCENT = 85.75
+THROTTLE_PERCENT = 49.5
 
 def euler_to_rotation(phi, theta, psi):
     '''
@@ -82,12 +81,11 @@ def main():
 
         time_sec = steps * env.unwrapped.dt
 
+        throttle = 2 * THROTTLE_PERCENT / 100 - 1
+
         obs, reward, done, _, _ = env.step((throttle, ))
 
         z, dz = obs
-
-        throttle = (-1 if z > CRITICAL_HEIGHT_METERS
-                    else 2 * THROTTLE_FULL_PERCENT / 100 - 1)
 
         total_reward += reward
 

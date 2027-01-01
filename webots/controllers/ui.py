@@ -17,6 +17,7 @@
 '''
 
 from comms import Comms
+from hud import HUD
 
 
 class UI:
