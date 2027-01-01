@@ -25,7 +25,7 @@ class HUD:
     LEFT_STICK_X = 120
     RIGHT_STICK_X = 400
     STICK_LABEL_FONT_SIZE = 25
-    CONTROL_LEVEL_X = 620
+    CONTROL_LEVEL_X = 600
     ALT_HOLD_Y = 75
     POS_HOLD_Y = 200
     CONTROL_LEVEL_FONT_SIZE = 30
@@ -40,18 +40,22 @@ class HUD:
     CROSSHAIR_DOT_RADIUS = 10
     BORDER_COLOR = 0x00FFFF
     FIRST_SEPARATOR_X = 550
-    SECOND_SEPARATOR_X = 900
-    THIRD_SEPARATOR_X = 1200
-    WIND_X = 1350
+    SECOND_SEPARATOR_X = 850
+    THIRD_SEPARATOR_X = 1150
+    ALTITUDE_X = 1250
+    WIND_X = 1325
     WIND_COLOR = 0x00FF00
     CROSSHAIR_LABEL_X_PIX_PER_CHAR = 8
     CROSSHAIR_LABEL_Y_OFFSET = 30
     WIND_SPEED_MAX_KPH = 30
     WIND_SPEED_FONT_SIZE = 20
 
-    def __init__(self, display):
+    def __init__(self, robot):
 
-        self.display = display
+        self.display = robot.getDevice('display')
+
+        self.gps = robot.getDevice("gps")
+        self.gps.enable(int(robot.getBasicTimeStep()))
 
     def show(self, control_level, sticks, pid_pos_hold_level, wind_speed):
 
@@ -82,6 +86,8 @@ class HUD:
 
         self._drawVerticalSeparator(height, self.SECOND_SEPARATOR_X)
 
+        self._showAltitude()
+
         self._drawVerticalSeparator(height, self.THIRD_SEPARATOR_X)
 
         ws_e = wind_speed[1]
@@ -96,6 +102,10 @@ class HUD:
                              self._windSignToName(ws_e, 'EW')),
                             self.WIND_COLOR,
                             self.WIND_COLOR)
+
+    def _showAltitude(self):
+        _, _, z = self.gps.getValues()
+        print(z)
 
     def _windSignToName(self, val, names):
         return ('%2d %s' % (abs(val), names[0] if val < 0 else names[1]))

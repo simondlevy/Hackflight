@@ -162,7 +162,7 @@ PROTO Apex2 [
                     name "VL53L1-backward"
             }
 
-            GPS { # For obtaining initial location
+            GPS { # For displaying altitude
             }
 
             DEF INERTIAL_UNIT InertialUnit {

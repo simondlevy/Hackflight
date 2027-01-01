@@ -57,9 +57,7 @@ class UI:
 
         self.robot = self.comms.robot
 
-        self.display = self.robot.getDevice('display')
-
-        self.hud = HUD(self.display)
+        self.hud = HUD(self.robot)
 
         self.joystick = self.robot.getJoystick()
         self.joystick.enable(self.comms.timestep)
