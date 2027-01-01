@@ -52,8 +52,8 @@ def main():
 
         total_reward += reward
 
-        print('t=%3.3fs thr=%3d%% z=%8.3fm dz/dt=%+8.3ffm/s' %
-              (time_sec, int(100*(throttle+1)/2), z, dz))
+        print('t=%3.3fs thr=%4.1f%%   z=%5.3fm   dz/dt=%+6.3ffm/s' %
+              (time_sec, 100*(throttle+1)/2, z, dz))
 
         steps += 1
 
