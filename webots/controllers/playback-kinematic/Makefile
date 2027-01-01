@@ -16,7 +16,7 @@
 #   make run log=../controller/twoexit.csv
 #
 
-log=../standard/log.csv
+log=../interactive/log.csv
 world=hover
 
 SCRIPT = $(shell basename "`pwd`").py

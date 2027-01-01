@@ -43,8 +43,12 @@ def main():
 
         print('time=%3.2f mode=%s thr=%3.3f rol=%+3.3f pit=%+3.3f yaw=%+3.3f' %
               (vals[0], modename, *vals[2:6]))
- 
-        if comms.step((mode, *vals[2:6])) == -1:
+
+        # message = (mode, *vals[2:6])
+
+        message = (mode, 2, *vals[2:6], 0, 0)
+
+        if comms.step(message) == -1:
             break
 
 

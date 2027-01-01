@@ -28,7 +28,7 @@ run:
         echo "World file" $(WORLD_FILE) "not found";\
 	else \
 	    webots $(WORLD_FILE) & /usr/local/webots/webots-controller \
-		--stdout-redirect ./$(SCRIPT) '../standard/log.csv' &> /dev/null;\
+		--stdout-redirect ./$(SCRIPT) '../interactive/log.csv' &> /dev/null;\
 	fi
 
 edit:
