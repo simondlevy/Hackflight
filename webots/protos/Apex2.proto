@@ -100,7 +100,7 @@ PROTO Apex2 [
 
             Display {
               name "display"
-              width 1500
+              width 1550
               height 300
             }
 
