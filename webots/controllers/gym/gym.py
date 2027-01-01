@@ -28,7 +28,7 @@ import numpy as np
 sys.path.append('..')
 from quadprops import start_propellers
 
-THROTTLE_PERCENT = 49.5
+THROTTLE_PERCENT = 49.875
 
 def euler_to_rotation(phi, theta, psi):
     '''
