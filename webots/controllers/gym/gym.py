@@ -73,9 +73,6 @@ def main():
 
     steps = 0
 
-    # Start with throttle off
-    throttle = -1
-
     while True:
 
         if robot.step(int(timestep)) == -1:
