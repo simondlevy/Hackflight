@@ -23,10 +23,10 @@ import gymnasium as gym
 
 from controller import Supervisor
 
-import numpy as np
 
 sys.path.append('..')
 from quadprops import start_propellers
+from hud import HUD
 
 THROTTLE_PERCENT = 49.875
 

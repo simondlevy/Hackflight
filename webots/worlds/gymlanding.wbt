@@ -8,7 +8,6 @@ EXTERNPROTO "../protos/Apex2.proto"
 WorldInfo {
   title "Hackflight"
   gravity 0
-  physics "hover"
   contactProperties [
     ContactProperties {
       coulombFriction [
@@ -20,13 +19,15 @@ WorldInfo {
   ]
 }
 Viewpoint {
-  orientation 0 0 0
-  position -3 0 2
+  orientation 0 1 0 0.5
+  position -7.917738782468994 -6.81224991056632e-19 4.922976547311238
   follow "robot"
 }
 DEF robot Apex2 {
-  frame_translation 0 0 0.014199922337639337
-  frame_rotation 0.8978504741973825 0.4343329839766699 -0.07224531135968103 0
+  hidden linearVelocity_0 1.421083784173452e-18 1.087829325653272e-18 0.05926234930642441
+  hidden angularVelocity_0 2.478176394252581e-17 -1.4862575834618833e-16 -2.850649743024613e-17
+  frame_translation 5.904598768040125e-20 3.182750306700199e-20 0.007411105864417715
+  frame_rotation 0.3337276724728282 -0.9200265520235258 -0.20537035861479927 4.752476414585564e-18
 }
 TexturedBackground {
 }
