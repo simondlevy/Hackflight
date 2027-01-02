@@ -25,6 +25,7 @@
 
 // Hackflight
 #define _MAIN
+#include <pidcontrol.hpp>
 #include <sim/simulator.hpp>
 #include <sim/vehicles/quadx/apexquad.hpp>
 
@@ -174,31 +175,6 @@ class PluginHelper {
             dBodySetQuaternion(robot_body, q);
         }
 
-        void WriteLog(
-                const hf::Pose & pose,
-                const hf::Mode mode,
-                const hf::Vec4 cmd_setpoint,
-                const hf::Dynamics::VehicleParams vparams)
-        {
-            const auto pid_setpoint =
-                hf::Simulator::GetPidSetpoint(simulator_);
-
-            const auto loc = pose.loc;
-            const auto rot = pose.rot;
-
-            std::fprintf(logfile_,
-                    "%f,%d,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f\n",
-                    GetCurrentTime(), mode,
-                    thrust(cmd_setpoint), roll(cmd_setpoint),
-                    pitch(cmd_setpoint), yaw(cmd_setpoint),
-                    thrust(pid_setpoint), roll(pid_setpoint),
-                    pitch(pid_setpoint), yaw(pid_setpoint),
-                    loc.x, loc.y, loc.z+vparams.leg_height,
-                    rot.x, rot.y, rot.z);
-
-            fflush(logfile_);
-        }
-
     private:
 
         FILE * logfile_;
@@ -241,7 +217,6 @@ DLLEXPORT void webots_physics_step()
 
     helper_->SetDbody(vparams, pose);
 
-    helper_->WriteLog(pose, message.mode, message.setpoint, vparams);
 }
 
 DLLEXPORT void webots_physics_cleanup() 
@@ -253,3 +228,19 @@ DLLEXPORT void webots_physics_init()
 {
     helper_ = new PluginHelper();
 }
+
+auto hf::RunController(
+            const bool airborne,
+            const hf::Mode mode,
+            const float dt,
+            const hf::State & state,
+            const hf::Vec4 & cmd_setpoint,
+            const hf::Controller::Level control_level) -> hf::Vec4
+    {
+        static hf::PidController pid_controller_;
+
+        pid_controller_ = hf::PidController::Run( pid_controller_, airborne,
+                dt, mode, state, cmd_setpoint, control_level);
+
+        return PidController::GetSetpoint(pid_controller_);
+    }
