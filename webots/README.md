@@ -55,5 +55,5 @@ illustrates this arrangement, using a traditional
 [cascade-control](https://controlguru.com/the-cascade-control-architecture/)
 diagram:
 
-<img src="../../media/sim.png" width=700>
+<img src="https://github.com/simondlevy/Hackflight/blob/master/media/sim.png" width=700>
 
