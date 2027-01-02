@@ -40,7 +40,7 @@
 static constexpr uint8_t kVoltageInputPin = A9;
 static const uint8_t kLedPin = 9;
 
-static const auto kControlLevel = hf::PidController::kControlStabilize;
+static const auto kControlLevel = hf::Controller::kLevelStabilize;
 
 hf::Debugger debugger_;
 

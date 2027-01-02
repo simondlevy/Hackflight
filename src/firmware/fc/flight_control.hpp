@@ -158,7 +158,7 @@ namespace hf {
                     const FlightController & fc,
                     const uint32_t usec,
                     const std::vector<float> motorvals, 
-                    const PidController::ControlLevel control_level,
+                    const Controller::Level control_level,
                     const bool ignore_flip=false) -> FlightController
             {
                 // Most updates run on milliseconds
@@ -433,7 +433,7 @@ namespace hf {
             static auto UpdatePidController(
                     const FlightController & fc,
                     const uint32_t usec,
-                    const PidController::ControlLevel
+                    const Controller::Level
                     control_level) -> PidController
             {
                 const float dt = (usec - fc.pid_update_usec_prev_)/1000000.0;
@@ -460,7 +460,7 @@ namespace hf {
             static auto UpdateMode(
                     const FlightController & fc,
                     const uint32_t msec,
-                    const PidController::ControlLevel control_level,
+                    const Controller::Level control_level,
                     const bool ignore_flip) -> Mode
             {
                 // Run a little state-transition machine to update flight mode
@@ -494,7 +494,7 @@ namespace hf {
             static auto IsSafeToArm(
                     const FlightController & fc,
                     const uint32_t msec,
-                    const PidController::ControlLevel control_level) -> bool
+                    const Controller::Level control_level) -> bool
             {
                 return
 
