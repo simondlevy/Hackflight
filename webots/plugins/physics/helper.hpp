@@ -37,7 +37,7 @@ class PluginHelper {
 
         static constexpr char kPathVariableName[] = "WEBOTS_PATH";
 
-        // Platform-independent simulator simulator loop
+        // Platform-independent simulator
         hf::Simulator simulator_;
 
     public:
