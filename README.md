@@ -69,6 +69,10 @@ Hackflight provides [Gymnasium](https://gymnasium.farama.org/index.html)
 environments to support reinforcement learning. Click [here](gym) to get
 started.
 
+# Haskell
+
+[Haskell](haskell)
+
 # Citing Hackflight
 
 Please cite Hackflight as:
