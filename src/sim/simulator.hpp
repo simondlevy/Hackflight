@@ -27,6 +27,7 @@
 #include <datatypes.hpp>
 #include <num.hpp>
 #include <pidcontrol.hpp>
+#include <sim/controlapi.hpp>
 #include <sim/dynamics.hpp>
 
 namespace hf {
@@ -35,8 +36,8 @@ namespace hf {
 
         private:
 
-            static constexpr float kPidFastFreq = 500; // 1024 Plank 
-            static constexpr float kPidSlowFreq = 100;
+            static constexpr float kControlFastFreq = 500; // 1024 Plank 
+            static constexpr float kControlSlowFreq = 100;
 
             static constexpr int kFramesPerSecond = 32;
 
@@ -68,16 +69,16 @@ namespace hf {
                 auto dynamics = sim.dynamics_;
 
                 // Run slow PID control in outer loop -------------------------
-                for (uint32_t i=0; i<kPidSlowFreq/kFramesPerSecond; ++i) {
+                for (uint32_t i=0; i<kControlSlowFreq/kFramesPerSecond; ++i) {
 
                     // Run fast PID control and mixer in middle loop ----------
-                    for (uint32_t j=0; j<kPidFastFreq/kPidSlowFreq; ++j) {
+                    for (uint32_t j=0; j<kControlFastFreq/kControlSlowFreq; ++j) {
 
                         // Run PID control to get new setpoint
                         pid_controller = PidController::Run(
                                 pid_controller,
                                 mode>kModeArmed, // airborne?
-                                1/(float)kPidFastFreq, // dt
+                                1/(float)kControlFastFreq, // dt
                                 mode,RadiansToDegrees(dynamics.state),
                                 cmd_setpoint, pid_control_level);
 
@@ -92,7 +93,7 @@ namespace hf {
 
                         // Run dynamics in inner loop -------------------------
                         for (uint32_t k=0;
-                                k<Dynamics::kDefaultFreq/kPidFastFreq; ++k) {
+                                k<Dynamics::kDefaultFreq/kControlFastFreq; ++k) {
 
                             dynamics = Dynamics::Update(
                                     dynamics,
