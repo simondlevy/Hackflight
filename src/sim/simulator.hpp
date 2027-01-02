@@ -27,7 +27,6 @@
 #include <datatypes.hpp>
 #include <num.hpp>
 #include <pidcontrol.hpp>
-#include <sim/controlapi.hpp>
 #include <sim/dynamics.hpp>
 
 namespace hf {
@@ -59,7 +58,7 @@ namespace hf {
                     const Vec4 & cmd_setpoint,
                     const EffectorFun effector_fun,
                     const Dynamics::VehicleParams & vehicle_params,
-                    const PidController::ControlLevel pid_control_level,
+                    const Controller::Level control_level,
                     const Vec2 & wind_speed={0,0},
                     const Dynamics::WorldParams world_params=
                     Dynamics::kEarthParams) -> Simulator
@@ -80,12 +79,12 @@ namespace hf {
                                 mode>kModeArmed, // airborne?
                                 1/(float)kControlFastFreq, // dt
                                 mode,RadiansToDegrees(dynamics.state),
-                                cmd_setpoint, pid_control_level);
+                                cmd_setpoint, control_level);
 
                         const auto pid_setpoint =
                             PidController::GetSetpoint(pid_controller);
 
-                        //Report(mode, pid_control_level, pid_setpoint);
+                        //Report(mode, control_level, pid_setpoint);
 
                         // Run PID-control output through vehicle effector
                         // dynamics to get thrust, roll, pitch, yaw forces
@@ -157,7 +156,7 @@ namespace hf {
 
             static void Report(
                     const Mode mode,
-                    const PidController::ControlLevel pid_control_level,
+                    const Controller::Level control_level,
                     const Vec4 & setpoint)
             {
                 std::string mode_names[5] = {
@@ -176,7 +175,7 @@ namespace hf {
 
                 printf("mode=%s pid_control=%s thr=%f rol=%3.3f pit=%f yaw=%f\n",
                         mode_names[mode].c_str(),
-                        control_names[pid_control_level].c_str(),
+                        control_names[control_level].c_str(),
                         thrust(setpoint),
                         roll(setpoint),
                         pitch(setpoint),

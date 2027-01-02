@@ -34,7 +34,7 @@ DLLEXPORT void webots_physics_step()
             message.wind_speed,
             message.mode,
             message.setpoint,
-            message.pid_control_level);
+            message.control_level);
 
     const auto pose = helper_->GetPose();
 

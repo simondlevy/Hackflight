@@ -19,6 +19,7 @@
 #include <vector>
 
 #include <axispid.hpp>
+#include <control.hpp>
 
 namespace hf {
 
@@ -60,14 +61,6 @@ namespace hf {
 
         public:
 
-            typedef enum {
-
-                kControlStabilize,
-                kControlAltHold,
-                kControlPosHold
-
-            } ControlLevel;
-
             PidController() = default;
 
             PidController& operator=(
@@ -80,8 +73,8 @@ namespace hf {
                     const Mode mode,
                     const State & state,
                     const Vec4 & setpoint_in,
-                    const ControlLevel
-                    control_level=kControlPosHold) -> PidController
+                    const Controller::Level
+                    control_level=Controller::kLevelPosHold) -> PidController
             {
                 const auto pose = state.pose;
                 const auto dpose = state.dpose;
@@ -172,7 +165,7 @@ namespace hf {
                             +kPositionMaxDemandDegrees,
                             0);
 
-                const auto hold_position = control_level == kControlPosHold;
+                const auto hold_position = control_level == Controller::kLevelPosHold;
 
                 const auto roll_demand = hold_position ? position_y_pid.output :
                     BypassPositionControl(roll(setpoint_in),
@@ -221,7 +214,7 @@ namespace hf {
 
                 const auto setpoint_out = Vec4(
 
-                        control_level > kControlStabilize ?
+                        control_level > Controller::kLevelStabilize ?
                         climbrate_pid.output :
                         (thrust(setpoint_in) + 1) / 2, // [-1,+1] => [0,1]
 
