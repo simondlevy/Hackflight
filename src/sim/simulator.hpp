@@ -24,9 +24,9 @@
 #include <stdio.h>
 #include <time.h>
 
+#include <control.hpp>
 #include <datatypes.hpp>
 #include <num.hpp>
-#include <pidcontrol.hpp>
 #include <sim/dynamics.hpp>
 
 namespace hf {
@@ -49,8 +49,7 @@ namespace hf {
             // This constructor allows us to start at an arbitrary position
             // on the ground or in the air
             Simulator(const Pose & pose, const bool airborne=false)
-                : dynamics_(State(pose, Pose()), airborne),
-                pid_controller_(PidController()) {}
+                : dynamics_(State(pose, Pose()), airborne) {}
 
             static auto Step(
                     const Simulator & sim,
@@ -64,7 +63,7 @@ namespace hf {
                     Dynamics::kEarthParams) -> Simulator
             {
                 // The loops below will update these
-                auto pid_controller = sim.pid_controller_;
+                //auto pid_controller = sim.pid_controller_;
                 auto dynamics = sim.dynamics_;
 
                 // Run slow PID control in outer loop -------------------------
@@ -73,16 +72,14 @@ namespace hf {
                     // Run fast PID control and mixer in middle loop ----------
                     for (uint32_t j=0; j<kControlFastFreq/kControlSlowFreq; ++j) {
 
-                        // Run PID control to get new setpoint
-                        pid_controller = PidController::Run(
-                                pid_controller,
+                        // Run closed-loop control to get new setpoint
+                        const auto pid_setpoint = RunController(
                                 mode>kModeArmed, // airborne?
+                                mode,
                                 1/(float)kControlFastFreq, // dt
-                                mode,RadiansToDegrees(dynamics.state),
-                                cmd_setpoint, control_level);
-
-                        const auto pid_setpoint =
-                            PidController::GetSetpoint(pid_controller);
+                                RadiansToDegrees(dynamics.state),
+                                cmd_setpoint,
+                                control_level);
 
                         //Report(mode, control_level, pid_setpoint);
 
@@ -104,7 +101,7 @@ namespace hf {
                     }
                 }
 
-                return Simulator(dynamics, pid_controller);
+                return Simulator(dynamics);
             }
 
             static auto GetState(const Simulator & sim) -> State
@@ -122,11 +119,6 @@ namespace hf {
                 return sim.dynamics_.state.dpose;
             }
 
-            static auto GetPidSetpoint(const Simulator & sim)
-            {
-                return PidController::GetSetpoint(sim.pid_controller_);
-            }
-
             static auto GetDt() -> float
             {
                 return 1.f / kFramesPerSecond;
@@ -136,12 +128,7 @@ namespace hf {
 
             Dynamics dynamics_;
 
-            PidController pid_controller_;
-
-            Simulator(
-                    const Dynamics & dynamics,
-                    const PidController & pid_controller)
-                : dynamics_(dynamics), pid_controller_(pid_controller) {}
+            Simulator(const Dynamics & dynamics) : dynamics_(dynamics) {}
 
             static auto RadiansToDegrees(const State & state) -> State
             {

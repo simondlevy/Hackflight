@@ -26,7 +26,7 @@ SIMSENSORS_DIR = $(HOME)/Desktop/
 
 INCLUDE = -I$(HF_DIR) -I$(SIMSENSORS_DIR) -I$(OPENCV_DIR)
 
-CXX_SOURCES = ../simple.cpp
+CXX_SOURCES = ../pidcontrol.cpp ../simple.cpp
 
 LIBRARIES = -L/usr/lib/x86_64-linux-gnu/ \
 			-lopencv_highgui -lopencv_core -lopencv_imgproc

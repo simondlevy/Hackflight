@@ -16,6 +16,8 @@
 
 #pragma once
 
+#include <datatypes.hpp>
+
 namespace hf {
 
     class Controller {
@@ -29,6 +31,13 @@ namespace hf {
                 kLevelPosHold
 
             } Level;
-
     };
+
+    auto RunController(
+            const bool airborne,
+            const Mode mode,
+            const float dt,
+            const State & state,
+            const Vec4 & setpoint_in,
+            const Controller::Level control_level) -> Vec4;
 }

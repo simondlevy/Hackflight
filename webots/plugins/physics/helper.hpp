@@ -181,8 +181,8 @@ class PluginHelper {
                 const hf::Vec4 cmd_setpoint,
                 const hf::Dynamics::VehicleParams vparams)
         {
-            const auto pid_setpoint =
-                hf::Simulator::GetPidSetpoint(simulator_);
+            const auto pid_setpoint = hf::Vec4();
+            // XXX hf::Simulator::GetPidSetpoint(simulator_);
 
             const auto loc = pose.loc;
             const auto rot = pose.rot;

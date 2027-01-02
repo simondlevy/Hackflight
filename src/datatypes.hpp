@@ -140,8 +140,8 @@ namespace hf {
 
     } Mode;
 
-    auto thrust(const Vec4 & v)  { return v.w; }
-    auto roll(const Vec4 & v)  { return v.x; }
-    auto pitch(const Vec4 & v)  { return v.y; }
-    auto yaw(const Vec4 & v)  { return v.z; }
+    static auto thrust(const Vec4 & v)  { return v.w; }
+    static auto roll(const Vec4 & v)  { return v.x; }
+    static auto pitch(const Vec4 & v)  { return v.y; }
+    static auto yaw(const Vec4 & v)  { return v.z; }
 }
