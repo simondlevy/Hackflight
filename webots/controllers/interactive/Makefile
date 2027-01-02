@@ -13,7 +13,7 @@
 #  along with this program. If not, see <http:--www.gnu.org/licenses/>.
 
 # Command-line variable; e.g. make run world=twoexit
-world = hover
+world = basic
 wind = false
 
 SCRIPT = $(shell basename "`pwd`").py

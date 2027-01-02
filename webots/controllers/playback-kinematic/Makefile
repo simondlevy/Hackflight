@@ -17,7 +17,7 @@
 #
 
 log=../interactive/log.csv
-world=hover
+world=basic
 
 SCRIPT = $(shell basename "`pwd`").py
 
