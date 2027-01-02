@@ -24,7 +24,7 @@ OPENCV_DIR = /usr/include/opencv4/
 
 INCLUDE = -I$(HF_DIR) -I$(OPENCV_DIR)
 
-CXX_SOURCES = $(NAME).cpp
+CXX_SOURCES = ../pidcontrol.cpp $(NAME).cpp
 
 LIBRARIES = -L/usr/lib/x86_64-linux-gnu/ \
 			-lopencv_highgui -lopencv_core -lopencv_imgproc
