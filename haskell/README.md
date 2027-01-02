@@ -22,9 +22,8 @@ Finally, from the hackflight main directory, do the following:
 ```
 cd webots/plugins/physics/haskell
 make
-cd ../../../controllers/controller
-make
-make runhaskell
+cd ../../../controllers/interactive
+make run world=haskell
 ```
 
 
