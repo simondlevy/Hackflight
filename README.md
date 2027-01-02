@@ -71,7 +71,9 @@ started.
 
 # Haskell
 
-[Haskell](haskell)
+If you [love Haskell](https://koerbitz.me/posts/Why-I-love-Haskell.html)
+as much as I do and want to see how it can be used for flight control, click
+[here](haskell).
 
 # Citing Hackflight
 
