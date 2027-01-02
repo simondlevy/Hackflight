@@ -22,10 +22,9 @@ HF_DIR = $(HOME)/Desktop/hackflight
 
 INCLUDE = -I$(HF_DIR)/src
 
-CXX_SOURCES = ../simple.cpp
+CXX_SOURCES = haskell.cpp
 
-LIBRARIES = -L/usr/lib/x86_64-linux-gnu/ \
-			-lopencv_highgui -lopencv_core -lopencv_imgproc
+LIBRARIES = -L/usr/lib/x86_64-linux-gnu
 
 all: lib$(NAME).so
 
